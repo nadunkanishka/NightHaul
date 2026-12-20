@@ -280,12 +280,14 @@ class MeshBuilder:
             self.prism([pt(r_in, a), pt(r_out, a), pt(r_out, b), pt(r_in, b)],
                        x0, x1, mat)
 
-    def to_object(self, name, parent=None, origin=(0, 0, 0)):
+    def to_object(self, name, parent=None, origin=(0, 0, 0), recalc=True):
         """Make a mesh object. Geometry is given in parent space; origin is
-        where the object's pivot sits in that space."""
+        where the object's pivot sits in that space. recalc=False keeps the
+        winding as built (open flat strips can come out flipped)."""
         origin = Vector(origin)
         bmesh.ops.translate(self.bm, vec=-origin, verts=self.bm.verts)
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        if recalc:
+            bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
         me = bpy.data.meshes.new(name)
         self.bm.to_mesh(me)
         self.bm.free()
