@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -11,17 +10,7 @@ namespace NightHaul.Truck
     [RequireComponent(typeof(Rigidbody))]
     public class TruckController : MonoBehaviour
     {
-        [Serializable]
-        public class Wheel
-        {
-            public WheelCollider collider;
-            public Transform mesh;
-            public bool steer;
-            public bool drive;
-            [NonSerialized] public Quaternion meshOffset;
-        }
-
-        public Wheel[] wheels;
+        public TruckWheel[] wheels;
         public Vector3 centerOfMass = new Vector3(0f, 0.9f, 0f);
 
         [Header("Engine")]
@@ -46,6 +35,7 @@ namespace NightHaul.Truck
         public Gearbox Gearbox { get; private set; }
         public float EngineRpm { get; private set; }
         public float ForwardSpeed { get; private set; }
+        public float BrakeTorque { get; private set; }  // Nm per wheel this step, so a trailer can brake with the cab
 
         Rigidbody body;
         InputAction throttleAction, brakeAction, steerAction, resetAction;
@@ -62,11 +52,7 @@ namespace NightHaul.Truck
             steerAction = InputSystem.actions.FindAction("Truck/Steer", true);
             resetAction = InputSystem.actions.FindAction("Truck/Reset", true);
 
-            foreach (var w in wheels)
-            {
-                w.collider.GetWorldPose(out _, out var rot);
-                w.meshOffset = Quaternion.Inverse(rot) * w.mesh.rotation;
-            }
+            foreach (var w in wheels) w.Init();
         }
 
         void OnEnable() => InputSystem.actions.FindActionMap("Truck", true).Enable();
@@ -75,11 +61,7 @@ namespace NightHaul.Truck
         {
             if (resetAction.WasPressedThisFrame()) ResetUpright();
 
-            foreach (var w in wheels)
-            {
-                w.collider.GetWorldPose(out var pos, out var rot);
-                w.mesh.SetPositionAndRotation(pos, rot * w.meshOffset);
-            }
+            foreach (var w in wheels) w.SyncMesh();
         }
 
         void FixedUpdate()
@@ -111,6 +93,8 @@ namespace NightHaul.Truck
             float brakeNm = brakePedal * brakeTorque;
             if (drive < 0.01f && brakePedal < 0.01f)
                 brakeNm = stopped ? holdTorque : engineBrake * maxTorque * Gearbox.TotalRatio / wheels.Length;
+
+            BrakeTorque = brakeNm;
 
             // less steering lock at speed, turned at a fixed rate
             float speed01 = Mathf.Clamp01(Mathf.Abs(ForwardSpeed) / 16.7f);
