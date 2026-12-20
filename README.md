@@ -47,3 +47,19 @@ Versions below `v1.0.0` are marked as pre-releases on GitHub.
    ```
 
 4. The `Release` GitHub Action creates the release with notes from the merged pull requests.
+
+## Building 3D assets
+
+Models are built by Python scripts in `Tools/Blender/`, run by Blender 5.2 with no UI.
+
+1. Install Blender 5.2.
+2. From the repo root, run a build script, for example:
+
+   ```
+   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/build_truck.py
+   ```
+
+3. The script writes FBX files to `Assets/Art/Models/` and preview renders to `Tools/Blender/previews/`.
+   It stops with an error if a model goes over its triangle budget or the exported FBX does not match what was built.
+
+Conventions: 1 unit = 1 metre, models face forward (+Z in Unity), wheel pivots sit at the axle centre.
