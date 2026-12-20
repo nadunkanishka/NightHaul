@@ -101,14 +101,23 @@ namespace NightHaul.EditorTools
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.Continuous;
 
-            foreach (Transform child in root.transform)
+            // the cab is hollow: one convex piece per wall, seat, bunk...
+            foreach (var child in root.transform.Cast<Transform>().Where(t => t.name.StartsWith("Collider")).ToList())
             {
-                if (!child.name.StartsWith("Collider")) continue;
-                var meshCollider = child.gameObject.AddComponent<MeshCollider>();
+                Object.DestroyImmediate(child.GetComponent<MeshRenderer>());
+                var host = child.gameObject;
+                if (child.name.StartsWith("Collider_Door_"))
+                {
+                    // door colliders swing with their door: a prefab instance's
+                    // children can't be re-parented, so add a copy under the door
+                    host = new GameObject(child.name);
+                    host.transform.SetParent(root.transform.Find("Door_" + child.name.Substring("Collider_Door_".Length)), false);
+                    host.transform.SetPositionAndRotation(child.position, child.rotation);
+                }
+                var meshCollider = host.AddComponent<MeshCollider>();
                 meshCollider.sharedMesh = child.GetComponent<MeshFilter>().sharedMesh;
                 meshCollider.convex = true;
-                Object.DestroyImmediate(child.GetComponent<MeshRenderer>());
-                child.gameObject.layer = LayerMask.NameToLayer(colliderLayer);
+                host.layer = LayerMask.NameToLayer(colliderLayer);
             }
         }
 
@@ -186,9 +195,8 @@ namespace NightHaul.EditorTools
 
             var cam = Camera.main.gameObject.AddComponent<TruckCamera>();
             cam.target = truck.transform;
-            // driver sits on the left (Wheel_FL side)
-            float side = Mathf.Sign(truck.transform.Find("Wheel_FL").localPosition.x);
-            cam.seat = new Vector3(side * 0.55f, 2.45f, 0.6f);
+            // the model marks the driver's eye
+            cam.seat = truck.transform.Find("DriverEye").localPosition;
             cam.transform.position = truck.transform.position + new Vector3(0f, 4.5f, -12f);
 
             EditorSceneManager.SaveScene(scene, EnsureFolder(ScenePath));
