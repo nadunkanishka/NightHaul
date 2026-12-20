@@ -42,7 +42,28 @@ PALETTE = {
     "Plastic":   ((0.03, 0.03, 0.03), 0.0, 0.5, 0.0),
     # Mirror glass carries UVs 0..1 so Unity can show a RenderTexture on it.
     "MirrorGlass": ((0.85, 0.88, 0.92), 1.0, 0.02, 0.0),
+    # Road. Values sit in the same dark range as the truck's Metal and Tire so
+    # the truck never looks pasted on; wet surfaces (Mud, Pothole, Water) are
+    # glossier so headlights glint off them.
+    "Asphalt":     ((0.035, 0.035, 0.038), 0.0, 0.85, 0.0),
+    "AsphaltWorn": ((0.060, 0.058, 0.056), 0.0, 0.90, 0.0),
+    "Patch":       ((0.022, 0.022, 0.024), 0.0, 0.75, 0.0),
+    "Crack":       ((0.008, 0.008, 0.008), 0.0, 0.95, 0.0),
+    "Pothole":     ((0.020, 0.018, 0.016), 0.0, 0.35, 0.0),
+    "LinePaint":   ((0.85, 0.85, 0.80), 0.0, 0.5, 0.0),
+    "LineFaded":   ((0.42, 0.42, 0.39), 0.0, 0.7, 0.0),
+    "Gravel":      ((0.13, 0.12, 0.10), 0.0, 0.95, 0.0),
+    "GravelPacked": ((0.085, 0.080, 0.070), 0.0, 0.85, 0.0),
+    "Dirt":        ((0.11, 0.075, 0.048), 0.0, 1.0, 0.0),
+    "Mud":         ((0.040, 0.028, 0.018), 0.0, 0.40, 0.0),
+    "Water":       ((0.012, 0.016, 0.020), 0.0, 0.03, 0.0),
+    "Grass":       ((0.045, 0.068, 0.025), 0.0, 0.95, 0.0),
+    "Stone":       ((0.17, 0.16, 0.15), 0.0, 0.9, 0.0),
 }
+
+# Textured materials: name -> (albedo png, normal png), filled by the build
+# script that makes the textures (road_textures.make_all) before building.
+TEXTURES = {}
 
 BEVEL_SEGMENTS = 2
 GLOSSY = {"Paint", "Tank", "Trailer"}
@@ -68,6 +89,18 @@ def material(name):
         bsdf.inputs["Emission Strength"].default_value = emission
     if name in GLOSSY and "Coat Weight" in bsdf.inputs:
         bsdf.inputs["Coat Weight"].default_value = 0.6  # clear-coat paint
+    if name in TEXTURES:
+        albedo, normal = TEXTURES[name]
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(albedo, check_existing=True)
+        links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        ntex = nodes.new("ShaderNodeTexImage")
+        ntex.image = bpy.data.images.load(normal, check_existing=True)
+        ntex.image.colorspace_settings.name = "Non-Color"
+        nmap = nodes.new("ShaderNodeNormalMap")
+        links.new(ntex.outputs["Color"], nmap.inputs["Color"])
+        links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
     mat.diffuse_color = (*rgb, 1.0)
     return mat
 
@@ -167,8 +200,9 @@ class MeshBuilder:
         faces before the bevel."""
         vs = [self.bm.verts.new(p) for p in points]
         res = bmesh.ops.convex_hull(self.bm, input=vs)
-        kill = [g for g in res["geom_interior"] + res["geom_unused"]
-                if isinstance(g, bmesh.types.BMVert)]
+        # a vert can be listed as both interior and unused: dedupe
+        kill = list({g for g in res["geom_interior"] + res["geom_unused"]
+                     if isinstance(g, bmesh.types.BMVert)})
         bmesh.ops.delete(self.bm, geom=kill, context="VERTS")
         part = [v for v in vs if v.is_valid]
         edges = list({e for v in part for e in v.link_edges})
@@ -279,12 +313,14 @@ class MeshBuilder:
             self.prism([pt(r_in, a), pt(r_out, a), pt(r_out, b), pt(r_in, b)],
                        x0, x1, mat)
 
-    def to_object(self, name, parent=None, origin=(0, 0, 0)):
+    def to_object(self, name, parent=None, origin=(0, 0, 0), recalc=True):
         """Make a mesh object. Geometry is given in parent space; origin is
-        where the object's pivot sits in that space."""
+        where the object's pivot sits in that space. recalc=False keeps the
+        winding as built (open flat strips can come out flipped)."""
         origin = Vector(origin)
         bmesh.ops.translate(self.bm, vec=-origin, verts=self.bm.verts)
-        bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
+        if recalc:
+            bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
         me = bpy.data.meshes.new(name)
         self.bm.to_mesh(me)
         self.bm.free()
@@ -405,7 +441,8 @@ def export_fbx(root, filename):
         apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
         axis_forward="-Z", axis_up="Y", bake_space_transform=True,
         mesh_smooth_type="FACE", use_mesh_modifiers=True,
-        add_leaf_bones=False, bake_anim=False)
+        add_leaf_bones=False, bake_anim=False,
+        path_mode="RELATIVE")  # texture paths relative to the FBX
     return path
 
 
