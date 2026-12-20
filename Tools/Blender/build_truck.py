@@ -56,6 +56,10 @@ WHEEL_R = 0.52                  # tyre radius (1.04 m tyre)
 FIFTH_WHEEL = (0, 2.45, 1.22)   # cab hitch point
 KINGPIN = (0, 0, 1.22)          # trailer hitch point (trailer origin below it)
 FRONT = -0.9                    # trailer front face, relative to the kingpin
+LEG_UP = 0.30                   # landing-leg feet height when cranked up
+# landing legs at least this far behind the kingpin, so they clear the cab's
+# rear tyres even at a 90 deg jackknife
+GEAR_CLEAR = 2.4
 
 
 # ---------------------------------------------------------------- wheels
@@ -782,9 +786,10 @@ def trailer_common(b, root, rear, axles, deck_z, gear_y, frame=True, markers=())
               bevel=0.02)
     for s in (1, -1):
         g0, g1 = xr(s, 0.79, 0.91)
-        b.box((g0, gear_y, 0.06), (g1, gear_y + 0.12, deck_z), "Metal")
+        # legs cranked up: feet clear the ground while the trailer is hitched
+        b.box((g0, gear_y, LEG_UP + 0.06), (g1, gear_y + 0.12, deck_z), "Metal")
         f0, f1 = xr(s, 0.70, 1.00)
-        b.box((f0, gear_y - 0.09, 0.0), (f1, gear_y + 0.21, 0.06), "Metal")
+        b.box((f0, gear_y - 0.09, LEG_UP), (f1, gear_y + 0.21, LEG_UP + 0.06), "Metal")
         # mudflap on a hanger bar, strut up to the frame
         fy = axles[-1] + 0.62
         mf0, mf1 = xr(s, 0.62, 1.22)
@@ -915,7 +920,7 @@ def build_log():
             b.box((s0, y, 1.52), (s1, y + 0.18, 3.00), "Metal", bevel=0.015)
     axles = [rear - 3.0, rear - 1.7]
     markers = side_markers(0.45, 1.20, [FRONT + 0.2, FRONT + 6.5], rear - 0.3)
-    trailer_common(b, root, rear, axles, deck_z=1.05, gear_y=FRONT + 2.0, markers=markers)
+    trailer_common(b, root, rear, axles, deck_z=1.05, gear_y=GEAR_CLEAR, markers=markers)
     b.to_object("Body", root)
 
     # load: three rows of logs, slightly uneven so it reads as natural

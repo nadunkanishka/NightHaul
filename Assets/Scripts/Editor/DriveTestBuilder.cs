@@ -15,16 +15,20 @@ namespace NightHaul.EditorTools
     {
         const string ModelPath = "Assets/Art/Models/Truck_Cab.fbx";
         const string PrefabPath = "Assets/Prefabs/Truck_Cab.prefab";
+        const string TrailerModelPath = "Assets/Art/Models/Trailer_Log.fbx";
+        const string TrailerPrefabPath = "Assets/Prefabs/Trailer_Log.prefab";
         const string ScenePath = "Assets/Scenes/DriveTest.unity";
         const string GlassPath = "Assets/Art/Materials/CabGlass.mat";
-        const float Suspension = 0.3f;
+        const float Suspension = 0.3f;   // travel, m
+        const float Sag = 0.1f;          // how far the usual load squeezes each spring, m
 
         [MenuItem("Night Haul/Build Drive Test")]
         public static void Build()
         {
             UseSeeThroughGlass();
-            var prefab = BuildCabPrefab();
-            BuildScene(prefab);
+            var cab = BuildCabPrefab();
+            var trailer = BuildTrailerPrefab();
+            BuildScene(cab, trailer);
             Debug.Log("DriveTestBuilder: done");
         }
 
@@ -56,49 +60,15 @@ namespace NightHaul.EditorTools
             var root = (GameObject)PrefabUtility.InstantiatePrefab(model);
             root.name = "Truck_Cab";
 
-            var body = root.AddComponent<Rigidbody>();
-            body.mass = 8000f;
-            body.interpolation = RigidbodyInterpolation.Interpolate;
-            body.collisionDetectionMode = CollisionDetectionMode.Continuous;
-
-            // the cab is hollow: one convex piece per wall, seat, bunk...
-            var hulls = root.transform.Cast<Transform>().Where(t => t.name.StartsWith("Collider")).ToList();
-            foreach (var hull in hulls)
+            AddBody(root, 8000f);
+            // load per wheel in N with the loaded trailer hitched; the rear duals carry its nose
+            var wheels = AddWheels(root, new[] { "FL", "FR", "RL1", "RR1", "RL2", "RR2" },
+                n => n.StartsWith("F") ? 20000f : 26000f);
+            foreach (var w in wheels)
             {
-                Object.DestroyImmediate(hull.GetComponent<MeshRenderer>());
-                var host = hull.gameObject;
-                if (hull.name.StartsWith("Collider_Door_"))
-                {
-                    // door colliders swing with their door: a prefab instance's
-                    // children can't be re-parented, so add a copy under the door
-                    host = new GameObject(hull.name);
-                    host.transform.SetParent(root.transform.Find("Door_" + hull.name.Substring("Collider_Door_".Length)), false);
-                    host.transform.SetPositionAndRotation(hull.position, hull.rotation);
-                }
-                var meshCollider = host.AddComponent<MeshCollider>();
-                meshCollider.sharedMesh = hull.GetComponent<MeshFilter>().sharedMesh;
-                meshCollider.convex = true;
+                w.steer = w.mesh.name.StartsWith("Wheel_F");
+                w.drive = !w.steer;
             }
-
-            var colliders = new GameObject("WheelColliders").transform;
-            colliders.SetParent(root.transform, false);
-            string[] names = { "FL", "FR", "RL1", "RR1", "RL2", "RR2" };
-            var wheels = names.Select(n =>
-            {
-                var mesh = root.transform.Find("Wheel_" + n);
-                var go = new GameObject("WC_" + n);
-                go.transform.SetParent(colliders, false);
-                // at rest the wheel hangs half the travel below the collider
-                go.transform.position = mesh.position + Vector3.up * Suspension * 0.5f;
-                var wc = go.AddComponent<WheelCollider>();
-                bool front = n.StartsWith("F");
-                wc.radius = 0.52f;
-                wc.mass = front ? 80f : 160f;   // rear wheels are duals
-                wc.suspensionDistance = Suspension;
-                wc.suspensionSpring = new JointSpring { spring = 90000f, damper = 9000f, targetPosition = 0.5f };
-                wc.forceAppPointDistance = 0.3f;
-                return new TruckController.Wheel { collider = wc, mesh = mesh, steer = front, drive = !front };
-            }).ToArray();
 
             var truck = root.AddComponent<TruckController>();
             truck.wheels = wheels;
@@ -108,7 +78,102 @@ namespace NightHaul.EditorTools
             return prefab;
         }
 
-        static void BuildScene(GameObject cabPrefab)
+        static GameObject BuildTrailerPrefab()
+        {
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>(TrailerModelPath);
+            var root = (GameObject)PrefabUtility.InstantiatePrefab(model);
+            root.name = "Trailer_Log";
+            // its nose sits over the cab's rear wheels: the Trailer layer keeps their ground rays from hitting it
+            AddBody(root, 20000f, "Trailer");   // trailer about 7 t plus a full load of logs
+            var trailer = root.AddComponent<Trailer>();
+            trailer.wheels = AddWheels(root, new[] { "L1", "R1", "L2", "R2" }, _ => 32600f);
+
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, EnsureFolder(TrailerPrefabPath));
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        /// Rigidbody plus convex colliders made from every Collider* mesh in the model.
+        static void AddBody(GameObject root, float mass, string colliderLayer = "Default")
+        {
+            var body = root.AddComponent<Rigidbody>();
+            body.mass = mass;
+            body.interpolation = RigidbodyInterpolation.Interpolate;
+            body.collisionDetectionMode = CollisionDetectionMode.Continuous;
+
+            // the cab is hollow: one convex piece per wall, seat, bunk...
+            foreach (var child in root.transform.Cast<Transform>().Where(t => t.name.StartsWith("Collider")).ToList())
+            {
+                Object.DestroyImmediate(child.GetComponent<MeshRenderer>());
+                var host = child.gameObject;
+                if (child.name.StartsWith("Collider_Door_"))
+                {
+                    // door colliders swing with their door: a prefab instance's
+                    // children can't be re-parented, so add a copy under the door
+                    host = new GameObject(child.name);
+                    host.transform.SetParent(root.transform.Find("Door_" + child.name.Substring("Collider_Door_".Length)), false);
+                    host.transform.SetPositionAndRotation(child.position, child.rotation);
+                }
+                var meshCollider = host.AddComponent<MeshCollider>();
+                meshCollider.sharedMesh = child.GetComponent<MeshFilter>().sharedMesh;
+                meshCollider.convex = true;
+                host.layer = LayerMask.NameToLayer(colliderLayer);
+            }
+        }
+
+        /// A WheelCollider for each Wheel_<name> mesh. The spring is sized so the
+        /// given load (N) squeezes it by Sag, which puts the wheel where the mesh sits.
+        static TruckWheel[] AddWheels(GameObject root, string[] names, System.Func<string, float> load)
+        {
+            var colliders = new GameObject("WheelColliders").transform;
+            colliders.SetParent(root.transform, false);
+            return names.Select(n =>
+            {
+                var mesh = root.transform.Find("Wheel_" + n);
+                var go = new GameObject("WC_" + n) { layer = LayerMask.NameToLayer("Wheels") };   // Wheels ignores Trailer
+                go.transform.SetParent(colliders, false);
+                // wheel centre = collider - (travel - compression); at rest compression = Sag
+                go.transform.position = mesh.position + Vector3.up * (Suspension - Sag);
+                var wc = go.AddComponent<WheelCollider>();
+                // Unity's spring force = sprungMass * g + k * (compression - target);
+                // TruckWheel.Init sets sprungMass from load so the wheel rests at the target
+                float k = load(n) / Sag;
+                wc.radius = 0.52f;
+                wc.mass = 120f;
+                wc.suspensionDistance = Suspension;
+                wc.suspensionSpring = new JointSpring { spring = k, damper = k * 0.1f, targetPosition = Sag / Suspension };
+                wc.forceAppPointDistance = 0.3f;
+                return new TruckWheel { collider = wc, mesh = mesh, load = load(n) };
+            }).ToArray();
+        }
+
+        /// Puts the trailer's Kingpin on the cab's FifthWheel and joins them:
+        /// free to swing left and right, a little pitch, almost no roll.
+        static void Hitch(GameObject cab, GameObject trailer)
+        {
+            var fifthWheel = cab.transform.Find("FifthWheel");
+            var kingpin = trailer.transform.Find("Kingpin");
+            trailer.transform.rotation = cab.transform.rotation;
+            trailer.transform.position += fifthWheel.position - kingpin.position;
+
+            var joint = trailer.AddComponent<ConfigurableJoint>();
+            joint.connectedBody = cab.GetComponent<Rigidbody>();
+            joint.autoConfigureConnectedAnchor = false;
+            joint.anchor = trailer.transform.InverseTransformPoint(kingpin.position);
+            joint.connectedAnchor = cab.transform.InverseTransformPoint(fifthWheel.position);
+            joint.xMotion = joint.yMotion = joint.zMotion = ConfigurableJointMotion.Locked;
+            joint.angularYMotion = ConfigurableJointMotion.Free;
+            joint.angularXMotion = ConfigurableJointMotion.Limited;
+            joint.angularZMotion = ConfigurableJointMotion.Limited;
+            joint.lowAngularXLimit = new SoftJointLimit { limit = -15f };
+            joint.highAngularXLimit = new SoftJointLimit { limit = 15f };
+            joint.angularZLimit = new SoftJointLimit { limit = 3f };
+            joint.enableCollision = true;   // a jackknife hits the back of the cab
+
+            trailer.GetComponent<Trailer>().tractor = cab.GetComponent<TruckController>();
+        }
+
+        static void BuildScene(GameObject cabPrefab, GameObject trailerPrefab)
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
 
@@ -126,6 +191,7 @@ namespace NightHaul.EditorTools
 
             var truck = (GameObject)PrefabUtility.InstantiatePrefab(cabPrefab);
             truck.transform.position = new Vector3(12.5f, 0.3f, 0f);
+            Hitch(truck, (GameObject)PrefabUtility.InstantiatePrefab(trailerPrefab));
 
             var cam = Camera.main.gameObject.AddComponent<TruckCamera>();
             cam.target = truck.transform;

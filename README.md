@@ -50,7 +50,7 @@ Versions below `v1.0.0` are marked as pre-releases on GitHub.
 
 ## Drive test
 
-`Assets/Scenes/DriveTest.unity` is a flat test ground with the drivable cab.
+`Assets/Scenes/DriveTest.unity` is a flat test ground with the drivable cab and the log trailer hitched to it.
 
 | Action | Keyboard | Gamepad |
 |--------|----------|---------|
@@ -63,6 +63,8 @@ Versions below `v1.0.0` are marked as pre-releases on GitHub.
 
 Input lives in the `Truck` map of `Assets/InputSystem_Actions.inputactions`.
 Truck tuning (torque, gears, brakes, steering) is on the `TruckController` component of `Assets/Prefabs/Truck_Cab.prefab`.
+The trailer's mass and suspension are on `Assets/Prefabs/Trailer_Log.prefab`; the hitch joint is set up by the builder.
+Trailer colliders sit on the `Trailer` layer and wheel colliders on the `Wheels` layer, which ignore each other so the cab's rear wheels are not blocked by the trailer nose.
 
 To rebuild the cab prefab and the scene after the truck model changes, use the menu **Night Haul > Build Drive Test**, or run:
 
