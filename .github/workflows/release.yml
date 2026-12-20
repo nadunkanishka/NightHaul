@@ -1,0 +1,23 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # v0.x versions are pre-releases until the game ships as v1.0.0
+          flags="--generate-notes --title $TAG"
+          case "$TAG" in v0.*) flags="$flags --prerelease" ;; esac
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" $flags
