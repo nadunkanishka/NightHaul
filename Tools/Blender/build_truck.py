@@ -22,6 +22,15 @@ Lights (separate objects so scripts can switch each one; pivot at the lens):
   Points for Unity Light components: Headlight_L/R face forward,
   Taillight_L/R face backward (empty +Z in Unity = the way the light shines).
 
+Interior (cab): hollow cab and sleeper with dash, gauges, seats, bunk and
+door trims, all in Body. Moving parts are their own objects:
+  SteeringWheel    pivot at the hub; turn it around its local Z (the column)
+  Pedal_Clutch/Brake  pivot at the top hinge; Pedal_Gas pivot at the floor hinge
+  GearLever        pivot at the base of the lever
+  DriverEye        empty at the driver's eye, for the in-cab camera
+  Collider_*       convex pieces that keep the cab hollow for physics;
+                   parent Collider_Door_L/R under Door_L/R in Unity
+
 Mirrors (cab):
   Mirror_L/R, Mirror_HoodL/HoodR   empty at the mount, the fold pivot
   MirrorFrame_*                    arms, housing and rims (pivot = the mount)
@@ -42,7 +51,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import common as c  # noqa: E402
 from common import xr  # noqa: E402
 
-TRI_BUDGET = 52000              # cab + one trailer
+TRI_BUDGET = 65000              # cab + one trailer
 WHEEL_R = 0.52                  # tyre radius (1.04 m tyre)
 FIFTH_WHEEL = (0, 2.45, 1.22)   # cab hitch point
 KINGPIN = (0, 0, 1.22)          # trailer hitch point (trailer origin below it)
@@ -210,25 +219,25 @@ def side_mirror(s, root):
     side = "L" if s > 0 else "R"
     m = c.MeshBuilder()
     for z in (1.98, 2.40):
-        m.tube((s * 1.20, -1.26, z), (s * 1.46, -1.29, z), 0.016, "Chrome", segments=8)
+        m.tube((s * 1.20, -1.26, z), (s * 1.46, -1.17, z), 0.016, "Chrome", segments=8)
         p0, p1 = xr(s, 1.16, 1.22)  # base plates sit into the leaning cab side
         m.box((p0, -1.31, z - 0.045), (p1, -1.21, z + 0.045), "Chrome", bevel=0.008)
-    m.tube((s * 1.20, -1.26, 2.12), (s * 1.46, -1.29, 2.38), 0.011, "Chrome", segments=8)
-    m.tube((s * 1.46, -1.29, 1.70), (s * 1.46, -1.29, 2.50), 0.014, "Chrome", segments=8)
+    m.tube((s * 1.20, -1.26, 2.12), (s * 1.46, -1.17, 2.38), 0.011, "Chrome", segments=8)
+    m.tube((s * 1.46, -1.17, 1.70), (s * 1.46, -1.17, 2.50), 0.014, "Chrome", segments=8)
     gx = s * 1.56
     # main head: plastic back shell, chrome rim proud of the glass
     h0, h1 = xr(s, 1.47, 1.65)
-    m.box((h0, -1.34, 1.92), (h1, -1.255, 2.48), "Plastic", bevel=0.02)
+    m.box((h0, -1.22, 1.92), (h1, -1.135, 2.48), "Plastic", bevel=0.02)
     g0, g1 = xr(s, 1.485, 1.635)
     rim = 0.012
-    for lo, hi in (((g0 - rim, -1.265, 2.46), (g1 + rim, -1.235, 2.46 + rim)),
-                   ((g0 - rim, -1.265, 1.94 - rim), (g1 + rim, -1.235, 1.94)),
-                   ((g0 - rim, -1.265, 1.94), (g0, -1.235, 2.46)),
-                   ((g1, -1.265, 1.94), (g1 + rim, -1.235, 2.46))):
+    for lo, hi in (((g0 - rim, -1.145, 2.46), (g1 + rim, -1.115, 2.46 + rim)),
+                   ((g0 - rim, -1.145, 1.94 - rim), (g1 + rim, -1.115, 1.94)),
+                   ((g0 - rim, -1.145, 1.94), (g0, -1.115, 2.46)),
+                   ((g1, -1.145, 1.94), (g1 + rim, -1.115, 2.46))):
         m.box(lo, hi, "Chrome")
     # spotter head on a short bracket from the rod
-    m.box((*xr(s, 1.46, 1.50)[:1], -1.31, 1.76), (*xr(s, 1.46, 1.50)[1:], -1.29, 1.80), "Chrome")
-    m.lathe((gx, -1.30, 1.78), "Y", [(0.0, -0.04, "Plastic"), (0.06, -0.035, "Plastic"),
+    m.box((*xr(s, 1.46, 1.50)[:1], -1.19, 1.76), (*xr(s, 1.46, 1.50)[1:], -1.17, 1.80), "Chrome")
+    m.lathe((gx, -1.18, 1.78), "Y", [(0.0, -0.04, "Plastic"), (0.06, -0.035, "Plastic"),
                                      (0.08, -0.01, "Plastic"), (0.08, 0.035, "Chrome"),
                                      (0.07, 0.04, "Chrome")], 16, cap_end="Plastic")
     # All parts sit directly under the root: Blender's FBX exporter (with
@@ -236,22 +245,22 @@ def side_mirror(s, root):
     pivot = (s * 1.20, -1.26, 2.19)
     ob = c.empty(f"Mirror_{side}", pivot, root, size=0.1)
     m.to_object(f"MirrorFrame_{side}", root, origin=pivot)
-    c.mirror_glass(f"MirrorGlass_{side}", (gx, -1.243, 2.20), (0.15, 0.52), root, pivot)
-    c.mirror_glass(f"MirrorGlass_Spot{side}", (gx, -1.257, 1.78), (0.14, 0.14), root, pivot,
+    c.mirror_glass(f"MirrorGlass_{side}", (gx, -1.123, 2.20), (0.15, 0.52), root, pivot)
+    c.mirror_glass(f"MirrorGlass_Spot{side}", (gx, -1.137, 1.78), (0.14, 0.14), root, pivot,
                    round_segments=16)
-    mirror_cam(f"MirrorCam_{side}", (gx, -1.22, 2.20), s, 6, root)
+    mirror_cam(f"MirrorCam_{side}", (gx, -1.10, 2.20), s, 6, root)
     return ob
 
 
 def hood_mirror(s, root):
     """Round mirror on the fender stalk, looking back along the hood."""
     side = "L" if s > 0 else "R"
-    cx, cy, cz = s * 1.32, -2.76, 1.66
+    cx, cy, cz = s * 1.32, -2.76, 2.00   # high enough to show over the dash
     m = c.MeshBuilder()
     m.lathe((cx, cy, cz), "Y", [(0.0, -0.04, "Chrome"), (0.06, -0.035, "Chrome"),
                                 (0.085, -0.01, "Chrome"), (0.085, 0.013, "Chrome")],
             16, cap_end="Plastic")
-    pivot = (cx, -2.72, 1.58)
+    pivot = (cx, -2.72, 1.92)
     ob = c.empty(f"Mirror_Hood{side}", pivot, root, size=0.1)
     m.to_object(f"MirrorFrame_Hood{side}", root, origin=pivot)
     c.mirror_glass(f"MirrorGlass_Hood{side}", (cx, cy + 0.015, cz), (0.15, 0.15), root, pivot,
@@ -278,20 +287,303 @@ def tumble(co):
     return co
 
 
+DOOR = [(-1.22, 1.20), (-1.22, 2.22), (-1.00, 2.95), (-0.14, 2.95), (-0.14, 1.20)]
+# door glass with a dropped front corner, so the driver sees the mirrors
+DOOR_GLASS = [(-1.16, 2.02), (-0.97, 2.86), (-0.24, 2.86), (-0.24, 2.30),
+              (-0.74, 2.30), (-0.84, 2.02)]
+WALL = 0.06        # cab skin thickness; the interior surface sits this far in
+FLOOR_Z = 1.27     # top of the cab floor
+
+
 def door(name, s, parent):
-    x0, x1 = xr(s, 1.20, 1.255)
-    g0, g1 = xr(s, 1.21, 1.262)
+    """Door: one panel the full wall thickness, so closed it fills the
+    opening in the cab side exactly. Painted outside, trimmed inside
+    (armrest, pull handle, pocket, speaker), with the glass set in a
+    real window opening."""
+    x0, x1 = xr(s, 1.20 - WALL, 1.255)
     b = c.MeshBuilder()
-    # one panel from sill to window frame, so the belt line has no seam
-    b.prism([(-1.22, 1.20), (-1.22, 2.22), (-1.00, 2.95), (-0.14, 2.95), (-0.14, 1.20)],
-            x0, x1, "Paint", bevel=0.015)
-    b.prism([(-1.10, 2.30), (-0.94, 2.86), (-0.24, 2.86), (-0.24, 2.30)],
-            g0, g1, "Glass")
+    b.prism(DOOR, x0, x1, "Paint", bevel=0.015)
+    inner = 1.20 - WALL + 0.001
+    for f in b.bm.faces:   # the face toward the cab is trim, not paint
+        if abs(f.calc_center_median().x) < inner and all(abs(v.co.x) < inner for v in f.verts):
+            f.material_index = b._mat_index("Trim")
+    win = c.MeshBuilder()
+    win.prism(DOOR_GLASS, *xr(s, 1.0, 1.4), "Metal")   # cut faces: black rubber seal
+    b.cut(win)
+    b.prism(DOOR_GLASS, *xr(s, 1.222, 1.230), "Glass")
+    # outside handle
     h0, h1 = xr(s, 1.255, 1.275)
     b.box((h0, -0.36, 1.95), (h1, -0.22, 1.99), "Chrome")
+    # inside: armrest, pull cup, door pocket, speaker, lock knob
+    i0 = s * (1.20 - WALL)
+    a0, a1 = xr(s, abs(i0) - 0.07, abs(i0))
+    b.box((a0, -0.78, 1.93), (a1, -0.30, 2.00), "Seat", bevel=0.02)
+    b.box((*xr(s, abs(i0) - 0.05, abs(i0))[:1], -0.95, 2.04),
+          (*xr(s, abs(i0) - 0.05, abs(i0))[1:], -0.85, 2.10), "Chrome", bevel=0.008)
+    p0, p1 = xr(s, abs(i0) - 0.05, abs(i0))
+    b.box((p0, -0.95, 1.42), (p1, -0.40, 1.62), "Dash", bevel=0.015)
+    b.lathe((i0, -0.30, 1.72), "X", [(0.0, 0.0, "Metal"), (0.07, 0.0, "Trim"),
+                                    (0.085, 0.012, "Trim")], 16, flip=s > 0)
+    b.cylinder((s * (abs(i0) - 0.012), -1.02, 2.28), 0.008, 0.03, "Z", "Chrome", segments=6)
     b.warp(tumble, in_cab, cut_z=BELT_Z)
     hinge = (x1 if s > 0 else x0, -1.22, 2.0)
     return b.to_object(name, parent, origin=hinge)
+
+
+# --------------------------------------------------------- cab interior
+# Left-hand drive: the driver sits on +X (the _L side).
+
+DRIVER_X = 0.60
+DRIVER_EYE = (DRIVER_X, -0.26, 2.52)
+WHEEL_HUB = (DRIVER_X, -0.76, 2.08)
+WHEEL_TILT = -math.radians(35)  # wheel tipped 35 deg from flat, toward the driver
+
+
+def cab_shell():
+    """Cab and sleeper as one hollow shell: the old solid prism with the
+    cabin carved out (walls WALL thick), the door openings cut to the door
+    outline and the windshield and sleeper windows cut through."""
+    sh = c.MeshBuilder()
+    fairing = [(-0.45, 3.10), (-0.25, 3.16), (-0.08, 3.30), (0.08, 3.46), (0.25, 3.55)]
+    shell = [(0.85, 1.15), (-1.32, 1.15), (-1.32, BELT_Z), (-1.05, 2.95),
+             (-0.95, 3.10)] + fairing + [(0.85, CAB_TOP)]
+    sh.prism(shell, -1.20, 1.20, "Paint", bevel=0.06,
+             chamfer=[(-1.32, 0.10), (0.85, 0.14)], smooth=range(5, 9))
+    cut = c.MeshBuilder()
+    cavity = [(0.79, FLOOR_Z), (-1.26, FLOOR_Z), (-1.26, 2.21), (-0.97, 3.00),
+              (-0.90, 3.04), (-0.45, 3.04), (-0.25, 3.10), (-0.08, 3.24),
+              (0.08, 3.40), (0.25, 3.49), (0.79, 3.49)]
+    cut.prism(cavity, -1.20 + WALL, 1.20 - WALL, "Trim")
+    for s in (1, -1):
+        cut.prism(DOOR, *xr(s, 1.0, 1.4), "Paint")                   # door jambs
+        cut.box((*xr(s, 1.0, 1.4)[:1], 0.25, 2.75), (*xr(s, 1.0, 1.4)[1:], 0.65, 3.10), "Metal")
+    for x0, x1 in ((0.05, 1.06), (-1.06, -0.05)):
+        cut.prism(windshield_quad(0.2), x0, x1, "Metal")
+    sh.warp(tumble, in_cab, cut_z=BELT_Z)
+    cut.warp(tumble, in_cab, cut_z=BELT_Z)
+    sh.cut(cut)
+    # the carved-out faces: headliner on the ceiling, mat on the floor
+    trim = sh._mat_index("Trim")
+    head, floor = sh._mat_index("Headliner"), sh._mat_index("FloorMat")
+    for f in sh.bm.faces:
+        if f.material_index == trim:
+            if f.normal.z < -0.6:
+                f.material_index = head
+            elif f.normal.z > 0.6:
+                f.material_index = floor
+    return sh
+
+
+def windshield_quad(depth):
+    """(y, z) quad along the windshield slope, from just above the belt to
+    under the brow, standing depth either side of the skin."""
+    p0, p1 = c.Vector((-1.32, BELT_Z)), c.Vector((-1.05, 2.95))
+    u = (p1 - p0).normalized()
+    nrm = c.Vector((-u.y, u.x))
+    g0, g1 = p0 + u * 0.05, p1 - u * 0.09
+    return [tuple(g0 - nrm * depth), tuple(g1 - nrm * depth),
+            tuple(g1 + nrm * depth), tuple(g0 + nrm * depth)]
+
+
+def gauge(b, x, z, r, y=-0.975, angle=0.6):
+    """Round gauge on the dash face: lit face, chrome bezel, needle."""
+    b.lathe((x, y, z), "Y", [(0.0, 0.003, "Gauge"), (r, 0.003, "Chrome"),
+                             (r + 0.008, 0.012, "Chrome"), (r + 0.012, 0.0, "Chrome")],
+            16, cap_end="Chrome")
+    m = (c.Matrix.Translation((x, y + 0.006, z)) @ c.Matrix.Rotation(angle, 4, "Y")
+         @ c.Matrix.Translation((0, 0, r * 0.35)))
+    b.block(m, (0.005, 0.003, r * 0.8), "Needle")
+
+
+def seat(b, cx, s):
+    """Air-ride truck seat: pedestal, bolstered cushion and backrest,
+    headrest on posts, armrest on the inboard side."""
+    b.box((cx - 0.17, -0.55, FLOOR_Z), (cx + 0.17, -0.22, 1.50), "Metal", bevel=0.02)
+    b.lathe((cx, -0.38, 1.36), "Z", [(0.15, 0.0, "Dash"), (0.17, 0.04, "Dash"),
+                                     (0.15, 0.08, "Dash"), (0.17, 0.12, "Dash")], 12)
+    b.box((cx - 0.26, -0.68, 1.50), (cx + 0.26, -0.14, 1.65), "Seat", bevel=0.05)
+    for e in (-1, 1):
+        b.box((cx + e * 0.26 - 0.05, -0.66, 1.60), (cx + e * 0.26 + 0.01 * e + 0.0, -0.16, 1.71),
+              "Seat", bevel=0.025)
+    b.hull([(cx + e * w, y, z) for e in (-1, 1)
+            for w, y, z in ((0.26, -0.19, 1.62), (0.26, -0.06, 1.60),
+                            (0.24, -0.08, 2.44), (0.24, 0.03, 2.44))], "Seat", bevel=0.05)
+    for e in (-1, 1):
+        b.tube((cx + e * 0.07, -0.02, 2.42), (cx + e * 0.07, -0.01, 2.55), 0.008, "Chrome",
+               segments=6)
+    b.box((cx - 0.14, -0.07, 2.52), (cx + 0.14, 0.04, 2.72), "Seat", bevel=0.03)
+    ax = cx - s * 0.31
+    b.box((ax - 0.035, -0.50, 1.86), (ax + 0.035, -0.08, 1.93), "Seat", bevel=0.02)
+    b.box((ax - 0.015, -0.12, 1.70), (ax + 0.015, -0.06, 1.88), "Metal")
+
+
+def interior(b):
+    """Static cab interior, built into the body before the tumblehome warp."""
+    F = FLOOR_Z
+    # engine doghouse between the seats
+    b.box((-0.30, -1.26, F), (0.30, -0.72, 1.52), "Trim", bevel=0.06)
+    # dashboard: full width, wrapping under the windshield
+    b.prism([(-1.26, 1.60), (-1.26, 2.20), (-1.05, 2.20), (-0.98, 2.18),
+             (-0.98, 1.84), (-1.00, 1.62)], -1.13, 1.13, "Dash", bevel=0.02)
+    b.box((-1.10, -0.99, 1.90), (1.10, -0.97, 1.93), "Trim")            # trim strip
+    # driver's gauge cluster, high on the dash so it shows through the wheel
+    b.box((0.30, -0.99, 1.95), (0.94, -0.972, 2.18), "Metal")
+    b.box((0.28, -1.06, 2.18), (0.96, -0.99, 2.22), "Dash", bevel=0.012)
+    gauge(b, 0.48, 2.10, 0.062, y=-0.972, angle=0.9)                    # speedo
+    gauge(b, 0.76, 2.10, 0.062, y=-0.972, angle=-0.4)                   # tach
+    for k in range(6):
+        gauge(b, 0.37 + 0.11 * k, 1.995, 0.024, y=-0.972, angle=0.5 - 0.3 * k)
+    # centre stack: switch rows, radio, park brake knobs
+    b.box((-0.02, -0.995, 1.66), (0.28, -0.972, 2.07), "Metal")
+    for row in range(2):
+        for k in range(5):
+            x = 0.025 + 0.052 * k
+            z = 2.02 - 0.045 * row
+            b.box((x, -0.985, z - 0.012), (x + 0.032, -0.962, z + 0.012),
+                  "Turn" if (row, k) == (0, 4) else "Trim")
+    b.lathe((0.07, -0.972, 1.88), "Y", [(0.0, 0.035, "Turn"), (0.028, 0.03, "Turn"),
+                                        (0.028, 0.0, "Turn")], 4)        # trailer air
+    b.lathe((0.18, -0.972, 1.88), "Y", [(0.0, 0.035, "Taillight"), (0.028, 0.03, "Taillight"),
+                                        (0.028, 0.0, "Taillight")], 8)   # park brake
+    b.box((0.02, -0.99, 1.69), (0.26, -0.962, 1.79), "Dash", bevel=0.006)
+    b.box((0.06, -0.963, 1.73), (0.16, -0.958, 1.76), "Gauge")          # radio display
+    # passenger side: glovebox and round vents
+    b.box((-0.90, -0.985, 1.88), (-0.40, -0.972, 2.04), "Trim", bevel=0.005)
+    b.box((-0.68, -0.972, 1.95), (-0.62, -0.962, 1.97), "Chrome")
+    for x, z in ((1.04, 1.98), (-1.04, 1.98), (-0.22, 1.98), (-0.08, 1.98)):
+        b.lathe((x, -0.975, z), "Y", [(0.0, -0.01, "Metal"), (0.04, 0.0, "Chrome"),
+                                      (0.048, 0.008, "Chrome"), (0.05, 0.0, "Chrome")], 12)
+    # steering column up to the wheel hub
+    hub = c.Vector(WHEEL_HUB)
+    axis = c.Vector((0, -math.sin(WHEEL_TILT), math.cos(WHEEL_TILT)))
+    b.tube(tuple(hub - axis * 0.45), tuple(hub - axis * 0.06), 0.045, "Dash", segments=10)
+    # shifter boot on the doghouse
+    b.lathe((0.30, -0.76, 1.50), "Z", [(0.08, 0.0, "Dash"), (0.06, 0.05, "Dash"),
+                                       (0.03, 0.11, "Dash")], 10)
+    seat(b, DRIVER_X, 1)
+    seat(b, -0.62, -1)
+    # sleeper opening: side posts, header with a dome light, curtain rail
+    for s in (1, -1):
+        b.box((*xr(s, 0.95, 1.20 - WALL)[:1], -0.13, F), (*xr(s, 0.95, 1.20 - WALL)[1:], -0.07, 2.88),
+              "Trim")
+        for k in range(6):   # curtain pulled back in folds
+            x = s * (0.78 + 0.03 * k)
+            dy = 0.02 * (k % 2)
+            b.box((x - 0.016, -0.125 + dy, 1.32), (x + 0.016, -0.095 + dy, 2.86), "Fabric")
+    b.box((-1.14, -0.13, 2.88), (1.14, -0.07, 3.20), "Trim")
+    b.box((-0.12, -0.16, 2.872), (0.12, -0.04, 2.882), "Reverse")
+    b.tube((-0.98, -0.10, 2.865), (0.98, -0.10, 2.865), 0.008, "Chrome", segments=6)
+    # sleeper: bunk on a storage base, pillow, cabinets over the bed
+    b.box((-1.14, 0.22, F), (1.14, 0.79, 1.52), "Trim")
+    for x0 in (-1.0, -0.33, 0.34):
+        b.box((x0, 0.212, 1.32), (x0 + 0.62, 0.222, 1.47), "Dash", bevel=0.004)
+    b.box((-1.12, 0.24, 1.52), (1.12, 0.79, 1.68), "Fabric", bevel=0.04)
+    b.box((0.70, 0.30, 1.68), (1.08, 0.74, 1.78), "Headliner", bevel=0.04)
+    # padded back wall behind the bunk, with a reading lamp
+    b.box((-1.10, 0.765, 1.68), (1.10, 0.79, 3.08), "Fabric", bevel=0.01)
+    for x in (-0.55, 0.0, 0.55):
+        b.box((x - 0.004, 0.760, 1.70), (x + 0.004, 0.766, 3.06), "Trim")
+    b.box((-1.10, 0.760, 2.36), (1.10, 0.766, 2.372), "Trim")
+    b.lathe((0.80, 0.765, 2.70), "Y", [(0.0, -0.05, "Reverse"), (0.045, -0.04, "Chrome"),
+                                       (0.05, 0.0, "Chrome")], 12)
+    b.box((-1.08, 0.46, 3.13), (1.08, 0.79, 3.48), "Trim", bevel=0.02)
+    for x in (-0.72, -0.36, 0.0, 0.36, 0.72):
+        b.box((x - 0.004, 0.452, 3.15), (x + 0.004, 0.462, 3.46), "Dash")
+    for x in (-0.54, -0.18, 0.18, 0.54):
+        b.box((x - 0.04, 0.44, 3.16), (x + 0.04, 0.455, 3.175), "Chrome")
+    # overhead console with the CB radio, and sun visors
+    b.box((-0.55, -0.90, 2.94), (0.55, -0.50, 3.05), "Dash", bevel=0.02)
+    b.box((-0.20, -0.506, 2.96), (0.20, -0.496, 3.02), "Metal")
+    b.box((-0.08, -0.497, 2.98), (0.04, -0.492, 3.00), "Gauge")
+    for x0, x1 in ((0.15, 1.00), (-1.00, -0.15)):
+        b.box((x0, -0.95, 2.955), (x1, -0.70, 2.98), "Trim", bevel=0.008)
+
+
+def steering_wheel(root):
+    """Steering wheel, pivot at the hub. Its local Z is the column axis:
+    turn it around local Z (Unity: local Y) to steer."""
+    w = c.MeshBuilder()
+    ring = [(0.21 + 0.022 * math.cos(a), 0.022 * math.sin(a), "Seat")
+            for a in (2 * math.pi * k / 8 for k in range(9))]
+    w.lathe((0, 0, 0), "Z", ring, 28)
+    bmesh_weld(w)
+    w.lathe((0, 0, 0), "Z", [(0.0, 0.035, "Chrome"), (0.03, 0.035, "Dash"),
+                             (0.07, 0.03, "Dash"), (0.08, 0.0, "Dash"),
+                             (0.06, -0.05, "Dash")], 16, cap_end="Dash")
+    for a in (0.0, math.pi, math.pi / 2):          # spokes: sides and bottom
+        m = c.Matrix.Rotation(a, 4, "Z") @ c.Matrix.Translation((0.14, 0, 0.0))
+        w.block(m, (0.15, 0.045, 0.014), "Trim")
+    ob = w.to_object("SteeringWheel", root)
+    ob.location = WHEEL_HUB
+    ob.rotation_euler.x = WHEEL_TILT
+    return ob
+
+
+def bmesh_weld(b):
+    import bmesh
+    bmesh.ops.remove_doubles(b.bm, verts=b.bm.verts, dist=1e-5)
+
+
+def pedal(name, root, x, pivot, pad_lo, pad_hi):
+    p = c.MeshBuilder()
+    pad_top = ((pad_lo[0] + pad_hi[0]) / 2, (pad_lo[1] + pad_hi[1]) / 2, pad_hi[2])
+    p.tube(pivot, pad_top, 0.012, "Metal", segments=6)
+    p.box(pad_lo, pad_hi, "Dash", bevel=0.008)
+    return p.to_object(name, root, origin=pivot)
+
+
+def controls(root):
+    """Moving parts, each its own object with the pivot where it turns."""
+    steering_wheel(root)
+    for name, x, wide in (("Pedal_Clutch", 0.40, 0.08), ("Pedal_Brake", 0.58, 0.11)):
+        pedal(name, root, x, (x, -1.12, 1.62),
+              (x - wide / 2, -1.02, 1.34), (x + wide / 2, -0.995, 1.46))
+    g = c.MeshBuilder()   # floor-hinged throttle
+    g.hull([(0.72, -1.12, 1.29), (0.82, -1.12, 1.29), (0.72, -0.98, 1.50),
+            (0.82, -0.98, 1.50), (0.72, -0.96, 1.49), (0.82, -0.96, 1.49),
+            (0.72, -1.10, 1.28), (0.82, -1.10, 1.28)], "Dash", bevel=0.006)
+    g.to_object("Pedal_Gas", root, origin=(0.77, -1.12, 1.29))
+    lv = c.MeshBuilder()
+    base, top = (0.30, -0.76, 1.52), (0.27, -0.62, 1.98)
+    lv.tube(base, top, 0.012, "Chrome", segments=8)
+    lv.lathe(top, "Z", [(0.0, -0.03, "Dash"), (0.035, -0.02, "Dash"),
+                        (0.04, 0.02, "Dash"), (0.025, 0.05, "Dash"), (0.0, 0.055, "Dash")], 12)
+    lv.box((0.29, -0.64, 1.99), (0.32, -0.60, 2.01), "Turn")          # range splitter
+    lv.to_object("GearLever", root, origin=base)
+    c.empty("DriverEye", DRIVER_EYE, root, size=0.1)
+
+
+def cab_colliders(root):
+    """Convex pieces so the cab is hollow for physics too: hood, floor,
+    dash, windshield, roof, back wall, side walls, seats, bunk, cabinets.
+    Collider_Door_* sit where the closed doors are: parent each one under
+    its Door_* in Unity (keeping world position) so it swings with it."""
+    cc = c.convex_collider
+    cc("Collider", [((-1.28, -3.40, 0.40), (1.28, -1.30, 2.12))], root)
+    cc("Collider_Floor", [((-1.25, -1.30, 0.40), (1.25, 0.85, FLOOR_Z))], root)
+    cc("Collider_Dash", [((-1.14, -1.30, FLOOR_Z), (1.14, -0.98, 2.21))], root)
+    cc("Collider_Windshield", [((-1.20, -1.32, 2.20), (1.20, -1.26, 2.26)),
+                               ((-1.20, -1.05, 2.95), (1.20, -0.98, 3.04))], root)
+    cc("Collider_Roof", [((-1.20, -1.05, 3.04), (1.20, -0.45, 3.12)),
+                         ((-1.20, 0.25, 3.49), (1.20, 0.85, CAB_TOP))], root)
+    cc("Collider_Back", [((-1.20, 0.79, FLOOR_Z), (1.20, 0.85, CAB_TOP))], root)
+    for s in (1, -1):
+        side = "L" if s > 0 else "R"
+        w0, w1 = xr(s, 1.20 - WALL, 1.20)
+        cc(f"Collider_Side_{side}", [((w0, -0.14, 1.15), (w1, 0.85, CAB_TOP))], root)
+        cc(f"Collider_Pillar_{side}", [((w0, -1.32, 1.15), (w1, -1.22, 2.22)),
+                                       ((*xr(s, 1.08, 1.14)[:1], -1.05, 2.95),
+                                        (*xr(s, 1.08, 1.14)[1:], -1.00, 3.04))], root)
+        d0, d1 = xr(s, 1.20 - WALL, 1.255)
+        cc(f"Collider_Door_{side}", [((d0, -1.22, 1.20), (d1, -0.14, 2.22)),
+                                     ((d0, -1.00, 2.90), (d1, -0.14, 2.95))], root)
+    for cx in (DRIVER_X, -0.62):
+        cc(f"Collider_Seat_{'L' if cx > 0 else 'R'}",
+           [((cx - 0.27, -0.68, FLOOR_Z), (cx + 0.27, -0.14, 1.70)),
+            ((cx - 0.25, -0.08, 1.70), (cx + 0.25, 0.04, 2.72))], root)
+    cc("Collider_Doghouse", [((-0.30, -1.26, FLOOR_Z), (0.30, -0.72, 1.52))], root)
+    cc("Collider_Bunk", [((-1.14, 0.22, FLOOR_Z), (1.14, 0.79, 1.68))], root)
+    cc("Collider_Cabinets", [((-1.10, 0.46, 3.13), (1.10, 0.79, 3.48))], root)
 
 
 def build_cab():
@@ -365,7 +657,7 @@ def build_cab():
         # side marker on the fender
         lamp_round(b, mk, (s * 1.27, -2.90, 1.13), "X", s, 0.03, "Marker", segments=10)
         # hood mirror on a chrome stalk
-        b.tube((s * 1.10, -2.70, 1.20), (s * 1.32, -2.72, 1.58), 0.015, "Chrome", segments=6)
+        b.tube((s * 1.10, -2.70, 1.20), (s * 1.32, -2.72, 1.92), 0.015, "Chrome", segments=6)
         hood_mirror(s, root)
         # air cleaner beside the hood, with a cap
         b.cylinder((s * 1.00, -1.56, 1.62), 0.24, 0.90, "Z", "Chrome", segments=16)
@@ -430,25 +722,13 @@ def build_cab():
                      b, lb, (s * xx, 3.565, 0.76), "Y", 1, r, mat))
         facing_back(c.empty(f"Taillight_{side}", (s * 0.40, 3.60, 0.76), root))
         # sleeper side window
-        w0, w1 = xr(s, 1.19, 1.208)
+        w0, w1 = xr(s, 1.17, 1.18)
         b.box((w0, 0.25, 2.75), (w1, 0.65, 3.10), "Glass")
 
-    # cab and sleeper: ONE shell, so cab, roof, fairing and sleeper flow
-    # into each other with no seams. Front and rear corners are chamfered.
-    fairing = [(-0.45, 3.10), (-0.25, 3.16), (-0.08, 3.30), (0.08, 3.46), (0.25, 3.55)]
-    shell = [(0.85, 1.15), (-1.32, 1.15), (-1.32, BELT_Z), (-1.05, 2.95),
-             (-0.95, 3.10)] + fairing + [(0.85, CAB_TOP)]
-    b.prism(shell, -1.20, 1.20, "Paint", bevel=0.06,
-            chamfer=[(-1.32, 0.10), (0.85, 0.14)], smooth=range(5, 9))
-    # split windshield: glass panels standing just proud of the skin
-    p0, p1 = c.Vector((-1.32, BELT_Z)), c.Vector((-1.05, 2.95))
-    u = (p1 - p0).normalized()
-    nrm = c.Vector((-u.y, u.x))
-    g0, g1 = p0 + u * 0.10, p1 - u * 0.09
-    glass = [tuple(g0 - nrm * 0.01), tuple(g1 - nrm * 0.01),
-             tuple(g1 + nrm * 0.008), tuple(g0 + nrm * 0.008)]
+    # split windshield: glass set in the openings cut through the shell
     for x0, x1 in ((0.05, 1.06), (-1.06, -0.05)):
-        b.prism(glass, x0, x1, "Glass")
+        b.prism(windshield_quad(0.012), x0, x1, "Glass")
+    interior(b)
     # chrome sun visor with marker lights, tucked into the roof edge
     b.prism([(-1.46, 2.95), (-1.46, 3.00), (-0.98, 3.08), (-0.98, 2.92)],
             -1.22, 1.22, "Chrome", bevel=0.01)
@@ -464,6 +744,9 @@ def build_cab():
     b.warp(tumble, in_cab, cut_z=BELT_Z)
     mk.warp(tumble, in_cab)
     mk.to_object("Lamp_Marker", root)
+    # cab and sleeper: ONE hollow shell, so cab, roof, fairing and sleeper
+    # flow into each other with no seams, inside and out
+    b.merge(cab_shell())
 
     b.to_object("Body", root)
     door("Door_L", 1, root)
@@ -476,9 +759,9 @@ def build_cab():
     c.empty("Headlight_L", (0.95, -3.14, 1.16), root)
     c.empty("Headlight_R", (-0.95, -3.14, 1.16), root)
     c.empty("FifthWheel", FIFTH_WHEEL, root)
-    # hood + cab only; the open rear deck stays clear for the trailer nose
-    c.convex_collider("Collider", [((-1.28, -3.40, 0.40), (1.28, -1.30, 2.12)),
-                                   ((-1.25, -1.30, 0.40), (1.25, 0.85, 3.55))], root)
+    controls(root)
+    # hood and hollow cab only; the open rear deck stays clear for the trailer nose
+    cab_colliders(root)
     return root
 
 
