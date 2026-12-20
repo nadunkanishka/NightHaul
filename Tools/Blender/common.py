@@ -42,6 +42,23 @@ PALETTE = {
     "Plastic":   ((0.03, 0.03, 0.03), 0.0, 0.5, 0.0),
     # Mirror glass carries UVs 0..1 so Unity can show a RenderTexture on it.
     "MirrorGlass": ((0.85, 0.88, 0.92), 1.0, 0.02, 0.0),
+    # Road. Values sit in the same dark range as the truck's Metal and Tire so
+    # the truck never looks pasted on; wet surfaces (Mud, Pothole, Water) are
+    # glossier so headlights glint off them.
+    "Asphalt":     ((0.035, 0.035, 0.038), 0.0, 0.85, 0.0),
+    "AsphaltWorn": ((0.060, 0.058, 0.056), 0.0, 0.90, 0.0),
+    "Patch":       ((0.022, 0.022, 0.024), 0.0, 0.75, 0.0),
+    "Crack":       ((0.008, 0.008, 0.008), 0.0, 0.95, 0.0),
+    "Pothole":     ((0.020, 0.018, 0.016), 0.0, 0.35, 0.0),
+    "LinePaint":   ((0.85, 0.85, 0.80), 0.0, 0.5, 0.0),
+    "LineFaded":   ((0.42, 0.42, 0.39), 0.0, 0.7, 0.0),
+    "Gravel":      ((0.13, 0.12, 0.10), 0.0, 0.95, 0.0),
+    "GravelPacked": ((0.085, 0.080, 0.070), 0.0, 0.85, 0.0),
+    "Dirt":        ((0.11, 0.075, 0.048), 0.0, 1.0, 0.0),
+    "Mud":         ((0.040, 0.028, 0.018), 0.0, 0.40, 0.0),
+    "Water":       ((0.012, 0.016, 0.020), 0.0, 0.03, 0.0),
+    "Grass":       ((0.045, 0.068, 0.025), 0.0, 0.95, 0.0),
+    "Stone":       ((0.17, 0.16, 0.15), 0.0, 0.9, 0.0),
 }
 
 # Textured materials: name -> (albedo png, normal png), filled by the build
