@@ -44,6 +44,10 @@ PALETTE = {
     "MirrorGlass": ((0.85, 0.88, 0.92), 1.0, 0.02, 0.0),
 }
 
+# Textured materials: name -> (albedo png, normal png), filled by the build
+# script that makes the textures (road_textures.make_all) before building.
+TEXTURES = {}
+
 BEVEL_SEGMENTS = 2
 GLOSSY = {"Paint", "Tank", "Trailer"}
 
@@ -68,6 +72,18 @@ def material(name):
         bsdf.inputs["Emission Strength"].default_value = emission
     if name in GLOSSY and "Coat Weight" in bsdf.inputs:
         bsdf.inputs["Coat Weight"].default_value = 0.6  # clear-coat paint
+    if name in TEXTURES:
+        albedo, normal = TEXTURES[name]
+        nodes, links = mat.node_tree.nodes, mat.node_tree.links
+        tex = nodes.new("ShaderNodeTexImage")
+        tex.image = bpy.data.images.load(albedo, check_existing=True)
+        links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        ntex = nodes.new("ShaderNodeTexImage")
+        ntex.image = bpy.data.images.load(normal, check_existing=True)
+        ntex.image.colorspace_settings.name = "Non-Color"
+        nmap = nodes.new("ShaderNodeNormalMap")
+        links.new(ntex.outputs["Color"], nmap.inputs["Color"])
+        links.new(nmap.outputs["Normal"], bsdf.inputs["Normal"])
     mat.diffuse_color = (*rgb, 1.0)
     return mat
 
@@ -408,7 +424,8 @@ def export_fbx(root, filename):
         apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
         axis_forward="-Z", axis_up="Y", bake_space_transform=True,
         mesh_smooth_type="FACE", use_mesh_modifiers=True,
-        add_leaf_bones=False, bake_anim=False)
+        add_leaf_bones=False, bake_anim=False,
+        path_mode="RELATIVE")  # texture paths relative to the FBX
     return path
 
 
