@@ -48,6 +48,34 @@ Versions below `v1.0.0` are marked as pre-releases on GitHub.
 
 4. The `Release` GitHub Action creates the release with notes from the merged pull requests.
 
+## Drive test
+
+`Assets/Scenes/DriveTest.unity` is a flat test ground with the drivable cab.
+
+| Action | Keyboard | Gamepad |
+|--------|----------|---------|
+| Throttle | W / Up | Right trigger |
+| Brake (hold when stopped to reverse) | S / Down | Left trigger |
+| Steer | A, D / Left, Right | Left stick |
+| Chase or cab camera | C | Y / Triangle |
+| Look around | Hold right mouse and drag | Right stick |
+| Reset upright | R | Select |
+
+Input lives in the `Truck` map of `Assets/InputSystem_Actions.inputactions`.
+Truck tuning (torque, gears, brakes, steering) is on the `TruckController` component of `Assets/Prefabs/Truck_Cab.prefab`.
+
+To rebuild the cab prefab and the scene after the truck model changes, use the menu **Night Haul > Build Drive Test**, or run:
+
+```
+& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod NightHaul.EditorTools.DriveTestBuilder.Build
+```
+
+Tests run in **Window > General > Test Runner**, or from the command line (replace `EditMode` with `PlayMode` for the drive test):
+
+```
+& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml
+```
+
 ## Building 3D assets
 
 Models are built by Python scripts in `Tools/Blender/`, run by Blender 5.2 with no UI.
