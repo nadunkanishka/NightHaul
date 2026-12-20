@@ -167,8 +167,9 @@ class MeshBuilder:
         faces before the bevel."""
         vs = [self.bm.verts.new(p) for p in points]
         res = bmesh.ops.convex_hull(self.bm, input=vs)
-        kill = [g for g in res["geom_interior"] + res["geom_unused"]
-                if isinstance(g, bmesh.types.BMVert)]
+        # a vert can be listed as both interior and unused: dedupe
+        kill = list({g for g in res["geom_interior"] + res["geom_unused"]
+                     if isinstance(g, bmesh.types.BMVert)})
         bmesh.ops.delete(self.bm, geom=kill, context="VERTS")
         part = [v for v in vs if v.is_valid]
         edges = list({e for v in part for e in v.link_edges})
