@@ -1,0 +1,6 @@
+{
+    "name": "NightHaul.Editor",
+    "rootNamespace": "NightHaul",
+    "references": ["NightHaul", "Unity.RenderPipelines.Universal.Editor"],
+    "includePlatforms": ["Editor"]
+}
