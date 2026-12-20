@@ -1,13 +1,13 @@
 # Night Haul
 
-A co-op night trucking horror game, made in Unity 6.7 (URP).
+A co-op night trucking horror game, made in Unity 6.6 (6000.6.7f1, URP).
 
 ## Setup
 
 1. Install Git and Git LFS.
 2. Clone the repo: `git clone https://github.com/nadunkanishka/NightHaul.git`
 3. Run `git lfs install` once on your computer.
-4. Open the folder in Unity Hub with Unity 6.7.
+4. Open the folder in Unity Hub with Unity 6.6 (6000.6.7f1).
 
 Big files (images, models, audio) are stored with Git LFS. See `.gitattributes`.
 
@@ -47,3 +47,53 @@ Versions below `v1.0.0` are marked as pre-releases on GitHub.
    ```
 
 4. The `Release` GitHub Action creates the release with notes from the merged pull requests.
+
+## Drive test
+
+`Assets/Scenes/DriveTest.unity` is a flat test ground with the drivable cab.
+
+| Action | Keyboard | Gamepad |
+|--------|----------|---------|
+| Throttle | W / Up | Right trigger |
+| Brake (hold when stopped to reverse) | S / Down | Left trigger |
+| Steer | A, D / Left, Right | Left stick |
+| Chase or cab camera | C | Y / Triangle |
+| Look around | Hold right mouse and drag | Right stick |
+| Reset upright | R | Select |
+
+Input lives in the `Truck` map of `Assets/InputSystem_Actions.inputactions`.
+Truck tuning (torque, gears, brakes, steering) is on the `TruckController` component of `Assets/Prefabs/Truck_Cab.prefab`.
+
+To rebuild the cab prefab and the scene after the truck model changes, use the menu **Night Haul > Build Drive Test**, or run:
+
+```
+& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod NightHaul.EditorTools.DriveTestBuilder.Build
+```
+
+Tests run in **Window > General > Test Runner**, or from the command line (replace `EditMode` with `PlayMode` for the drive test):
+
+```
+& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml
+```
+
+## Building 3D assets
+
+Models are built by Python scripts in `Tools/Blender/`, run by Blender 5.2 with no UI.
+
+1. Install Blender 5.2.
+2. From the repo root, run a build script, for example:
+
+   ```
+   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/build_truck.py
+   ```
+
+3. The script writes FBX files to `Assets/Art/Models/` and preview renders to `Tools/Blender/previews/`.
+   It stops with an error if a model goes over its triangle budget or the exported FBX does not match what was built.
+
+Scripts:
+
+- `build_truck.py`: the truck cab and trailers.
+- `build_roads.py`: the road tiles and their textures.
+- `build_props.py`: trees, rocks, logs, ground cover and roadside props. Run it after the other two: its previews use their models.
+
+Conventions: 1 unit = 1 metre, models face forward (+Z in Unity), wheel pivots sit at the axle centre.

@@ -1,0 +1,6 @@
+{
+    "name": "NightHaul",
+    "rootNamespace": "NightHaul",
+    "references": ["Unity.InputSystem"],
+    "autoReferenced": true
+}

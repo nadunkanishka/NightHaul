@@ -5,6 +5,16 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-12-20
+
+### Added
+
+- Unity 6.6 URP project.
+- Blender build scripts and models: truck cab, four trailers, five road types as snapping tiles, forest and roadside props.
+- Drivable truck cab: 6 wheel colliders, rear-wheel drive, automatic 6-speed gearbox with reverse, keyboard and gamepad controls.
+- Chase and cab cameras, and a flat `DriveTest` scene.
+- Physics runs at 100 Hz.
+
 ## [0.0.1] - 2026-12-20
 
 ### Added
