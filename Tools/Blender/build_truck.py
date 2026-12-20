@@ -42,7 +42,7 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import common as c  # noqa: E402
 from common import xr  # noqa: E402
 
-TRI_BUDGET = 30000              # cab + one trailer
+TRI_BUDGET = 52000              # cab + one trailer
 WHEEL_R = 0.52                  # tyre radius (1.04 m tyre)
 FIFTH_WHEEL = (0, 2.45, 1.22)   # cab hitch point
 KINGPIN = (0, 0, 1.22)          # trailer hitch point (trailer origin below it)
@@ -51,51 +51,97 @@ FRONT = -0.9                    # trailer front face, relative to the kingpin
 
 # ---------------------------------------------------------------- wheels
 
-TREAD_DEPTH = 0.022    # lugs stand this far out of the tyre carcass
-TREAD_LUGS = 18        # lugs per row; two staggered rows per tyre
+TREAD_DEPTH = 0.018    # groove depth: ribs reach WHEEL_R, groove floors sit this far in
+TIRE_SEGS = 24         # sides around the tyre
+SHOULDER_BLOCKS = 24   # drive tyres: blocks per shoulder
 
 
-def tire(b, center, w, side, outer):
-    """One tyre on axis X; side +1 faces +X. outer adds rim, dish and hub.
-    The carcass sits TREAD_DEPTH inside WHEEL_R; tread lugs reach WHEEL_R."""
+def stud_ring(b, base, n, r, t, size, mat, a0=0.0):
+    """n blocks evenly round the axis at radius r, axial position t."""
+    for k in range(n):
+        m = (base @ c.Matrix.Rotation(a0 + 2 * math.pi * k / n, 4, "Z")
+             @ c.Matrix.Translation((r, 0, t)))
+        b.block(m, size, mat)
+
+
+def tire(b, center, w, side, outer, inside=False, drive=False):
+    """One truck tyre on axis X; side +1 faces +X.
+
+    The tread is a highway pattern cut into the lathe profile: straight ribs
+    split by V grooves running round the tyre. drive tyres get deep shoulder
+    blocks on their visible shoulder instead of the outer rib.
+    outer adds the chrome rim and hub on the +side face.
+    inside adds the back of the wheel on the -side face: sidewall bulge, a
+    deep-dished dirty steel rim with hand holes, and the brake drum (cooling
+    ribs, stud nuts) sitting inside the dish."""
     R, h = WHEEL_R, w / 2
-    Rb = R - TREAD_DEPTH
-    p = [(0.60 * R, -h, "Tire"), (0.88 * R, -h, "Tire"),
-         (Rb, -h + 0.06, "Tire"), (Rb, h - 0.06, "Tire"), (0.88 * R, h, "Tire")]
+    g = R - TREAD_DEPTH
+    d = -h
+    if inside:
+        p = [(0.16 * R, d - 0.045, "Metal"), (0.22 * R, d - 0.045, "Metal"),   # hub nose
+             (0.24 * R, d - 0.03, "Metal"), (0.27 * R, d - 0.03, "Metal"),     # hub
+             (0.46 * R, d - 0.03, "Metal"), (0.48 * R, d - 0.015, "Metal"),    # drum back
+             (0.48 * R, d + 0.10, "RimDirty"), (0.56 * R, d + 0.10, "RimDirty"),  # disc
+             (0.59 * R, d + 0.04, "RimDirty"), (0.61 * R, d + 0.005, "RimDirty"),  # dish, flange
+             (0.64 * R, d - 0.006, "Tire"), (0.78 * R, d - 0.018, "Tire")]     # bead, bulge
+    else:
+        p = [(0.62 * R, d + 0.01, "Tire")]                                    # hidden face
+    # tread across the width, from -h to +h
+    sh = h - 0.03                       # where the shoulder meets the tread face
+    p += [(0.90 * R, -h, "Tire"), (0.97 * R, -h + 0.012, "Tire")]
+    lo = -sh
+    if drive and not outer:             # inner dual: blocks on the -side shoulder
+        p += [(g, -sh), (g, -sh + 0.055), (R, -sh + 0.06)]
+        lo = -sh + 0.06
+    else:
+        p += [(R - 0.004, -sh), (R, -sh + 0.01)]
+        lo = -sh + 0.01
+    hi = sh - (0.06 if drive and outer else 0.01)
+    n = 2 if drive else 3
+    for k in range(n):
+        gt = lo + (hi - lo) * (k + 1) / (n + 1)
+        p += [(R, gt - 0.008), (g, gt), (R, gt + 0.008)]
+    if drive and outer:                 # outer dual: blocks on the +side shoulder
+        p += [(R, sh - 0.06), (g, sh - 0.055), (g, sh)]
+    else:
+        p += [(R, sh - 0.01), (R - 0.004, sh)]
+    p += [(0.97 * R, h - 0.012, "Tire"), (0.90 * R, h, "Tire")]
+    p = [q if len(q) == 3 else (*q, "Tire") for q in p]
     if outer:
-        p += [(0.62 * R, h, "Chrome"), (0.54 * R, h - 0.03, "Rim"),
+        p += [(0.78 * R, h + 0.012, "Tire"), (0.64 * R, h + 0.004, "Tire"),
+              (0.62 * R, h, "Chrome"), (0.54 * R, h - 0.03, "Rim"),
               (0.30 * R, h - 0.03, "Chrome"), (0.30 * R, h + 0.02, "Chrome"),
               (0.20 * R, h + 0.04, "Chrome"), (0.08 * R, h + 0.10, "Chrome")]
-        b.lathe(center, "X", p, 16, cap_start="Tire", cap_end="Chrome", flip=side < 0)
     else:
-        p += [(0.60 * R, h, "Tire")]
-        b.lathe(center, "X", p, 16, cap_start="Tire", cap_end="Tire", flip=side < 0)
+        p += [(0.62 * R, h - 0.01, "Tire")]                                   # hidden face
+    b.lathe(center, "X", p, TIRE_SEGS, cap_start=p[0][2], cap_end=p[-1][2], flip=side < 0)
 
-    if not outer:
-        return  # inner dual tyre: tread is hidden, save the triangles
-    # tread: two rows of block lugs, staggered and angled into a chevron
-    step = 2 * math.pi / TREAD_LUGS
-    lug = (TREAD_DEPTH + 0.008, 0.5 * Rb * step, h - 0.10)
     base = c.Matrix.Translation(center) @ c.AXIS_ROT["X"]
-    for row, t in ((0, -(h / 2 - 0.02)), (1, h / 2 - 0.02)):
-        t = -t if side < 0 else t
-        tilt = c.Matrix.Rotation(0.25 if row else -0.25, 4, "X")
-        for k in range(TREAD_LUGS):
-            a = k * step + row * step / 2
-            m = (base @ c.Matrix.Rotation(a, 4, "Z")
-                 @ c.Matrix.Translation((Rb + lug[0] / 2 - 0.008, 0, t)) @ tilt)
-            b.block(m, lug, "Tire")
+    f = -1 if side < 0 else 1           # flips axial positions like the lathe
+    if inside:
+        # drum cooling fins, stud nuts on the drum back, hand holes in the disc
+        stud_ring(b, base, 12, 0.48 * R + 0.005, f * (d + 0.042), (0.014, 0.018, 0.115), "Metal")
+        stud_ring(b, base, 10, 0.36 * R, f * (d - 0.04), (0.02, 0.02, 0.022), "Steel", 0.15)
+        stud_ring(b, base, 5, 0.52 * R, f * (d + 0.098), (0.032, 0.055, 0.006), "Tire", 0.3)
+    if outer:
+        # wheel nuts round the hub and hand holes in the rim disc
+        stud_ring(b, base, 10, 0.40 * R, f * (h - 0.02), (0.025, 0.025, 0.024), "Chrome")
+        stud_ring(b, base, 5, 0.48 * R, f * (h - 0.029), (0.025, 0.05, 0.006), "Tire", 0.3)
+    if drive:
+        sgn = 1 if outer else -1        # the visible shoulder
+        stud_ring(b, base, SHOULDER_BLOCKS, R - TREAD_DEPTH / 2, f * sgn * (sh - 0.027),
+                  (TREAD_DEPTH, 0.62 * R * 2 * math.pi / SHOULDER_BLOCKS, 0.062), "Tire")
 
 
-def wheel(name, x, y, parent, dual):
+def wheel(name, x, y, parent, dual, drive=False):
     """Wheel object with its pivot at the axle centre (x, y, WHEEL_R)."""
     s = 1 if x > 0 else -1
     b = c.MeshBuilder()
     if dual:
-        tire(b, (x - s * 0.16, y, WHEEL_R), 0.28, s, outer=False)
-        tire(b, (x + s * 0.16, y, WHEEL_R), 0.28, s, outer=True)
+        tire(b, (x - s * 0.16, y, WHEEL_R), 0.28, s, outer=False, inside=True, drive=drive)
+        tire(b, (x + s * 0.16, y, WHEEL_R), 0.28, s, outer=True, drive=drive)
     else:
-        tire(b, (x, y, WHEEL_R), 0.32, s, outer=True)
+        tire(b, (x, y, WHEEL_R), 0.32, s, outer=True, inside=True)
     return b.to_object(name, parent, origin=(x, y, WHEEL_R))
 
 
@@ -425,8 +471,8 @@ def build_cab():
     wheel("Wheel_FL", 1.04, -2.35, root, dual=False)
     wheel("Wheel_FR", -1.04, -2.35, root, dual=False)
     for i, y in ((1, 1.85), (2, 3.05)):
-        wheel(f"Wheel_RL{i}", 0.90, y, root, dual=True)
-        wheel(f"Wheel_RR{i}", -0.90, y, root, dual=True)
+        wheel(f"Wheel_RL{i}", 0.90, y, root, dual=True, drive=True)
+        wheel(f"Wheel_RR{i}", -0.90, y, root, dual=True, drive=True)
     c.empty("Headlight_L", (0.95, -3.14, 1.16), root)
     c.empty("Headlight_R", (-0.95, -3.14, 1.16), root)
     c.empty("FifthWheel", FIFTH_WHEEL, root)
