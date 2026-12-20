@@ -1,13 +1,13 @@
 # Night Haul
 
-A co-op night trucking horror game, made in Unity 6.7 (URP).
+A co-op night trucking horror game, made in Unity 6.6 (6000.6.7f1, URP).
 
 ## Setup
 
 1. Install Git and Git LFS.
 2. Clone the repo: `git clone https://github.com/nadunkanishka/NightHaul.git`
 3. Run `git lfs install` once on your computer.
-4. Open the folder in Unity Hub with Unity 6.7.
+4. Open the folder in Unity Hub with Unity 6.6 (6000.6.7f1).
 
 Big files (images, models, audio) are stored with Git LFS. See `.gitattributes`.
 
