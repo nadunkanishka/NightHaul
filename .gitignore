@@ -52,3 +52,7 @@ desktop.ini
 # Secrets
 .env
 .env.*
+
+# Blender build output (rebuilt by Tools/Blender scripts)
+/Tools/Blender/build/
+__pycache__/
