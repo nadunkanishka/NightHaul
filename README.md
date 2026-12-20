@@ -62,4 +62,10 @@ Models are built by Python scripts in `Tools/Blender/`, run by Blender 5.2 with 
 3. The script writes FBX files to `Assets/Art/Models/` and preview renders to `Tools/Blender/previews/`.
    It stops with an error if a model goes over its triangle budget or the exported FBX does not match what was built.
 
+Scripts:
+
+- `build_truck.py`: the truck cab and trailers.
+- `build_roads.py`: the road tiles and their textures.
+- `build_props.py`: trees, rocks, logs, ground cover and roadside props. Run it after the other two: its previews use their models.
+
 Conventions: 1 unit = 1 metre, models face forward (+Z in Unity), wheel pivots sit at the axle centre.
