@@ -5,9 +5,16 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.0.3] - 2026-12-21
+
 ### Added
 
 - Log trailer hitched to the cab with a ConfigurableJoint at the fifth wheel. It brakes with the cab and can jackknife into it.
+
+### Fixed
+
+- Wheels sat inside the wheel arches: each wheel now carries its real share of the hitched rig's weight.
+- Trailer landing legs clipped through the cab's rear tyres: they are cranked up, and the log trailer's legs sit further back.
 
 ## [0.0.2] - 2026-12-20
 
