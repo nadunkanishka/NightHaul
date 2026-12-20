@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- Log trailer hitched to the cab with a ConfigurableJoint at the fifth wheel. It brakes with the cab and can jackknife into it.
+
 ## [0.0.2] - 2026-12-20
 
 ### Added
