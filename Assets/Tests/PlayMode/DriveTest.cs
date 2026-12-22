@@ -265,5 +265,134 @@ public class DriveTest
         AssertHitched(truck, trailer, "during the lap");
     }
 
+    static float HitchGap(TruckController truck, Trailer trailer) =>
+        Vector3.Distance(truck.transform.Find("FifthWheel").position, trailer.transform.Find("Kingpin").position);
+
+    IEnumerator Press(Key key)
+    {
+        Hold(key);
+        yield return null;
+        yield return null;
+        Hold();
+    }
+
+    /// Park the trailer, drive away, back under it and couple again.
+    [UnityTest]
+    public IEnumerator TrailerUnhitchesAndHitchesAgain()
+    {
+        yield return SceneManager.LoadSceneAsync("DriveTest");
+        var truck = Object.FindAnyObjectByType<TruckController>();
+        var trailer = Object.FindAnyObjectByType<Trailer>();
+        var legs = trailer.transform.Find("LandingLegs");
+        yield return new WaitForSeconds(1.5f);
+
+        // not while moving
+        Hold(Key.W);
+        yield return new WaitForSeconds(3f);
+        Hold(Key.W, Key.H);
+        yield return new WaitForSeconds(1.5f);
+        Assert.IsTrue(trailer.IsHitched, "must not unhitch while driving");
+        Hold(Key.S);
+        for (float t = 0f; t < 8f && truck.ForwardSpeed > 0.3f; t += Time.deltaTime) yield return null;
+        Hold();
+        yield return new WaitForSeconds(1.5f);
+
+        yield return Press(Key.H);
+        yield return new WaitForSeconds(3f);
+        Assert.IsFalse(trailer.IsHitched, "H should unhitch a stopped rig");
+        Assert.Less(legs.localPosition.y, -0.29f, "legs should be down");
+        Assert.IsTrue(truck.Trailer == null, "a reset must not bring a parked trailer along");
+        var parked = trailer.transform.position;
+
+        Hold(Key.W);
+        yield return new WaitForSeconds(4f);
+        Hold(Key.S);
+        for (float t = 0f; t < 8f && truck.ForwardSpeed > 0.3f; t += Time.deltaTime) yield return null;
+        Hold();
+        yield return new WaitForSeconds(1f);
+        float away = HitchGap(truck, trailer), moved = Vector3.Distance(parked, trailer.transform.position);
+        Debug.Log($"unhitched: cab {away:0.0} m away, trailer moved {moved:0.00} m, tilt {Vector3.Angle(trailer.transform.up, Vector3.up):0.0} deg");
+        Assert.Greater(away, 5f, "cab should drive away alone");
+        Assert.Less(moved, 0.15f, "parked trailer should stay put");
+        Assert.Less(Vector3.Angle(trailer.transform.up, Vector3.up), 2f, "parked trailer should stand level on its legs");
+        yield return Press(Key.H);
+        yield return new WaitForSeconds(1f);
+        Assert.IsFalse(trailer.IsHitched, "must not hitch from far away");
+
+        // back up slowly until the kingpin is over the fifth wheel
+        float Behind() => -truck.transform.InverseTransformVector(trailer.transform.Find("Kingpin").position - truck.transform.Find("FifthWheel").position).z;
+        for (float t = 0f; t < 60f && Behind() > 0.3f; t += Time.deltaTime)
+        {
+            float wanted = Mathf.Min(2f, 0.3f + Behind() * 0.3f);
+            if (!truck.Gearbox.InReverse || -truck.ForwardSpeed < wanted) Hold(Key.S); else Hold(Key.W);
+            yield return null;
+        }
+        Hold();
+        yield return new WaitForSeconds(1f);
+        Debug.Log($"backed up to {HitchGap(truck, trailer):0.00} m, speed {truck.ForwardSpeed:0.00} m/s");
+        yield return Press(Key.H);
+        yield return new WaitForSeconds(4f);
+        Assert.IsTrue(trailer.IsHitched, "H should hitch when the cab is under the kingpin");
+        Assert.AreEqual(0f, legs.localPosition.y, 0.001f, "legs should be up");
+        AssertHitched(truck, trailer, "after hitching again");
+        AssertRideHeight(truck.wheels);
+        AssertRideHeight(trailer.wheels);
+
+        Hold(Key.W);
+        yield return new WaitForSeconds(6f);
+        Hold();
+        Assert.Greater(Vector3.Dot(trailer.GetComponent<Rigidbody>().linearVelocity, truck.transform.forward), 3f, "trailer should follow again");
+        AssertHitched(truck, trailer, "driving after hitching again");
+    }
+
+    /// Coupling off centre and at an angle pulls together smoothly and drives straight after.
+    [UnityTest]
+    public IEnumerator TrailerHitchesAtAnAngle()
+    {
+        yield return SceneManager.LoadSceneAsync("DriveTest");
+        var truck = Object.FindAnyObjectByType<TruckController>();
+        var trailer = Object.FindAnyObjectByType<Trailer>();
+        var body = truck.GetComponent<Rigidbody>();
+        yield return new WaitForSeconds(1f);
+        yield return Press(Key.H);
+        yield return new WaitForSeconds(3f);
+        Assert.IsFalse(trailer.IsHitched, "test setup: unhitch");
+
+        // turn the cab 30 degrees round the kingpin and half a metre off it
+        var turn = Quaternion.Euler(0f, 30f, 0f);
+        var pivot = trailer.transform.Find("Kingpin").position;
+        body.position = pivot + turn * (body.position - pivot) + new Vector3(0.4f, 0f, 0.3f);
+        body.rotation = turn * body.rotation;
+        yield return new WaitForSeconds(1f);
+
+        // reset under the parked trailer: on the ground, not on the trailer's roof
+        yield return Press(Key.R);
+        yield return new WaitForSeconds(1f);
+        Assert.Less(truck.transform.position.y, 0.3f, "reset put the cab on top of the trailer");
+
+        yield return Press(Key.H);
+        float fastest = 0f, worstTilt = 0f;
+        for (float t = 0f; t < 4f; t += Time.deltaTime)
+        {
+            yield return null;
+            fastest = Mathf.Max(fastest, body.linearVelocity.magnitude, trailer.GetComponent<Rigidbody>().linearVelocity.magnitude);
+        }
+        Assert.IsTrue(trailer.IsHitched, "should hitch at 30 degrees");
+        Assert.Less(fastest, 1.5f, "hitching threw the rig around");
+
+        Hold(Key.W);
+        for (float t = 0f; t < 10f; t += Time.deltaTime)
+        {
+            yield return null;
+            worstTilt = Mathf.Max(worstTilt, Vector3.Angle(truck.transform.up, Vector3.up), Vector3.Angle(trailer.transform.up, Vector3.up));
+        }
+        Hold();
+        float bend = Vector3.Angle(truck.transform.forward, trailer.transform.forward);
+        Debug.Log($"hitched at 30 deg: fastest {fastest:0.00} m/s, then tilt {worstTilt:0} deg, bend {bend:0} deg");
+        Assert.Less(worstTilt, 6f, "rig should stay level");
+        Assert.Less(bend, 10f, "trailer should straighten out behind the cab");
+        AssertHitched(truck, trailer, "after an angled hitch");
+    }
+
     static float Flat(Vector3 v) => v.x * v.x + v.z * v.z;
 }
