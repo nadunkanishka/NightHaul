@@ -13,7 +13,9 @@ FBX hierarchies (Unity names):
   Truck_Cab   Body, Door_L/R (pivot on front hinge), Wheel_* (pivot at axle
               centre), FifthWheel (hitch point), Collider
   Trailer_*   Body, Wheel_L1/R1/L2/R2, Kingpin (hitch point), Collider*,
-              Cargo (log trailer only, so the load can be hidden or swapped)
+              Cargo (log trailer only, so the load can be hidden or swapped),
+              LandingLegs (inner legs and feet, modelled cranked up: move them
+              down LEG_UP = 0.30 m to stand on the ground)
   Trailer_Eggs  short single-axle stake trailer, a giant egg tray and 21
               comically large eggs: Egg_01..21 (pivot at the egg's base) with
               Collider_Egg_01..21, and Straps (hide them when eggs come
@@ -788,12 +790,16 @@ def trailer_common(b, root, rear, axles, deck_z, gear_y, frame=True, markers=())
     if frame:
         b.box((-0.50, axles[0] - 1.2, 1.00), (0.50, rear - 0.2, deck_z), "Metal",
               bevel=0.02)
+    legs = c.MeshBuilder()
     for s in (1, -1):
         g0, g1 = xr(s, 0.79, 0.91)
-        # legs cranked up: feet clear the ground while the trailer is hitched
-        b.box((g0, gear_y, LEG_UP + 0.06), (g1, gear_y + 0.12, deck_z), "Metal")
+        # legs cranked up: feet clear the ground while the trailer is hitched.
+        # The inner leg slides in the outer tube and still overlaps it when down.
+        b.box((g0, gear_y, 0.48), (g1, gear_y + 0.12, deck_z), "Metal")
+        i0, i1 = xr(s, 0.805, 0.895)
+        legs.box((i0, gear_y + 0.015, LEG_UP + 0.06), (i1, gear_y + 0.105, 0.95), "Steel")
         f0, f1 = xr(s, 0.70, 1.00)
-        b.box((f0, gear_y - 0.09, LEG_UP), (f1, gear_y + 0.21, LEG_UP + 0.06), "Metal")
+        legs.box((f0, gear_y - 0.09, LEG_UP), (f1, gear_y + 0.21, LEG_UP + 0.06), "Metal")
         # mudflap on a hanger bar, strut up to the frame
         fy = axles[-1] + 0.62
         mf0, mf1 = xr(s, 0.62, 1.22)
@@ -815,6 +821,7 @@ def trailer_common(b, root, rear, axles, deck_z, gear_y, frame=True, markers=())
         # bumper posts sit under the frame rails
         p0, p1 = xr(s, 0.40, 0.50)
         b.box((p0, rear - 0.25, 0.62), (p1, rear - 0.15, deck_z), "Metal")
+    legs.to_object("LandingLegs", root)
     b.box((-0.95, gear_y + 0.02, 0.50), (0.95, gear_y + 0.10, 0.58), "Metal")
     # landing-leg crossmember, so the legs hang from the frame
     b.box((-0.95, gear_y, deck_z - 0.10), (0.95, gear_y + 0.12, deck_z), "Metal")

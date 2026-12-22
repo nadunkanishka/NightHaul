@@ -36,7 +36,7 @@ namespace NightHaul.Truck
         public float EngineRpm { get; private set; }
         public float ForwardSpeed { get; private set; }
         public float BrakeTorque { get; private set; }  // Nm per wheel this step, so a trailer can brake with the cab
-        public Trailer Trailer { get; set; }            // set by the hitched trailer, so a reset can bring it along
+        public Trailer Trailer { get; set; }            // set by the trailer while it is hitched, so a reset can bring it along
 
         const float RestHeight = 0.05f;  // origin sits at ground level on its wheels; a little margin so nothing starts inside the ground
 
@@ -154,14 +154,13 @@ namespace NightHaul.Truck
             rb.rotation = rotation;
         }
 
-        /// Height of the first surface under the point that is not part of this rig.
+        /// Height of the first surface under the point that is not this cab or a trailer.
         float GroundBelow(Vector3 point)
         {
-            var trailerBody = Trailer != null ? Trailer.GetComponent<Rigidbody>() : null;
-            var hits = Physics.RaycastAll(point + Vector3.up * 20f, Vector3.down, 100f, ~0, QueryTriggerInteraction.Ignore);
+            var hits = Physics.RaycastAll(point + Vector3.up * 20f, Vector3.down, 100f, ~LayerMask.GetMask("Trailer"), QueryTriggerInteraction.Ignore);
             System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
             foreach (var hit in hits)
-                if (hit.rigidbody != body && (trailerBody == null || hit.rigidbody != trailerBody))
+                if (hit.rigidbody != body)
                     return hit.point.y;
             return point.y;
         }
