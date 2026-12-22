@@ -61,7 +61,7 @@ jobs:
         with:
           testMode: ${{ matrix.testMode }}
           checkName: ${{ matrix.testMode }} results
-          coverageEnabled: false
+          cliVersion: v0.1.84
       - uses: actions/upload-artifact@v7
         if: failure()
         with:

@@ -45,6 +45,7 @@ jobs:
           buildName: NightHaul
           versioning: Custom
           version: ${{ github.ref_name }}
+          cliVersion: v0.1.84
       - name: Attach the build to the release
         env:
           GH_TOKEN: ${{ github.token }}
