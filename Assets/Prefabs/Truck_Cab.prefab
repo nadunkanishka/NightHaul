@@ -1157,7 +1157,7 @@ MonoBehaviour:
   brakeTorque: 12000
   holdTorque: 3000
   maxSteerAngle: 35
-  highSpeedSteerAngle: 12
+  maxLateralAccel: 2.5
   steerSpeed: 60
 --- !u!1 &7585062449777041127 stripped
 GameObject:
