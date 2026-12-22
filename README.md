@@ -68,6 +68,7 @@ To hitch, back the cab under the trailer and stop. The text at the top left show
 Input lives in the `Truck` map of `Assets/InputSystem_Actions.inputactions`.
 Truck tuning (torque, gears, brakes, steering) is on the `TruckController` component of `Assets/Prefabs/Truck_Cab.prefab`.
 The trailer's mass and suspension are on `Assets/Prefabs/Trailer_Log.prefab`; the hitch joint is set up by the builder.
+The builder also makes `Assets/Prefabs/Trailer_Eggs.prefab`, a short single-axle trailer carrying 21 giant eggs. Each egg is its own object with its collider under it, so a later script can let them roll off.
 Trailer colliders sit on the `Trailer` layer and wheel colliders on the `Wheels` layer, which ignore each other so the cab's rear wheels are not blocked by the trailer nose.
 
 To rebuild the cab prefab and the scene after the truck model changes, use the menu **Night Haul > Build Drive Test**, or run:

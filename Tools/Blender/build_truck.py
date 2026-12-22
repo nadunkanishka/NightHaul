@@ -5,7 +5,7 @@ Run:  blender -b --factory-startup -P Tools/Blender/build_truck.py
 Outputs:
   Assets/Art/Models/Truck_Cab.fbx
   Assets/Art/Models/Trailer_Box.fbx, Trailer_Tank.fbx, Trailer_Log.fbx,
-                    Trailer_Lowboy.fbx
+                    Trailer_Lowboy.fbx, Trailer_Eggs.fbx
   Tools/Blender/previews/truck_front.png, truck_lineup.png
   Tools/Blender/build/truck.blend (not in Git)
 
@@ -16,6 +16,10 @@ FBX hierarchies (Unity names):
               Cargo (log trailer only, so the load can be hidden or swapped),
               LandingLegs (inner legs and feet, modelled cranked up: move them
               down LEG_UP = 0.30 m to stand on the ground)
+  Trailer_Eggs  short single-axle stake trailer, a giant egg tray and 21
+              comically large eggs: Egg_01..21 (pivot at the egg's base) with
+              Collider_Egg_01..21, and Straps (hide them when eggs come
+              loose). Unity parents each Collider_<Part> under <Part>.
 
 Lights (separate objects so scripts can switch each one; pivot at the lens):
   Cab         Lamp_Low_L/R, Lamp_High_L/R, Lamp_Turn_FL/FR, Lamp_Turn_RL/RR,
@@ -989,8 +993,127 @@ def build_lowboy():
     return root
 
 
+EGG_DECK = 1.37      # top of the flatbed deck
+EGG_H, EGG_R = 1.00, 0.36    # a 1 m egg
+EGG_SINK = 0.14              # how far each egg sits down into its cup
+EGG_COLS = (-0.80, 0.0, 0.80)
+EGG_PITCH = 0.85             # row spacing along the trailer
+TRAY_TOP = EGG_DECK + 0.10
+
+
+def egg_radius(z):
+    """Egg profile: blunt bottom, pointed top, widest 42 % up."""
+    zc = 0.42 * EGG_H
+    a = zc if z < zc else EGG_H - zc
+    return EGG_R * math.sqrt(max(0.0, 1 - ((z - zc) / a) ** 2)) * (1 - 0.08 * max(0.0, z - zc) / a)
+
+
+EGG_ZS = [0.0, 0.03, 0.10, 0.22, 0.42, 0.60, 0.76, 0.88, 0.96, 1.0]
+
+
+def egg(name, x, y, mat, root):
+    """One giant egg sitting in its cup; pivot at the bottom of the egg."""
+    base = (x, y, TRAY_TOP - EGG_SINK)
+    e = c.MeshBuilder()
+    e.lathe(base, "Z", [(egg_radius(z * EGG_H), z * EGG_H, mat) for z in EGG_ZS], 16)
+    e.to_object(name, root, origin=base)
+    # faceted hull of the egg: square slices at a few heights
+    boxes = []
+    for z in (0.06, 0.25, 0.42, 0.65, 0.88, 0.99):
+        r = egg_radius(z * EGG_H) * 0.97
+        boxes.append(((x - r, y - r, base[2] + z * EGG_H), (x + r, y + r, base[2] + z * EGG_H)))
+    c.convex_collider(f"Collider_{name}", boxes, root)
+
+
+def strap_over(st, y, top):
+    """Ratchet strap across one row: from a winch, up the outer egg, over the
+    three tops, down to the other winch."""
+    pts = [(-1.24, y, 1.30)]
+    xo = EGG_COLS[0]
+    for z in (0.30, 0.50, 0.66, 0.80, 0.92, 1.0):
+        pts.append((xo - egg_radius(z * EGG_H) - 0.015, y, top - EGG_H + z * EGG_H + 0.015))
+    pts += [(x, y, top + 0.015) for x in EGG_COLS]
+    pts += [(-px, py, pz) for px, py, pz in reversed(pts[:-3])]
+    for a, b in zip(pts, pts[1:]):
+        st.tube(a, b, 0.012, "Strap", segments=4)
+
+
+def build_eggs():
+    root = c.empty("Trailer_Eggs", size=1.0)
+    rear = FRONT + 7.4
+    b = c.MeshBuilder()
+    # main beams, deck, side rub rails with stake pockets
+    for s in (1, -1):
+        b0, b1 = xr(s, 0.40, 0.50)
+        b.box((b0, FRONT + 0.6, 1.00), (b1, rear, 1.25), "Metal")
+    b.box((-1.27, FRONT, 1.25), (1.27, rear, 1.33), "Metal")
+    b.box((-1.22, FRONT, 1.33), (1.22, rear, EGG_DECK), "DeckWood")
+    for i in range(1, 12):                  # plank seams
+        x = -1.22 + i * 2.44 / 12
+        b.box((x - 0.004, FRONT, EGG_DECK), (x + 0.004, rear, EGG_DECK + 0.002), "Metal")
+    stakes = [FRONT + 0.6 + i * (7.4 - 0.9) / 4 for i in range(5)]
+    for s in (1, -1):
+        r0, r1 = xr(s, 1.22, 1.30)
+        b.box((r0, FRONT, 1.18), (r1, rear, 1.40), "Steel", bevel=0.01)
+        st0, st1 = xr(s, 1.22, 1.29)
+        for y in stakes:
+            b.box((st0, y - 0.04, 1.40), (st1, y + 0.04, 1.95), "Steel")
+        bd0, bd1 = xr(s, 1.29, 1.32)
+        for z in (1.48, 1.74):
+            b.box((bd0, FRONT + 0.4, z), (bd1, rear - 0.1, z + 0.17), "DeckWood", bevel=0.008)
+    # headache rack at the front keeps the load off the cab
+    hf, hr = FRONT + 0.05, FRONT + 0.20
+    for s in (1, -1):
+        p0, p1 = xr(s, 1.10, 1.25)
+        b.box((p0, hf, EGG_DECK), (p1, hr, 2.70), "Metal", bevel=0.01)
+    b.box((-1.25, hf, 2.55), (1.25, hr, 2.70), "Metal", bevel=0.01)
+    b.box((-1.25, hf, 1.90), (1.25, hr, 2.00), "Metal")
+    for i in range(7):
+        x = -0.90 + i * 0.30
+        b.box((x - 0.03, hf + 0.04, EGG_DECK), (x + 0.03, hr - 0.04, 2.55), "Steel")
+
+    # giant moulded egg tray: base slab, rim, and pulp cones between the cups
+    rows = 7
+    y0 = FRONT + 0.40 + EGG_PITCH / 2
+    ys = [y0 + i * EGG_PITCH for i in range(rows)]
+    ty0, ty1 = ys[0] - EGG_PITCH / 2, ys[-1] + EGG_PITCH / 2
+    b.box((-1.20, ty0, EGG_DECK), (1.20, ty1, TRAY_TOP), "Pulp", bevel=0.03)
+    for s in (1, -1):
+        b.box((*xr(s, 1.12, 1.20)[:1], ty0, TRAY_TOP), (*xr(s, 1.12, 1.20)[1:], ty1, TRAY_TOP + 0.16), "Pulp", bevel=0.02)
+    for yy in (ty0, ty1 - 0.08):
+        b.box((-1.20, yy, TRAY_TOP), (1.20, yy + 0.08, TRAY_TOP + 0.16), "Pulp", bevel=0.02)
+    for i in range(rows + 1):
+        for x in (-0.40, 0.40):
+            y = ty0 + i * EGG_PITCH
+            y = min(max(y, ty0 + 0.12), ty1 - 0.12)
+            b.hull([(x + dx, y + dy, TRAY_TOP) for dx in (-0.16, 0.16) for dy in (-0.16, 0.16)]
+                   + [(x, y, TRAY_TOP + 0.34)], "Pulp")
+    axles = [rear - 1.55]
+    markers = side_markers(1.32, 1.29, [FRONT + 0.3], rear - 0.3)
+    trailer_common(b, root, rear, axles, deck_z=1.25, gear_y=FRONT + 2.2, markers=markers)
+    b.to_object("Body", root)
+
+    n = 0
+    for y in ys:
+        for x in EGG_COLS:
+            n += 1
+            egg(f"Egg_{n:02d}", x, y, "EggBrown" if n % 5 == 3 else "Egg", root)
+    top = TRAY_TOP - EGG_SINK + EGG_H
+    st = c.MeshBuilder()
+    for y in (ys[1], ys[3], ys[5]):
+        strap_over(st, y, top)
+        for s in (1, -1):
+            w0, w1 = xr(s, 1.18, 1.30)
+            st.box((w0, y - 0.06, 1.05), (w1, y + 0.06, 1.18), "Steel")
+    st.to_object("Straps", root)
+    c.convex_collider("Collider", [((-1.30, FRONT, 1.00), (1.30, rear, TRAY_TOP))], root)
+    c.convex_collider("Collider_Rack", [((-1.25, hf, EGG_DECK), (1.25, hr, 2.70))], root)
+    return root
+
+
 TRAILERS = [("Trailer_Box", build_box), ("Trailer_Tank", build_tank),
-            ("Trailer_Log", build_log), ("Trailer_Lowboy", build_lowboy)]
+            ("Trailer_Log", build_log), ("Trailer_Lowboy", build_lowboy),
+            ("Trailer_Eggs", build_eggs)]
 
 
 def hitch(trailer, cab):
@@ -1058,17 +1181,34 @@ def main():
     c.render("cab_studio_side.png")
     cam.data.lens = 35
 
+    rigs = []
     for i, t in enumerate(trailers):
         rig = cab if i == 0 else copy_hierarchy(cab)
+        rigs.append(rig)
         rig.location = (-7.5 + 5.0 * i, 0, 0)
         hitch(t, rig)
         for ob in c.hierarchy(t):
             ob.hide_render = ob.name.startswith("Collider")
     cam.data.type = "ORTHO"
-    cam.data.ortho_scale = 34
-    cam.location = (30.0, -24.0, 26.0)
-    c.look_at(cam, (0, 7.5, 1.0))
+    cam.data.ortho_scale = 38
+    cam.location = (32.5, -24.0, 26.0)
+    c.look_at(cam, (2.5, 7.5, 1.0))
     c.render("truck_lineup.png")
+
+    # egg trailer close-up: hitched to a cab, seen from behind and above
+    eggs = trailers[-1]
+    for t, rig in zip(trailers[:-1], rigs[:-1]):
+        for ob in c.hierarchy(t) + c.hierarchy(rig):
+            ob.hide_render = True
+    cam.data.type = "PERSP"
+    cam.data.lens = 30
+    base = eggs.location
+    cam.location = base + c.Vector((6.5, 13.5, 5.5))
+    c.look_at(cam, base + c.Vector((0, 2.5, 1.8)))
+    c.render("trailer_eggs.png")
+    cam.location = base + c.Vector((-5.5, -4.5, 2.4))
+    c.look_at(cam, base + c.Vector((0, 2.0, 1.9)))
+    c.render("trailer_eggs_close.png")
     c.save_blend("truck.blend")
 
 
