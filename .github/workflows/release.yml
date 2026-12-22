@@ -5,12 +5,11 @@ on:
     tags:
       - "v*"
 
-permissions:
-  contents: write
-
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Create GitHub release
         env:
@@ -28,6 +27,8 @@ jobs:
     needs: release
     runs-on: [self-hosted, unity]
     timeout-minutes: 60
+    permissions:
+      contents: write
     env:
       UNITY: C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe
     defaults:
