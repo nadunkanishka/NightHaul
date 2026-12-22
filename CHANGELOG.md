@@ -8,6 +8,17 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 ### Added
 
 - Unhitch and hitch the trailer with H, or X / Square on a gamepad. It parks on landing legs with its brakes on, and couples again when the cab is backed under it.
+- Blend road tiles that turn gravel into mud and back along one tile.
+- Undergrowth on the drive loop: grass, ferns, bushes, stumps and logs, with the trees in thickets.
+
+### Changed
+
+- Gravel, dirt and mud roads have soft, ragged edges and wheel tracks, and only wet ruts shine.
+- Props use darker, muted colours that fit the ground.
+
+### Fixed
+
+- Road tiles show their textures in Unity.
 
 ## [0.0.4] - 2026-12-22
 

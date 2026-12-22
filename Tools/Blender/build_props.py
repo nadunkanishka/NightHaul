@@ -19,7 +19,7 @@ Outputs (Assets/Art/Models/):
   Tools/Blender/build/props.blend (not in Git): every prop
 
 Style: chunky low poly with plain palette colours and no textures. Nature
-props are flat shaded with big facets and bright greens; faces that look at
+props are flat shaded with big facets and dark, muted greens; faces that look at
 the sky get a lighter shade (leaves, needles, rocks).
 Every prop: root at ground level, Body (mesh), Collider (convex, for a
 Unity MeshCollider, hidden). Bushes, pebbles, grass, mushrooms and ferns
@@ -54,7 +54,7 @@ BIG_BUDGET = 5000
 
 # --------------------------------------------------------------------------
 # shared builders
-# Nature props are chunky low poly: big flat facets, bright colours, and a
+# Nature props are chunky low poly: big flat facets, muted colours, and a
 # lighter shade on faces that look at the sky.
 
 def flat(b):

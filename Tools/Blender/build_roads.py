@@ -1,4 +1,4 @@
-"""Build the road tiles: 5 road types x 5 tile shapes.
+"""Build the road tiles: 5 road types x 5 tile shapes, plus 2 blend tiles.
 
 Run:  blender -b --factory-startup -P Tools/Blender/build_roads.py
 
@@ -6,8 +6,12 @@ Outputs:
   Assets/Art/Models/Road_<Type>_<Tile>.fbx
     Type: Asphalt, AsphaltWorn, Gravel, Dirt, Mud
     Tile: Straight20, Curve15_L, Curve15_R, Curve45_L, Curve45_R
+  Assets/Art/Models/Road_GravelMud_Straight20.fbx, Road_MudGravel_Curve15_L.fbx
+    blend tiles: gravel turns into mud (or back) along the tile
   Assets/Art/Textures/Roads/<Material>_Albedo.png, <Material>_Normal.png
-    (see road_textures.py; UVs repeat them every 4 m)
+    (see road_textures.py). Asphalt UVs repeat them every 4 m. Gravel, Dirt
+    and Mud each use one picture of the whole road width, so the bands have
+    soft, ragged edges
   Tools/Blender/previews/road_variants.png, road_<type>.png, road_night.png
   Tools/Blender/build/roads.blend (not in Git): all 25 tiles, a row per type
 
@@ -22,7 +26,7 @@ Types (cross-section, centre outwards):
   Mud          5 m forest track, deep ruts with puddles, mud berms, roots
                and grass at the edges
 Every type ends with a grass slope so terrain can meet it. Tiles of one type
-snap to each other; different types do not (their widths differ).
+snap to each other; between gravel and mud use a blend tile.
 
 FBX hierarchy (Unity names):
   Road_*   Road    surface with ruts, potholes etc.; use it for the MeshCollider
@@ -183,6 +187,9 @@ class RoadType:
             return 0.0
         return math.copysign(amp * self.fade(s) * self.edge(s, 0), d)
 
+    def uv(self, s, d):
+        return d / 4, s / 4
+
     def extra_rows(self):
         """Extra stations along the road, to shape holes."""
         return []
@@ -206,7 +213,7 @@ class RoadType:
         return out
 
 
-def surface(b, pos, H, ss, cols, mat_of, wobble):
+def surface(b, pos, H, ss, cols, mat_of, wobble, uv_of, smooth):
     """Height-field grid; quads keep their winding (normals up)."""
     bm = b.bm
     uv = bm.loops.layers.uv.verify()
@@ -216,9 +223,9 @@ def surface(b, pos, H, ss, cols, mat_of, wobble):
             quad = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]
             f = bm.faces.new([grid[a][k] for a, k in quad])
             for loop, (a, k) in zip(f.loops, quad):
-                loop[uv].uv = (cols[k] / 4, ss[a] / 4)
+                loop[uv].uv = uv_of(ss[a], cols[k])
             sc, dc = (ss[i] + ss[i + 1]) / 2, (cols[j] + cols[j + 1]) / 2
-            b._tag([f], mat_of(sc, dc))
+            b._tag([f], mat_of(sc, dc), smooth)
 
 
 def decal(b, pts, mat):
@@ -264,7 +271,7 @@ def tuft(b, rng, p, h=0.25):
         base = [b.bm.verts.new((cx + 0.05 * math.cos(a), cy + 0.05 * math.sin(a), p[2] - 0.02))
                 for a in (0.3, 2.4, 4.5)]
         faces = [b.bm.faces.new((base[i], base[(i + 1) % 3], apex)) for i in range(3)]
-        b._tag(faces, "Grass")
+        b._tag(faces, "GrassBlade")
 
 
 def scatter(rng, n, L, d_lo, d_hi):
@@ -381,7 +388,17 @@ class AsphaltWorn(Asphalt):
             tuft(db, rng, pos(sp, d, H(sp, d)))
 
 
-class Gravel(RoadType):
+class Unpaved(RoadType):
+    """Surface painted by one picture of the whole width (road_textures.make_strip)."""
+
+    def uv(self, s, d):
+        return 0.5 + d / road_textures.STRIP_W, s / road_textures.STRIP_L
+
+    def band(self, d):
+        return type(self).__name__ + "Road"
+
+
+class Gravel(Unpaved):
     crown = 0.08
     half = [(3.0, 0.0, "Gravel", 0.3), (3.8, -0.04, "Grass", 0.4),
             (5.3, -0.35, "Grass", 0.75)]
@@ -392,18 +409,9 @@ class Gravel(RoadType):
     def __init__(self, rng, length):
         super().__init__(rng, length)
         self.noise = waves(rng, 0.03)
-        self.edge = waves(rng, 1.0, 3)
 
     def shape(self, d):
         return -sum(0.03 * bump((abs(d) - t) / 0.45) for t in self.tracks)
-
-    def face_mat(self, s, d, band):
-        if any(abs(abs(d) - t) < 0.3 for t in self.tracks):
-            return "GravelPacked"
-        return band
-
-    def wobble(self, s, d):
-        return self.edge_wobble(s, d, 3.0, 0.22)
 
     def details(self, dt, db, pos):
         H, L, rng = self.H, self.L, self.rng
@@ -413,7 +421,7 @@ class Gravel(RoadType):
             tuft(db, rng, pos(sp, d, H(sp, d)))
 
 
-class Dirt(RoadType):
+class Dirt(Unpaved):
     crown = 0.04
     half = [(0.45, 0.04, "Grass", 0.225), (0.6, 0.0, "Dirt", 0.15),
             (1.5, 0.0, "Dirt", 0.15), (2.5, 0.02, "Dirt", 0.33),
@@ -426,10 +434,6 @@ class Dirt(RoadType):
         super().__init__(rng, length)
         self.noise = waves(rng, 0.04)
         self.bumps = waves(rng, 0.02)
-        self.edge = waves(rng, 1.0, 3)
-
-    def wobble(self, s, d):
-        return self.edge_wobble(s, d, 2.5, 0.25)
 
     def shape(self, d):
         return -self.rut_depth * bump((abs(d) - self.rut) / self.rut_w)
@@ -473,9 +477,6 @@ class Mud(Dirt):
             z -= 0.10 * bump(math.hypot((s - ps) / rs, (d - pd) / 0.5))
         return z
 
-    def wobble(self, s, d):
-        return self.edge_wobble(s, d, 2.5, 0.25) + self.edge_wobble(s, d, 2.85, 0.2)
-
     def details(self, dt, db, pos):
         H, L, rng = self.H, self.L, self.rng
         for ps, pd, rs in self.puddles:
@@ -499,7 +500,58 @@ class Mud(Dirt):
             rock(db, rng, pos(sp, d, H(sp, d)), rng.uniform(0.08, 0.18))
 
 
+class GravelMud(Unpaved):
+    """Gravel at the start, mud at the end; the cross-section changes evenly."""
+    drive = 3.2
+
+    def __init__(self, rng, length):
+        super().__init__(rng, length)
+        self.ends = [(k, k.columns()) for k in (Gravel(rng, length), Mud(rng, length))]
+
+    def columns(self):
+        return sorted({round(d, 3) for _, cols in self.ends for d in cols}, reverse=True)
+
+    def mudness(self, s):
+        return smooth01(s / self.L)
+
+    def H(self, s, d):
+        # each end follows its neighbour's own columns, so the join has no gaps
+        z = []
+        for kind, cols in self.ends:
+            d1 = min((x for x in cols if x >= d - 1e-6), default=cols[0])
+            d0 = max((x for x in cols if x <= d + 1e-6), default=cols[-1])
+            z0, z1 = (kind.profile(x) + kind.shape(x) for x in (d0, d1))
+            z.append(z0 + (z1 - z0) * (d - d0) / (d1 - d0) if d1 > d0 else z0)
+        t = self.mudness(s)
+        return z[0] * (1 - t) + z[1] * t
+
+    def uv(self, s, d):
+        return 0.5 + d / road_textures.STRIP_W, s / self.L
+
+    def band(self, d):
+        return "GravelMudRoad"
+
+    def details(self, dt, db, pos):
+        H, L, rng = self.H, self.L, self.rng
+        for sp, d in scatter(rng, 14, L, 1.2, 3.4):
+            rock(db, rng, pos(sp, d, H(sp, d)), rng.uniform(0.04, 0.14))
+        for sp, d in scatter(rng, 18, L, 3.1, 4.6):
+            tuft(db, rng, pos(sp, d, H(sp, d)))
+
+
+class MudGravel(GravelMud):
+    """The same, driven the other way."""
+
+    def mudness(self, s):
+        return 1 - super().mudness(s)
+
+    def uv(self, s, d):
+        return super().uv(self.L - s, d)
+
+
 TYPES = [Asphalt, AsphaltWorn, Gravel, Dirt, Mud]
+# the two joins the drive loop needs
+BLENDS = [(GravelMud, TILES[0]), (MudGravel, TILES[1])]
 
 
 # --------------------------------------------------------------------------
@@ -514,7 +566,7 @@ def build_tile(kind, tile, angle, length, sgn):
 
     b = c.MeshBuilder()
     surface(b, pos, rt.H, ss, rt.columns(), lambda s, d: rt.face_mat(s, d, rt.band(d)),
-            rt.wobble)
+            rt.wobble, rt.uv, smooth=isinstance(rt, Unpaved))   # soft ruts
     b.to_object("Road", root, recalc=False)
     dt, db = c.MeshBuilder(), c.MeshBuilder()
     rt.details(dt, db, pos)
@@ -591,16 +643,15 @@ def preview_ground():
 def main():
     check_truck_fits()
     road_textures.make_all()
-    for kind in TYPES:
-        for args in TILES:
-            c.reset_scene()
-            root = build_tile(kind, *args)
-            check_normals(root)
-            tris = c.visible_tris(root)
-            print(f"TRIS {root.name}={tris} budget={TRI_BUDGET}")
-            assert tris <= TRI_BUDGET, f"{root.name} over budget: {tris} > {TRI_BUDGET}"
-            exp = c.expected(root)
-            c.check_fbx(c.export_fbx(root, root.name + ".fbx"), exp)
+    for kind, args in [(k, a) for k in TYPES for a in TILES] + BLENDS:
+        c.reset_scene()
+        root = build_tile(kind, *args)
+        check_normals(root)
+        tris = c.visible_tris(root)
+        print(f"TRIS {root.name}={tris} budget={TRI_BUDGET}")
+        assert tris <= TRI_BUDGET, f"{root.name} over budget: {tris} > {TRI_BUDGET}"
+        exp = c.expected(root)
+        c.check_fbx(c.export_fbx(root, root.name + ".fbx"), exp)
 
     # All five types side by side.
     c.reset_scene()
