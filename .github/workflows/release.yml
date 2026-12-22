@@ -11,6 +11,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    outputs:
+      unity: ${{ secrets.UNITY_LICENSE != '' }}
     steps:
       - name: Create GitHub release
         env:
@@ -21,3 +23,32 @@ jobs:
           flags="--generate-notes --title $TAG"
           case "$TAG" in v0.*) flags="$flags --prerelease" ;; esac
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" $flags
+
+  windows:
+    name: Windows build
+    needs: release
+    if: needs.release.outputs.unity == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      # Pinned to a commit because it receives the Unity password
+      - uses: game-ci/unity-builder@0f5bb589bc44895b88a5ce023182e4271420cf54 # v6.0.1
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: StandaloneWindows64
+          buildName: NightHaul
+          versioning: Custom
+          version: ${{ github.ref_name }}
+      - name: Attach the build to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          (cd build/StandaloneWindows64 && zip -qr "$GITHUB_WORKSPACE/NightHaul-$TAG-windows.zip" . -x '*DoNotShip*' '*BackUpThisFolder*')
+          gh release upload "$TAG" "NightHaul-$TAG-windows.zip"
