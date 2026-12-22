@@ -52,6 +52,11 @@ jobs:
           path: Library
           key: Library-${{ matrix.testMode }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
           restore-keys: Library-${{ matrix.testMode }}-
+      # The unpacked Unity image does not fit beside the runner's preinstalled tools
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h /
       # Pinned to a commit because it receives the Unity password
       - uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4.4.1
         env:
