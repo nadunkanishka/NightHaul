@@ -46,7 +46,24 @@ Versions below `v1.0.0` are marked as pre-releases on GitHub.
    git push origin v0.1.0
    ```
 
-4. The `Release` GitHub Action creates the release with notes from the merged pull requests.
+4. The `Release` GitHub Action creates the release with notes from the merged pull requests, then builds the game for Windows and attaches the zip.
+
+## Pipeline
+
+The `CI` GitHub Action runs on every pull request and on every push to `dev`:
+
+- **Project checks**: missing or orphaned `.meta` files, duplicate GUIDs, broken JSON or Python, conflict markers, and files that should be in Git LFS. Run the same checks locally with `python Tools/check_project.py`.
+- **Unity tests**: the EditMode and PlayMode tests.
+
+The Unity tests and the Windows build are skipped, with a warning, until the repo has a Unity licence. To set it up once:
+
+1. In Unity Hub, open **Preferences > Licenses**.
+2. Click **Add**, then **Get a free personal license**.
+3. Open `C:\ProgramData\Unity\Unity_lic.ulf` in a text editor and copy all of it.
+4. On GitHub, open the repo's **Settings > Secrets and variables > Actions**.
+5. Add a secret named `UNITY_LICENSE` with the copied text.
+6. Add a secret named `UNITY_EMAIL` with your Unity account email.
+7. Add a secret named `UNITY_PASSWORD` with your Unity account password.
 
 ## Drive test
 
