@@ -78,6 +78,19 @@ Tests run in **Window > General > Test Runner**, or from the command line (repla
 & "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml
 ```
 
+## Drive loop
+
+`Assets/Scenes/DriveLoop.unity` is a 1.4 km loop road with a hill and a mud patch. The controls are the same as in the drive test.
+
+The scene is generated, so changes made to it by hand are lost at the next build. To change the road, edit the layout in `Assets/Scripts/Editor/DriveLoopBuilder.cs`, then use the menu **Night Haul > Build Drive Loop**, or run:
+
+```
+& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod NightHaul.EditorTools.DriveLoopBuilder.Build
+```
+
+Tyre grip on mud is the static friction of `Assets/Art/Materials/Mud.physicMaterial` (1 is full grip). Rebuilding resets it to `MudGrip` in the builder.
+The terrain in `Assets/Terrain/` is binary and stored with Git LFS.
+
 ## Building 3D assets
 
 Models are built by Python scripts in `Tools/Blender/`, run by Blender 5.2 with no UI.

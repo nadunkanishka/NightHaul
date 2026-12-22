@@ -28,6 +28,16 @@ PALETTE = {
     "Glass":     ((0.02, 0.03, 0.04), 0.0, 0.05, 0.0),
     "Tire":      ((0.015, 0.015, 0.015), 0.0, 0.9, 0.0),
     "Rim":       ((0.50, 0.50, 0.50), 0.8, 0.30, 0.0),
+    "RimDirty":  ((0.10, 0.095, 0.085), 0.5, 0.70, 0.0),
+    # cab interior
+    "Dash":      ((0.030, 0.030, 0.032), 0.0, 0.60, 0.0),
+    "Trim":      ((0.15, 0.14, 0.13), 0.0, 0.75, 0.0),
+    "Headliner": ((0.38, 0.36, 0.33), 0.0, 0.90, 0.0),
+    "FloorMat":  ((0.025, 0.025, 0.025), 0.0, 0.95, 0.0),
+    "Seat":      ((0.055, 0.040, 0.030), 0.0, 0.50, 0.0),
+    "Fabric":    ((0.13, 0.11, 0.09), 0.0, 0.95, 0.0),
+    "Gauge":     ((0.85, 0.82, 0.72), 0.0, 0.40, 0.4),
+    "Needle":    ((0.95, 0.20, 0.05), 0.0, 0.40, 1.0),
     "Bark":      ((0.20, 0.11, 0.06), 0.0, 0.9, 0.0),
     "Wood":      ((0.62, 0.42, 0.24), 0.0, 0.8, 0.0),
     "Headlight": ((1.00, 0.92, 0.75), 0.0, 0.2, 4.0),
@@ -338,6 +348,48 @@ class MeshBuilder:
                     a0 + (a1 - a0) * (i + 1) / segments)
             self.prism([pt(r_in, a), pt(r_out, a), pt(r_out, b), pt(r_in, b)],
                        x0, x1, mat)
+
+    def merge(self, other):
+        """Move all of other's geometry into this builder, keeping materials."""
+        me = bpy.data.meshes.new("_merge")
+        other.bm.to_mesh(me)
+        other.bm.free()
+        n0 = len(self.bm.faces)
+        self.bm.from_mesh(me)
+        self.bm.faces.ensure_lookup_table()
+        idx = [self._mat_index(m) for m in other.mats]
+        for f in self.bm.faces[n0:]:
+            f.material_index = idx[f.material_index]
+        bpy.data.meshes.remove(me)
+
+    def cut(self, other):
+        """Boolean difference: carve other's volume out of this mesh (exact
+        solver). Faces made by the cut take other's materials. Frees other."""
+        def obj(bld, name):
+            bmesh.ops.recalc_face_normals(bld.bm, faces=bld.bm.faces)
+            me = bpy.data.meshes.new(name)
+            bld.bm.to_mesh(me)
+            for m in bld.mats:
+                me.materials.append(material(m))
+            ob = bpy.data.objects.new(name, me)
+            bpy.context.scene.collection.objects.link(ob)
+            return ob
+        a, k = obj(self, "_cut_a"), obj(other, "_cut_b")
+        mod = a.modifiers.new("cut", "BOOLEAN")
+        mod.operation, mod.solver, mod.object = "DIFFERENCE", "EXACT", k
+        mod.material_mode = "TRANSFER"
+        mod.use_self = True   # cutter parts may overlap each other
+        me = bpy.data.meshes.new_from_object(a.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        self.bm.free()
+        other.bm.free()
+        self.bm = bmesh.new()
+        self.bm.from_mesh(me)
+        self.mats = [m.name for m in me.materials]
+        for ob in (a, k):
+            data = ob.data
+            bpy.data.objects.remove(ob)
+            bpy.data.meshes.remove(data)
+        bpy.data.meshes.remove(me)
 
     def to_object(self, name, parent=None, origin=(0, 0, 0), recalc=True):
         """Make a mesh object. Geometry is given in parent space; origin is

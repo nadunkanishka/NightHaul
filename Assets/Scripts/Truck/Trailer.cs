@@ -14,6 +14,7 @@ namespace NightHaul.Truck
         void Awake()
         {
             foreach (var w in wheels) w.Init();
+            if (tractor != null) tractor.Trailer = this;
         }
 
         void Update()
@@ -26,6 +27,7 @@ namespace NightHaul.Truck
             float brake = tractor != null ? tractor.BrakeTorque : 0f;
             foreach (var w in wheels)
             {
+                w.UpdateGrip();
                 w.collider.brakeTorque = brake;
                 // with zero torque on every wheel PhysX parks the trailer with sticky friction; a tiny torque keeps it rolling
                 w.collider.motorTorque = 0.0001f;

@@ -38,4 +38,16 @@ public class GearboxTests
         box.Update(3f, 0f, 0f, 900f);
         Assert.AreEqual(2, box.Gear);
     }
+
+    [Test]
+    public void WaitsBetweenShifts()
+    {
+        var box = NewBox();
+        box.Update(10f, 1f, 0f, 2000f, 0.02f);
+        box.Update(10f, 1f, 0f, 900f, 0.02f);
+        box.Update(10f, 1f, 0f, 2000f, 0.02f);
+        Assert.AreEqual(2, box.Gear, "one shift, then hold for shiftDelay");
+        for (int i = 0; i < 50; i++) box.Update(10f, 1f, 0f, 2000f, 0.02f);
+        Assert.AreEqual(3, box.Gear, "shifts again after the delay");
+    }
 }

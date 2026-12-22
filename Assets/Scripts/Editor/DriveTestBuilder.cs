@@ -3,6 +3,7 @@ using NightHaul.Truck;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace NightHaul.EditorTools
 {
@@ -14,9 +15,9 @@ namespace NightHaul.EditorTools
     public static class DriveTestBuilder
     {
         const string ModelPath = "Assets/Art/Models/Truck_Cab.fbx";
-        const string PrefabPath = "Assets/Prefabs/Truck_Cab.prefab";
+        internal const string PrefabPath = "Assets/Prefabs/Truck_Cab.prefab";
         const string TrailerModelPath = "Assets/Art/Models/Trailer_Log.fbx";
-        const string TrailerPrefabPath = "Assets/Prefabs/Trailer_Log.prefab";
+        internal const string TrailerPrefabPath = "Assets/Prefabs/Trailer_Log.prefab";
         const string ScenePath = "Assets/Scenes/DriveTest.unity";
         const string GlassPath = "Assets/Art/Materials/CabGlass.mat";
         const float Suspension = 0.3f;   // travel, m
@@ -93,22 +94,36 @@ namespace NightHaul.EditorTools
             return prefab;
         }
 
-        /// Rigidbody plus convex colliders made from every Collider* mesh in the model.
+        /// Rigidbody plus the model's colliders.
         static void AddBody(GameObject root, float mass, string colliderLayer = "Default")
         {
             var body = root.AddComponent<Rigidbody>();
             body.mass = mass;
             body.interpolation = RigidbodyInterpolation.Interpolate;
             body.collisionDetectionMode = CollisionDetectionMode.Continuous;
+            AddColliders(root, colliderLayer);
+        }
 
-            foreach (Transform child in root.transform)
+        /// Turns every Collider* mesh in the model into a convex MeshCollider.
+        internal static void AddColliders(GameObject root, string colliderLayer = "Default")
+        {
+            // the cab is hollow: one convex piece per wall, seat, bunk...
+            foreach (var child in root.transform.Cast<Transform>().Where(t => t.name.StartsWith("Collider")).ToList())
             {
-                if (!child.name.StartsWith("Collider")) continue;
-                var meshCollider = child.gameObject.AddComponent<MeshCollider>();
+                Object.DestroyImmediate(child.GetComponent<MeshRenderer>());
+                var host = child.gameObject;
+                if (child.name.StartsWith("Collider_Door_"))
+                {
+                    // door colliders swing with their door: a prefab instance's
+                    // children can't be re-parented, so add a copy under the door
+                    host = new GameObject(child.name);
+                    host.transform.SetParent(root.transform.Find("Door_" + child.name.Substring("Collider_Door_".Length)), false);
+                    host.transform.SetPositionAndRotation(child.position, child.rotation);
+                }
+                var meshCollider = host.AddComponent<MeshCollider>();
                 meshCollider.sharedMesh = child.GetComponent<MeshFilter>().sharedMesh;
                 meshCollider.convex = true;
-                Object.DestroyImmediate(child.GetComponent<MeshRenderer>());
-                child.gameObject.layer = LayerMask.NameToLayer(colliderLayer);
+                host.layer = LayerMask.NameToLayer(colliderLayer);
             }
         }
 
@@ -180,24 +195,34 @@ namespace NightHaul.EditorTools
                     if (x != 0 || z != 0)
                         ((GameObject)PrefabUtility.InstantiatePrefab(post, posts)).transform.position = new Vector3(x, 0f, z);
 
+            SpawnRig(cabPrefab, trailerPrefab, new Vector3(12.5f, 0.3f, 0f), Quaternion.identity);
+            SaveScene(scene, ScenePath);
+        }
+
+        /// Cab with the trailer hitched, and the main camera following it.
+        internal static void SpawnRig(GameObject cabPrefab, GameObject trailerPrefab, Vector3 position, Quaternion rotation)
+        {
             var truck = (GameObject)PrefabUtility.InstantiatePrefab(cabPrefab);
-            truck.transform.position = new Vector3(12.5f, 0.3f, 0f);
+            truck.transform.SetPositionAndRotation(position, rotation);
             Hitch(truck, (GameObject)PrefabUtility.InstantiatePrefab(trailerPrefab));
 
             var cam = Camera.main.gameObject.AddComponent<TruckCamera>();
             cam.target = truck.transform;
-            // driver sits on the left (Wheel_FL side)
-            float side = Mathf.Sign(truck.transform.Find("Wheel_FL").localPosition.x);
-            cam.seat = new Vector3(side * 0.55f, 2.45f, 0.6f);
-            cam.transform.position = truck.transform.position + new Vector3(0f, 4.5f, -12f);
+            // the model marks the driver's eye
+            cam.seat = truck.transform.Find("DriverEye").localPosition;
+            cam.transform.position = truck.transform.TransformPoint(new Vector3(0f, 4.5f, -12f));
+        }
 
-            EditorSceneManager.SaveScene(scene, EnsureFolder(ScenePath));
-            if (EditorBuildSettings.scenes.All(s => s.path != ScenePath))
-                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) }
+        /// Saves the scene and adds it to the build list.
+        internal static void SaveScene(Scene scene, string path)
+        {
+            EditorSceneManager.SaveScene(scene, EnsureFolder(path));
+            if (EditorBuildSettings.scenes.All(s => s.path != path))
+                EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(path, true) }
                     .Concat(EditorBuildSettings.scenes).ToArray();
         }
 
-        static string EnsureFolder(string assetPath)
+        internal static string EnsureFolder(string assetPath)
         {
             var folder = System.IO.Path.GetDirectoryName(assetPath).Replace('\\', '/');
             if (!AssetDatabase.IsValidFolder(folder))
