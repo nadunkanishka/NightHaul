@@ -60,6 +60,10 @@ Versions below `v1.0.0` are marked as pre-releases on GitHub.
 | Chase or cab camera | C | Y / Triangle |
 | Look around | Hold right mouse and drag | Right stick |
 | Reset upright | R | Select |
+| Unhitch or hitch the trailer | H | X / Square |
+
+To unhitch, stop and press the button: the trailer lowers its legs, then lets go.
+To hitch, back the cab under the trailer and stop. The text at the top left shows how far the kingpin is, and says when the button will work.
 
 Input lives in the `Truck` map of `Assets/InputSystem_Actions.inputactions`.
 Truck tuning (torque, gears, brakes, steering) is on the `TruckController` component of `Assets/Prefabs/Truck_Cab.prefab`.
