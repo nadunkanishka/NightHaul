@@ -17,6 +17,9 @@ namespace NightHaul.Truck
         public readonly float finalDrive;
         public float upshiftRpm = 1800f;
         public float downshiftRpm = 1100f;
+        public float shiftDelay = 1f;   // s between shifts, like a real truck box, so it can't hunt
+
+        float sinceShift = float.MaxValue;
 
         public int Gear { get; private set; } = 1;
         public bool InReverse => Gear < 0;
@@ -30,9 +33,11 @@ namespace NightHaul.Truck
         }
 
         /// <param name="forwardSpeed">Signed speed along the truck's forward axis, m/s.</param>
-        /// <param name="engineRpm">Engine rpm in the current gear.</param>
-        public void Update(float forwardSpeed, float throttle, float brake, float engineRpm)
+        /// <param name="engineRpm">Engine rpm in the current gear, from road speed so wheelspin can't trigger shifts.</param>
+        /// <param name="deltaTime">Time since the last call, s.</param>
+        public void Update(float forwardSpeed, float throttle, float brake, float engineRpm, float deltaTime = 1f)
         {
+            sinceShift += deltaTime;
             if (Mathf.Abs(forwardSpeed) < StopSpeed)
             {
                 if (!InReverse && brake > Pressed && throttle < Pressed) Gear = -1;
@@ -40,8 +45,11 @@ namespace NightHaul.Truck
             }
             if (InReverse) return;
 
+            if (sinceShift < shiftDelay) return;
+            int before = Gear;
             if (engineRpm > upshiftRpm && Gear < ratios.Length) Gear++;
             else if (engineRpm < downshiftRpm && Gear > 1) Gear--;
+            if (Gear != before) sinceShift = 0f;
         }
 
         /// <summary>
