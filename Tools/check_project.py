@@ -7,20 +7,23 @@ import subprocess
 import sys
 from collections import defaultdict
 
+META = ".meta"
+
 
 def meta_errors(paths):
     """Every tracked file and folder under Assets/ needs a .meta, and every .meta needs its asset."""
     paths = {p for p in paths if p.startswith("Assets/")}
-    metas = {p for p in paths if p.endswith(".meta")}
-    assets = paths - metas
-    for path in list(assets):
+    metas = {p for p in paths if p.endswith(META)}
+    files = paths - metas
+    folders = set()
+    for path in files:
         parent = os.path.dirname(path)
         while parent != "Assets":
-            assets.add(parent)
+            folders.add(parent)
             parent = os.path.dirname(parent)
     # Unity ignores names that start with "." or end with "~"
-    assets = {a for a in assets if not any(n.startswith(".") or n.endswith("~") for n in a.split("/"))}
-    return [f"{a}: missing .meta" for a in sorted(assets) if a + ".meta" not in metas] + [
+    assets = {a for a in files | folders if not any(n.startswith(".") or n.endswith("~") for n in a.split("/"))}
+    return [f"{a}: missing .meta" for a in sorted(assets) if a + META not in metas] + [
         f"{m}: .meta without its asset" for m in sorted(metas) if m[:-5] not in assets
     ]
 
@@ -30,6 +33,16 @@ def guid_errors(guids):
     for path, guid in guids.items():
         by_guid[guid].append(path)
     return [f"{', '.join(sorted(p))}: same guid {g}" for g, p in by_guid.items() if len(p) > 1]
+
+
+def content_error(path):
+    """Why a Python or JSON file does not parse, or None."""
+    with open(path, encoding="utf-8-sig") as f:
+        text = f.read()
+    try:
+        ast.parse(text) if path.endswith(".py") else json.loads(text)
+    except (ValueError, SyntaxError) as e:
+        return f"{path}: {e}"
 
 
 def self_test():
@@ -53,7 +66,7 @@ def main():
 
     guids = {}
     for path in paths:
-        if path.endswith(".meta"):
+        if path.endswith(META):
             with open(path, encoding="utf-8") as f:
                 match = re.search(r"^guid: (\w+)", f.read(), re.M)
             if match:
@@ -61,12 +74,7 @@ def main():
             else:
                 errors.append(f"{path}: no guid")
         elif path.endswith((".py", ".asmdef", ".json", ".inputactions")):
-            with open(path, encoding="utf-8-sig") as f:
-                text = f.read()
-            try:
-                ast.parse(text) if path.endswith(".py") else json.loads(text)
-            except (ValueError, SyntaxError) as e:
-                errors.append(f"{path}: {e}")
+            errors += filter(None, [content_error(path)])
     errors += guid_errors(guids)
 
     markers = git("grep", "-nIE", "^(<<<<<<<|>>>>>>>) ")
