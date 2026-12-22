@@ -1041,6 +1041,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "Hitch",
+                    "type": "Button",
+                    "id": "a2d6e040-4560-4df0-9ef6-6fcab425e64e",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "Look",
                     "type": "Value",
                     "id": "80e1ac78-a1d5-474c-9f4f-f9e0758e3c02",
@@ -1235,6 +1244,28 @@
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "Reset",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f3d047c4-c92e-4a49-97f0-38cf5a9b329d",
+                    "path": "<Keyboard>/h",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Hitch",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "354f6291-ab8a-4cf2-b5be-9545a6b044ff",
+                    "path": "<Gamepad>/buttonWest",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Hitch",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
