@@ -1,0 +1,5 @@
+- Start feature branches from `dev` and merge them back through a pull request.
+- When releasing, move the `[Unreleased]` notes in `CHANGELOG.md` under the new version, via a pull request.
+- Point version tags at commits on `main`.
+- Bump the last number, such as `v0.1.1`, for fixes and small updates between milestones.
+- always check the Notion task and tick them done if completed. if i miss a task tell me what i have missed and work towards it.
