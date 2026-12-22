@@ -113,7 +113,7 @@ Models are built by Python scripts in `Tools/Blender/`, run by Blender 5.2 with 
 Scripts:
 
 - `build_truck.py`: the truck cab and trailers.
-- `build_roads.py`: the road tiles and their textures.
+- `build_roads.py`: the road tiles and their textures. A new `Road_*.fbx` needs **Search textures globally** (`searchTexturesGlobally: 1` in its `.meta`), or Unity shows it without textures.
 - `build_props.py`: trees, rocks, logs, ground cover and roadside props. Run it after the other two: its previews use their models.
 
 Conventions: 1 unit = 1 metre, models face forward (+Z in Unity), wheel pivots sit at the axle centre.
