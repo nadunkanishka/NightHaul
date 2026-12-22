@@ -88,10 +88,25 @@ namespace NightHaul.EditorTools
             AddBody(root, 20000f, "Trailer");   // trailer about 7 t plus a full load of logs
             var trailer = root.AddComponent<Trailer>();
             trailer.wheels = AddWheels(root, new[] { "L1", "R1", "L2", "R2" }, _ => 32600f);
+            AddLegColliders(root.transform.Find("LandingLegs").gameObject);
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, EnsureFolder(TrailerPrefabPath));
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        /// A box per landing leg, foot to knee. Off until Trailer lowers the legs.
+        static void AddLegColliders(GameObject legs)
+        {
+            legs.layer = LayerMask.NameToLayer("Trailer");
+            var bounds = legs.GetComponent<MeshFilter>().sharedMesh.bounds;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var box = legs.AddComponent<BoxCollider>();
+                box.size = new Vector3(0.3f, 0.4f, bounds.size.z);
+                box.center = new Vector3(side * (bounds.extents.x - 0.15f), bounds.min.y + 0.2f, bounds.center.z);
+                box.enabled = false;
+            }
         }
 
         /// Rigidbody plus the model's colliders.
