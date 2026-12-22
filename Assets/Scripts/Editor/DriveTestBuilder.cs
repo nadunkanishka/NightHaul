@@ -16,7 +16,6 @@ namespace NightHaul.EditorTools
     {
         const string ModelPath = "Assets/Art/Models/Truck_Cab.fbx";
         internal const string PrefabPath = "Assets/Prefabs/Truck_Cab.prefab";
-        const string TrailerModelPath = "Assets/Art/Models/Trailer_Log.fbx";
         internal const string TrailerPrefabPath = "Assets/Prefabs/Trailer_Log.prefab";
         const string ScenePath = "Assets/Scenes/DriveTest.unity";
         const string GlassPath = "Assets/Art/Materials/CabGlass.mat";
@@ -28,7 +27,9 @@ namespace NightHaul.EditorTools
         {
             UseSeeThroughGlass();
             var cab = BuildCabPrefab();
-            var trailer = BuildTrailerPrefab();
+            // trailer about 7 t plus a full load; the wheel loads leave the rest on the cab's rear axles
+            var trailer = BuildTrailerPrefab("Trailer_Log", 20000f, 32600f);
+            BuildTrailerPrefab("Trailer_Eggs", 6000f, 18000f);   // short single axle, light load
             BuildScene(cab, trailer);
             Debug.Log("DriveTestBuilder: done");
         }
@@ -79,17 +80,20 @@ namespace NightHaul.EditorTools
             return prefab;
         }
 
-        static GameObject BuildTrailerPrefab()
+        /// mass in kg, wheelLoad in N per trailer wheel.
+        static GameObject BuildTrailerPrefab(string name, float mass, float wheelLoad)
         {
-            var model = AssetDatabase.LoadAssetAtPath<GameObject>(TrailerModelPath);
+            var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/Models/{name}.fbx");
             var root = (GameObject)PrefabUtility.InstantiatePrefab(model);
-            root.name = "Trailer_Log";
+            root.name = name;
             // its nose sits over the cab's rear wheels: the Trailer layer keeps their ground rays from hitting it
-            AddBody(root, 20000f, "Trailer");   // trailer about 7 t plus a full load of logs
+            AddBody(root, mass, "Trailer");
             var trailer = root.AddComponent<Trailer>();
-            trailer.wheels = AddWheels(root, new[] { "L1", "R1", "L2", "R2" }, _ => 32600f);
+            var wheelNames = root.transform.Cast<Transform>().Where(t => t.name.StartsWith("Wheel_"))
+                .Select(t => t.name.Substring("Wheel_".Length)).ToArray();
+            trailer.wheels = AddWheels(root, wheelNames, _ => wheelLoad);
 
-            var prefab = PrefabUtility.SaveAsPrefabAsset(root, EnsureFolder(TrailerPrefabPath));
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, EnsureFolder($"Assets/Prefabs/{name}.prefab"));
             Object.DestroyImmediate(root);
             return prefab;
         }
@@ -105,6 +109,7 @@ namespace NightHaul.EditorTools
         }
 
         /// Turns every Collider* mesh in the model into a convex MeshCollider.
+        /// Collider_<Part> goes under <Part> when the model has one (doors, eggs), so it moves with it.
         internal static void AddColliders(GameObject root, string colliderLayer = "Default")
         {
             // the cab is hollow: one convex piece per wall, seat, bunk...
@@ -112,12 +117,12 @@ namespace NightHaul.EditorTools
             {
                 Object.DestroyImmediate(child.GetComponent<MeshRenderer>());
                 var host = child.gameObject;
-                if (child.name.StartsWith("Collider_Door_"))
+                var part = child.name.StartsWith("Collider_") ? root.transform.Find(child.name.Substring("Collider_".Length)) : null;
+                if (part != null)
                 {
-                    // door colliders swing with their door: a prefab instance's
-                    // children can't be re-parented, so add a copy under the door
+                    // a prefab instance's children can't be re-parented, so add a copy under the part
                     host = new GameObject(child.name);
-                    host.transform.SetParent(root.transform.Find("Door_" + child.name.Substring("Collider_Door_".Length)), false);
+                    host.transform.SetParent(part, false);
                     host.transform.SetPositionAndRotation(child.position, child.rotation);
                 }
                 var meshCollider = host.AddComponent<MeshCollider>();
