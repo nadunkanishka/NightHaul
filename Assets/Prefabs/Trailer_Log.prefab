@@ -43,8 +43,8 @@ WheelCollider:
   m_Center: {x: 0, y: 0, z: 0}
   m_Radius: 0.52
   m_SuspensionSpring:
-    spring: 326000
-    damper: 32600
+    spring: 326182.5
+    damper: 32618.25
     targetPosition: 0.3333333
   m_SuspensionDistance: 0.3
   m_ForceAppPointDistance: 0.3
@@ -114,8 +114,8 @@ WheelCollider:
   m_Center: {x: 0, y: 0, z: 0}
   m_Radius: 0.52
   m_SuspensionSpring:
-    spring: 326000
-    damper: 32600
+    spring: 326182.5
+    damper: 32618.25
     targetPosition: 0.3333333
   m_SuspensionDistance: 0.3
   m_ForceAppPointDistance: 0.3
@@ -220,8 +220,8 @@ WheelCollider:
   m_Center: {x: 0, y: 0, z: 0}
   m_Radius: 0.52
   m_SuspensionSpring:
-    spring: 326000
-    damper: 32600
+    spring: 326182.5
+    damper: 32618.25
     targetPosition: 0.3333333
   m_SuspensionDistance: 0.3
   m_ForceAppPointDistance: 0.3
@@ -291,8 +291,8 @@ WheelCollider:
   m_Center: {x: 0, y: 0, z: 0}
   m_Radius: 0.52
   m_SuspensionSpring:
-    spring: 326000
-    damper: 32600
+    spring: 326182.5
+    damper: 32618.25
     targetPosition: 0.3333333
   m_SuspensionDistance: 0.3
   m_ForceAppPointDistance: 0.3
@@ -547,27 +547,28 @@ MonoBehaviour:
     mesh: {fileID: 2150021983615483061}
     steer: 0
     drive: 0
-    load: 32600
+    load: 32618.252
   - collider: {fileID: 6516245116884517268}
     mesh: {fileID: 7328381257297606584}
     steer: 0
     drive: 0
-    load: 32600
+    load: 32618.252
   - collider: {fileID: 8065473710081195643}
     mesh: {fileID: 1081333753964726374}
     steer: 0
     drive: 0
-    load: 32600
+    load: 32618.252
   - collider: {fileID: 9014266071880913646}
     mesh: {fileID: 7303340964430179215}
     steer: 0
     drive: 0
-    load: 32600
+    load: 32618.252
   reach: 0.8
   maxHitchAngle: 60
   pullSpeed: 0.5
   legSpeed: 0.3
   parkingBrake: 12000
+  startParked: 0
 --- !u!4 &9219841375124812346 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9da517753f7f292479e8cd507db4cc53, type: 3}

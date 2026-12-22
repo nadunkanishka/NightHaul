@@ -38,11 +38,18 @@ namespace NightHaul.EditorTools
 
         static Vector3[] line;   // centre line of the whole loop, every Cell m
 
+        // flat trailer yard on the inside of the start straight, in start-pose space
+        const float YardNear = 4.6f, YardFar = 30f, YardBack = -30f, YardAhead = 40f, YardBlend = 8f;
+        static Pose yardPose;
+
         [MenuItem("Night Haul/Build Drive Loop")]
         public static void Build()
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
             var tiles = LayRoad();
+            // on the second tile, so the trailer stands on road too
+            var start = RoadTile.PoseAt(tiles[1], 0.5f);
+            yardPose = new Pose(start.position, Quaternion.Euler(0f, start.rotation.eulerAngles.y, 0f));
             line = tiles.SelectMany(t =>
             {
                 int n = Mathf.RoundToInt(RoadTile.Length(t) / Cell);
@@ -64,12 +71,12 @@ namespace NightHaul.EditorTools
             Scatter("Grass", terrain, random, 1500, 4.4f, 10f, 0.7f, false,
                 "Prop_GrassTuft", "Prop_GrassTuft", "Prop_GrassTuft", "Prop_GrassTuft", "Prop_GrassTuft", "Prop_Fern");
 
-            // on the second tile, so the trailer stands on road too
-            var start = RoadTile.PoseAt(tiles[1], 0.5f);
-            DriveTestBuilder.SpawnRig(
+            var cab = DriveTestBuilder.SpawnRig(
                 AssetDatabase.LoadAssetAtPath<GameObject>(DriveTestBuilder.PrefabPath),
                 AssetDatabase.LoadAssetAtPath<GameObject>(DriveTestBuilder.TrailerPrefabPath),
                 start.position + Vector3.up * 0.3f, start.rotation);
+            // the yard is at verge height, 0.2 m under the road
+            DriveTestBuilder.ParkYard(cab, yardPose.position + yardPose.rotation * new Vector3(-(YardNear + 6f), -0.1f, 0f), yardPose.rotation);
 
             AssetDatabase.SaveAssets();   // the terrain heights
             DriveTestBuilder.SaveScene(scene, ScenePath);
@@ -158,7 +165,18 @@ namespace NightHaul.EditorTools
             // hidden under the road, up through the verge at about 4.5 m, then hills
             float verge = road + Mathf.Lerp(-0.6f, -0.2f, Mathf.InverseLerp(3.4f, 4.6f, distance));
             float hills = around + 14f * (Mathf.PerlinNoise(x / 70f + 100f, z / 70f + 100f) - 0.3f);
-            return Mathf.Lerp(verge, hills, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(7f, 50f, distance)));
+            float ground = Mathf.Lerp(verge, hills, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(7f, 50f, distance)));
+            return Mathf.Lerp(ground, yardPose.position.y - 0.2f, InYard(x, z, YardBlend));
+        }
+
+        /// 1 inside the yard, fading to 0 over blend metres outside it; never on the road side.
+        static float InYard(float x, float z, float blend)
+        {
+            var local = Quaternion.Inverse(yardPose.rotation) * (new Vector3(x, 0f, z) - new Vector3(yardPose.position.x, 0f, yardPose.position.z));
+            float left = -local.x;   // the yard is on the left of the start
+            if (left < YardNear) return 0f;
+            float outside = Mathf.Max(left - YardFar, YardBack - local.z, local.z - YardAhead, 0f);
+            return 1f - Mathf.SmoothStep(0f, 1f, outside / blend);
         }
 
         /// Flat distance to the centre line, the road height there, and the height
@@ -224,7 +242,7 @@ namespace NightHaul.EditorTools
                 var from = line[random.Next(line.Length)];
                 var at = new Vector2(from.x + Range(-far, far), from.z + Range(-far, far));
                 float distance = Nearest(at.x, at.y, out _, out _);
-                if (distance < near || distance > far || placed.Any(p => (p - at).sqrMagnitude < spacing * spacing)) continue;
+                if (distance < near || distance > far || InYard(at.x, at.y, 4f) > 0f || placed.Any(p => (p - at).sqrMagnitude < spacing * spacing)) continue;
                 if (clumped && Mathf.PerlinNoise(at.x / 16f + 300f, at.y / 16f + 300f) < Range(0.3f, 0.6f)) continue;
                 placed.Add(at);
                 var position = new Vector3(at.x, 0f, at.y);

@@ -19,9 +19,11 @@ namespace NightHaul.Truck
         public float pullSpeed = 0.5f;      // m/s, how fast the hitch closes the last gap
         public float legSpeed = 0.3f;       // m/s
         public float parkingBrake = 12000f; // Nm per wheel while parked
+        public bool startParked;            // stands on its legs, unhitched, when the scene starts
 
         const float LegTravel = 0.3f;       // from cranked up to standing on the ground
         const float PromptDistance = 15f;   // m
+        const float PromptSide = 2.5f;      // m to either side; under half the yard's spacing
 
         /// The kingpin is locked to the fifth wheel.
         public bool IsHitched => joint.xMotion == ConfigurableJointMotion.Locked;
@@ -54,7 +56,13 @@ namespace NightHaul.Truck
             kingpin = transform.Find("Kingpin");
             fifthWheel = tractor.transform.Find("FifthWheel");
             hitchAction = InputSystem.actions.FindAction("Truck/Hitch", true);
-            tractor.Trailer = this;
+            if (!startParked) { tractor.Trailer = this; return; }
+
+            wantHitched = false;
+            SetJoint(ConfigurableJointMotion.Free, ConfigurableJointMotion.Free);
+            legDrop = LegTravel;
+            legs.localPosition = Vector3.down * legDrop;
+            foreach (var c in legColliders) c.enabled = true;
         }
 
         void Update()
@@ -96,7 +104,7 @@ namespace NightHaul.Truck
 
         bool Stopped => Mathf.Abs(tractor.ForwardSpeed) < Gearbox.StopSpeed;
 
-        bool CanHitch() => Stopped
+        bool CanHitch() => Stopped && tractor.Trailer == null
             && Vector3.Distance(kingpin.position, fifthWheel.position) < reach
             && Vector3.Angle(transform.forward, tractor.transform.forward) < maxHitchAngle
             && Vector3.Angle(transform.up, tractor.transform.up) < 10f;
@@ -130,11 +138,12 @@ namespace NightHaul.Truck
             string text = null;
             if (wantHitched) { if (IsHitched && Stopped) text = "H: unhitch trailer"; }
             else if (CanHitch()) text = "H: hitch trailer";
-            else
+            else if (tractor.Trailer == null)
             {
                 // where the kingpin is, seen from the fifth wheel: back up and steer until both are near zero
                 var to = tractor.transform.InverseTransformVector(kingpin.position - fifthWheel.position);
-                if (to.magnitude < PromptDistance)
+                // only the trailer roughly behind the cab, so the yard's trailers do not all talk at once
+                if (to.magnitude < PromptDistance && Mathf.Abs(to.x) < PromptSide)
                     text = $"kingpin {-to.z:0.0} m behind, {Mathf.Abs(to.x):0.0} m to the {(to.x < 0f ? "left" : "right")}";
             }
             if (text != null) GUI.Label(new Rect(10, 32, 400, 22), text);

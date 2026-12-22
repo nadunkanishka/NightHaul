@@ -17,6 +17,13 @@ namespace NightHaul.EditorTools
         const string ModelPath = "Assets/Art/Models/Truck_Cab.fbx";
         internal const string PrefabPath = "Assets/Prefabs/Truck_Cab.prefab";
         internal const string TrailerPrefabPath = "Assets/Prefabs/Trailer_Log.prefab";
+        // every trailer with its loaded mass in kg; the log trailer starts hitched, the rest wait in the yard
+        static readonly (string name, float mass)[] Trailers =
+        {
+            ("Trailer_Log", 20000f), ("Trailer_Box", 18000f), ("Trailer_Tank", 24000f),
+            ("Trailer_Lowboy", 9000f), ("Trailer_Eggs", 6000f),
+        };
+        const float WheelShare = 0.665f;   // of a hitched trailer's weight on its own wheels; the rest is on the cab
         const string ScenePath = "Assets/Scenes/DriveTest.unity";
         const string GlassPath = "Assets/Art/Materials/CabGlass.mat";
         const float Suspension = 0.3f;   // travel, m
@@ -27,10 +34,8 @@ namespace NightHaul.EditorTools
         {
             UseSeeThroughGlass();
             var cab = BuildCabPrefab();
-            // trailer about 7 t plus a full load; the wheel loads leave the rest on the cab's rear axles
-            var trailer = BuildTrailerPrefab("Trailer_Log", 20000f, 32600f);
-            BuildTrailerPrefab("Trailer_Eggs", 6000f, 18000f);   // short single axle, light load
-            BuildScene(cab, trailer);
+            foreach (var (name, mass) in Trailers) BuildTrailerPrefab(name, mass);
+            BuildScene(cab, AssetDatabase.LoadAssetAtPath<GameObject>(TrailerPrefabPath));
             Debug.Log("DriveTestBuilder: done");
         }
 
@@ -80,8 +85,7 @@ namespace NightHaul.EditorTools
             return prefab;
         }
 
-        /// mass in kg, wheelLoad in N per trailer wheel.
-        static GameObject BuildTrailerPrefab(string name, float mass, float wheelLoad)
+        static GameObject BuildTrailerPrefab(string name, float mass)
         {
             var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/Models/{name}.fbx");
             var root = (GameObject)PrefabUtility.InstantiatePrefab(model);
@@ -91,6 +95,7 @@ namespace NightHaul.EditorTools
             var trailer = root.AddComponent<Trailer>();
             var wheelNames = root.transform.Cast<Transform>().Where(t => t.name.StartsWith("Wheel_"))
                 .Select(t => t.name.Substring("Wheel_".Length)).ToArray();
+            float wheelLoad = mass * -Physics.gravity.y * WheelShare / wheelNames.Length;
             trailer.wheels = AddWheels(root, wheelNames, _ => wheelLoad);
             AddLegColliders(root.transform.Find("LandingLegs").gameObject);
 
@@ -175,12 +180,16 @@ namespace NightHaul.EditorTools
 
         /// Puts the trailer's Kingpin on the cab's FifthWheel and joins them:
         /// free to swing left and right, a little pitch, almost no roll.
-        static void Hitch(GameObject cab, GameObject trailer)
+        /// A parked trailer stays where it is, with the joint free until it is hitched.
+        static void Hitch(GameObject cab, GameObject trailer, bool parked = false)
         {
             var fifthWheel = cab.transform.Find("FifthWheel");
             var kingpin = trailer.transform.Find("Kingpin");
-            trailer.transform.rotation = cab.transform.rotation;
-            trailer.transform.position += fifthWheel.position - kingpin.position;
+            if (!parked)
+            {
+                trailer.transform.rotation = cab.transform.rotation;
+                trailer.transform.position += fifthWheel.position - kingpin.position;
+            }
 
             var joint = trailer.AddComponent<ConfigurableJoint>();
             joint.connectedBody = cab.GetComponent<Rigidbody>();
@@ -196,7 +205,25 @@ namespace NightHaul.EditorTools
             joint.angularZLimit = new SoftJointLimit { limit = 3f };
             joint.enableCollision = true;   // a jackknife hits the back of the cab
 
-            trailer.GetComponent<Trailer>().tractor = cab.GetComponent<TruckController>();
+            var t = trailer.GetComponent<Trailer>();
+            t.tractor = cab.GetComponent<TruckController>();
+            t.startParked = parked;   // Trailer frees the joint and lowers the legs
+        }
+
+        /// Every trailer but the hitched one, parked side by side to the left of
+        /// position, noses level with it, landing legs down.
+        internal static void ParkYard(GameObject cab, Vector3 position, Quaternion rotation, float spacing = 5.5f)
+        {
+            var yard = new GameObject("TrailerYard").transform;
+            int i = 0;
+            foreach (var (name, _) in Trailers)
+            {
+                var path = $"Assets/Prefabs/{name}.prefab";
+                if (path == TrailerPrefabPath) continue;
+                var trailer = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), yard);
+                trailer.transform.SetPositionAndRotation(position + rotation * new Vector3(-spacing * i++, 0f, 0f), rotation);
+                Hitch(cab, trailer, parked: true);
+            }
         }
 
         static void BuildScene(GameObject cabPrefab, GameObject trailerPrefab)
@@ -215,12 +242,13 @@ namespace NightHaul.EditorTools
                     if (x != 0 || z != 0)
                         ((GameObject)PrefabUtility.InstantiatePrefab(post, posts)).transform.position = new Vector3(x, 0f, z);
 
-            SpawnRig(cabPrefab, trailerPrefab, new Vector3(12.5f, 0.3f, 0f), Quaternion.identity);
+            var cab = SpawnRig(cabPrefab, trailerPrefab, new Vector3(12.5f, 0.3f, 0f), Quaternion.identity);
+            ParkYard(cab, new Vector3(0f, 0.1f, 0f), Quaternion.identity);
             SaveScene(scene, ScenePath);
         }
 
         /// Cab with the trailer hitched, and the main camera following it.
-        internal static void SpawnRig(GameObject cabPrefab, GameObject trailerPrefab, Vector3 position, Quaternion rotation)
+        internal static GameObject SpawnRig(GameObject cabPrefab, GameObject trailerPrefab, Vector3 position, Quaternion rotation)
         {
             var truck = (GameObject)PrefabUtility.InstantiatePrefab(cabPrefab);
             truck.transform.SetPositionAndRotation(position, rotation);
@@ -231,6 +259,7 @@ namespace NightHaul.EditorTools
             // the model marks the driver's eye
             cam.seat = truck.transform.Find("DriverEye").localPosition;
             cam.transform.position = truck.transform.TransformPoint(new Vector3(0f, 4.5f, -12f));
+            return truck;
         }
 
         /// Saves the scene and adds it to the build list.
