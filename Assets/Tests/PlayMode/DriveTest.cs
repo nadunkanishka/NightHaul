@@ -66,7 +66,7 @@ public class DriveTest
     {
         yield return SceneManager.LoadSceneAsync("DriveTest");
         var truck = Object.FindAnyObjectByType<TruckController>();
-        var trailer = Object.FindAnyObjectByType<Trailer>();
+        var trailer = truck.Trailer;   // the hitched one, not one parked in the yard
         Assert.IsNotNull(truck, "no truck in DriveTest");
         Assert.IsNotNull(trailer, "no trailer in DriveTest");
         yield return new WaitForSeconds(1.5f);
@@ -112,7 +112,7 @@ public class DriveTest
     {
         yield return SceneManager.LoadSceneAsync("DriveTest");
         var truck = Object.FindAnyObjectByType<TruckController>();
-        var trailer = Object.FindAnyObjectByType<Trailer>();
+        var trailer = truck.Trailer;   // the hitched one, not one parked in the yard
         var truckBody = truck.GetComponent<Rigidbody>();
         yield return new WaitForSeconds(1f);
         Debug.Log($"parked origin height {truck.transform.position.y:0.000} m");
@@ -174,7 +174,7 @@ public class DriveTest
     {
         yield return SceneManager.LoadSceneAsync("DriveTest");
         var truck = Object.FindAnyObjectByType<TruckController>();
-        var trailer = Object.FindAnyObjectByType<Trailer>();
+        var trailer = truck.Trailer;   // the hitched one, not one parked in the yard
         yield return new WaitForSeconds(1f);
         Hold(Key.W);
         for (float t = 0f; t < 25f && truck.ForwardSpeed < 12.5f; t += Time.deltaTime) yield return null;
@@ -201,7 +201,7 @@ public class DriveTest
     {
         yield return SceneManager.LoadSceneAsync("DriveLoop");
         var truck = Object.FindAnyObjectByType<TruckController>();
-        var trailer = Object.FindAnyObjectByType<Trailer>();
+        var trailer = truck.Trailer;   // the hitched one, not one parked in the yard
         var tiles = GameObject.Find("Road").transform.Cast<Transform>().ToArray();
         var gap = tiles[0].position - tiles[^1].Find("End").position;
         Assert.Less(gap.magnitude, 0.05f, "road does not close into a loop");
@@ -266,4 +266,63 @@ public class DriveTest
     }
 
     static float Flat(Vector3 v) => v.x * v.x + v.z * v.z;
+
+    void Press(Key key) => InputSystem.QueueStateEvent(keyboard, new KeyboardState(key));
+
+    /// H while stopped drops the trailer on its landing legs, level, where it stood.
+    [UnityTest]
+    public IEnumerator DroppedTrailerStandsOnItsLegs()
+    {
+        yield return SceneManager.LoadSceneAsync("DriveTest");
+        var truck = Object.FindAnyObjectByType<TruckController>();
+        var trailer = truck.Trailer;
+        yield return new WaitForSeconds(1.5f);
+        float kingpinHeight = trailer.Kingpin.position.y;
+
+        Press(Key.H);
+        yield return null;
+        Hold();
+        yield return new WaitForSeconds(3f);
+        Assert.IsFalse(trailer.Coupled, "H should drop the trailer");
+        Assert.IsNull(truck.Trailer);
+        Debug.Log($"dropped: kingpin moved {trailer.Kingpin.position.y - kingpinHeight:0.00} m, tilt {Vector3.Angle(trailer.transform.up, Vector3.up):0.0} deg");
+        Assert.AreEqual(kingpinHeight, trailer.Kingpin.position.y, 0.1f, "nose should stay up on the legs");
+        Assert.Less(Vector3.Angle(trailer.transform.up, Vector3.up), 3f, "parked trailer should stand level");
+    }
+
+    /// Drop the log trailer, back the cab under a parked trailer's kingpin, hitch it and drive off.
+    [UnityTest]
+    public IEnumerator HitchesAParkedTrailerAndPullsIt()
+    {
+        yield return SceneManager.LoadSceneAsync("DriveTest");
+        var truck = Object.FindAnyObjectByType<TruckController>();
+        var hitch = truck.GetComponent<FifthWheel>();
+        var box = GameObject.Find("Trailer_Box").GetComponent<Trailer>();
+        yield return new WaitForSeconds(1.5f);
+        Press(Key.H);
+        yield return null;
+        Hold();
+        yield return new WaitForSeconds(1f);
+        Assert.IsNull(truck.Trailer, "test setup: log trailer dropped");
+
+        // put the fifth wheel just under the parked trailer's kingpin, as if backed in
+        var body = truck.GetComponent<Rigidbody>();
+        var plate = truck.transform.Find("FifthWheel").localPosition;
+        var at = box.Kingpin.position - box.transform.rotation * plate;
+        body.position = new Vector3(at.x, body.position.y, at.z);
+        body.rotation = box.transform.rotation;
+        body.linearVelocity = body.angularVelocity = Vector3.zero;
+        yield return new WaitForSeconds(1.5f);
+        Assert.AreEqual(box, hitch.InReach, "parked box trailer should be in reach");
+
+        Press(Key.H);
+        yield return null;
+        Hold(Key.W);
+        yield return new WaitForSeconds(6f);
+        Hold();
+        Assert.AreEqual(box, truck.Trailer, "H should hitch the box trailer");
+        Debug.Log($"pulling the box trailer at {truck.ForwardSpeed * 3.6f:0} km/h");
+        Assert.Greater(truck.ForwardSpeed, 3f, "should pull away with the trailer");
+        AssertHitched(truck, box, "after pulling away");
+    }
 }
