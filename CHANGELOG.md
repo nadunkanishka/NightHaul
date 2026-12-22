@@ -5,6 +5,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- `DriveLoop` scene: a 1.4 km loop of gravel road tiles on a Terrain, with a 14 m hill, a mud patch, guardrails, rocks and trees. A careful lap takes a little over 2 minutes.
+- Mud lowers tyre grip: wheels copy the friction of the surface they stand on.
+
 ## [0.0.3] - 2026-12-21
 
 ### Added
