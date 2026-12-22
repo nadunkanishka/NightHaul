@@ -5,6 +5,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- Unhitch and hitch the trailer with H, or X / Square on a gamepad. It parks on landing legs with its brakes on, and couples again when the cab is backed under it.
+- Trailer yard in both drive scenes: the box, tank, lowboy and egg trailers stand parked beside the start, and any of them can be hitched.
+
 ## [0.0.4] - 2026-12-22
 
 ### Added

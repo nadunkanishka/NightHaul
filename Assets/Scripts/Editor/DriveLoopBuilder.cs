@@ -63,12 +63,12 @@ namespace NightHaul.EditorTools
             Scatter("Trees", terrain, random, 900, 9f, 50f, 4f,
                 "Prop_Spruce_A", "Prop_Spruce_A", "Prop_Spruce_A", "Prop_Spruce_B", "Prop_Spruce_B", "Prop_Pine_Tall", "Prop_Pine_Tall", "Prop_Pine_Tall", "Prop_DeadTree", "Prop_Oak_Medium");
 
-            DriveTestBuilder.SpawnRig(
+            var cab = DriveTestBuilder.SpawnRig(
                 AssetDatabase.LoadAssetAtPath<GameObject>(DriveTestBuilder.PrefabPath),
                 AssetDatabase.LoadAssetAtPath<GameObject>(DriveTestBuilder.TrailerPrefabPath),
                 start.position + Vector3.up * 0.3f, start.rotation);
             // the yard is at verge height, 0.2 m under the road
-            DriveTestBuilder.ParkYard(yardPose.position + yardPose.rotation * new Vector3(-(YardNear + 6f), -0.1f, 0f), yardPose.rotation);
+            DriveTestBuilder.ParkYard(cab, yardPose.position + yardPose.rotation * new Vector3(-(YardNear + 6f), -0.1f, 0f), yardPose.rotation);
 
             AssetDatabase.SaveAssets();   // the terrain heights
             DriveTestBuilder.SaveScene(scene, ScenePath);

@@ -60,7 +60,10 @@ Versions below `v1.0.0` are marked as pre-releases on GitHub.
 | Chase or cab camera | C | Y / Triangle |
 | Look around | Hold right mouse and drag | Right stick |
 | Reset upright | R | Select |
-| Hitch / drop trailer | H | West button (X / Square) |
+| Unhitch or hitch the trailer | H | X / Square |
+
+To unhitch, stop and press the button: the trailer lowers its legs, then lets go.
+To hitch, back the cab under the trailer and stop. The text at the top left shows how far the kingpin is, and says when the button will work.
 
 Input lives in the `Truck` map of `Assets/InputSystem_Actions.inputactions`.
 Truck tuning (torque, gears, brakes, steering) is on the `TruckController` component of `Assets/Prefabs/Truck_Cab.prefab`.
@@ -69,9 +72,9 @@ The builder also makes `Assets/Prefabs/Trailer_Eggs.prefab`, a short single-axle
 
 Both drive scenes start with the log trailer hitched and the other four trailers (box, tank, lowboy, eggs) parked side by side in a yard on their landing legs. To swap:
 
-1. Stop and press **H** to drop the trailer. Its landing legs wind down.
-2. Back the cab straight under the nose of another trailer, until the hint at the top left reads "H: hitch ...".
-3. Press **H** to hitch it, then drive off.
+1. Stop and press **H** to unhitch. The trailer lowers its legs, then lets go.
+2. Back the cab under the nose of another trailer. With nothing hitched, the text at the top left shows how far the kingpin of the trailer straight behind you is.
+3. Stop and press **H** to hitch it, then drive off.
 Trailer colliders sit on the `Trailer` layer and wheel colliders on the `Wheels` layer, which ignore each other so the cab's rear wheels are not blocked by the trailer nose.
 
 To rebuild the cab prefab and the scene after the truck model changes, use the menu **Night Haul > Build Drive Test**, or run:

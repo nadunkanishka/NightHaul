@@ -1043,7 +1043,7 @@
                 {
                     "name": "Hitch",
                     "type": "Button",
-                    "id": "a2d6e040-4560-4df0-9ef6-6fcab425e64e",
+                    "id": "5d0f6f0e-7a1c-4a53-9b0e-3c1f7be2a964",
                     "expectedControlType": "Button",
                     "processors": "",
                     "interactions": "",
@@ -1238,6 +1238,17 @@
                 },
                 {
                     "name": "",
+                    "id": "b7a4d2f1-53ce-4c0b-8d6e-1f0a92c7e835",
+                    "path": "<Keyboard>/h",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "Hitch",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "4e2db750-e8bd-4d12-acc0-99012a141700",
                     "path": "<Gamepad>/select",
                     "interactions": "",
@@ -1249,18 +1260,7 @@
                 },
                 {
                     "name": "",
-                    "id": "f3d047c4-c92e-4a49-97f0-38cf5a9b329d",
-                    "path": "<Keyboard>/h",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "Keyboard&Mouse",
-                    "action": "Hitch",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "354f6291-ab8a-4cf2-b5be-9545a6b044ff",
+                    "id": "e19c3b58-0d47-4f6a-a2b3-6c85d1f4097e",
                     "path": "<Gamepad>/buttonWest",
                     "interactions": "",
                     "processors": "",

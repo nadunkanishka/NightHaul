@@ -1,44 +1,98 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace NightHaul.Truck
 {
     /// <summary>
-    /// Trailer wheels: brake together with the tractor and keep the wheel
-    /// meshes on their colliders. CoupleTo and Uncouple make and break the
-    /// hitch (a ConfigurableJoint); a parked trailer stands on its landing legs.
+    /// Trailer wheels, landing legs and hitch. The wheels brake together with the
+    /// tractor. The Hitch button parks the trailer on its legs and lets go of it,
+    /// or couples it again once the cab has been backed under the kingpin.
     /// </summary>
     public class Trailer : MonoBehaviour
     {
         public TruckController tractor;
         public TruckWheel[] wheels;
-        public float parkBrake = 8000f;   // Nm per wheel while unhitched
 
-        public const float LegTravel = 0.30f;   // m the feet wind down to reach the ground (LEG_UP in build_truck.py)
+        [Header("Hitch")]
+        public float reach = 0.8f;          // m between kingpin and fifth wheel that still couples
+        public float maxHitchAngle = 60f;   // deg between cab and trailer
+        public float pullSpeed = 0.5f;      // m/s, how fast the hitch closes the last gap
+        public float legSpeed = 0.3f;       // m/s
+        public float parkingBrake = 12000f; // Nm per wheel while parked
+        public bool startParked;            // stands on its legs, unhitched, when the scene starts
 
-        public bool Coupled => tractor != null;
-        public Transform Kingpin { get; private set; }
+        const float LegTravel = 0.3f;       // from cranked up to standing on the ground
+        const float PromptDistance = 15f;   // m
+        const float PromptSide = 2.5f;      // m to either side; under half the yard's spacing
 
-        Transform[] feet;
-        Vector3[] feetUp;
+        /// The kingpin is locked to the fifth wheel.
+        public bool IsHitched => joint.xMotion == ConfigurableJointMotion.Locked;
+
+        // shortcut: the joint is set up for one cab and only freed, never removed; build it at runtime when there are several cabs
+        ConfigurableJoint joint;
+        Transform legs, kingpin, fifthWheel;
+        BoxCollider[] legColliders;
+        InputAction hitchAction;
+        bool wantHitched = true;
+        float legDrop;   // m the legs are lowered
+        float gap;       // m the closing hitch still allows
 
         void Awake()
         {
-            Kingpin = transform.Find("Kingpin");
-            feet = new[] { transform.Find("LandingFoot_L"), transform.Find("LandingFoot_R") };
-            feetUp = new[] { feet[0].localPosition, feet[1].localPosition };
+            // keep the balance as it is when the leg colliders switch on
+            var body = GetComponent<Rigidbody>();
+            body.centerOfMass = body.centerOfMass;
+            var (tensor, rotation) = (body.inertiaTensor, body.inertiaTensorRotation);
+            body.inertiaTensor = tensor;
+            body.inertiaTensorRotation = rotation;
             foreach (var w in wheels) w.Init();
-            if (tractor != null) tractor.Trailer = this;
-            SetLegs(down: tractor == null);
+
+            joint = GetComponent<ConfigurableJoint>();
+            legs = transform.Find("LandingLegs");
+            legColliders = legs.GetComponents<BoxCollider>();
+            // the feet slide so the nose can swing onto the hitch; the parking brakes hold a parked trailer
+            var slide = new PhysicsMaterial { staticFriction = 0f, dynamicFriction = 0f, frictionCombine = PhysicsMaterialCombine.Minimum };
+            foreach (var c in legColliders) c.sharedMaterial = slide;
+            kingpin = transform.Find("Kingpin");
+            fifthWheel = tractor.transform.Find("FifthWheel");
+            hitchAction = InputSystem.actions.FindAction("Truck/Hitch", true);
+            if (!startParked) { tractor.Trailer = this; return; }
+
+            wantHitched = false;
+            SetJoint(ConfigurableJointMotion.Free, ConfigurableJointMotion.Free);
+            legDrop = LegTravel;
+            legs.localPosition = Vector3.down * legDrop;
+            foreach (var c in legColliders) c.enabled = true;
         }
 
         void Update()
         {
+            if (hitchAction.WasPressedThisFrame())
+            {
+                if (!wantHitched) { if (CanHitch()) StartHitch(); }
+                else if (Stopped) wantHitched = false;
+            }
             foreach (var w in wheels) w.SyncMesh();
         }
 
         void FixedUpdate()
         {
-            float brake = tractor != null ? tractor.BrakeTorque : parkBrake;
+            if (wantHitched && !IsHitched)
+            {
+                gap = Mathf.MoveTowards(gap, 0f, pullSpeed * Time.fixedDeltaTime);
+                if (gap > 0f) joint.linearLimit = new SoftJointLimit { limit = gap };
+                else SetJoint(ConfigurableJointMotion.Locked, ConfigurableJointMotion.Limited);
+            }
+            // legs go down before the hitch lets go, and up only once it holds
+            MoveLegs(wantHitched && IsHitched ? 0f : LegTravel);
+            if (!wantHitched && IsHitched && legDrop == LegTravel)
+            {
+                SetJoint(ConfigurableJointMotion.Free, ConfigurableJointMotion.Free);
+                tractor.Trailer = null;
+            }
+
+            // free wheels while the hitch closes: against two sets of locked brakes the pull tips the cab over backwards
+            float brake = !wantHitched ? parkingBrake : IsHitched ? tractor.BrakeTorque : 0f;
             foreach (var w in wheels)
             {
                 w.UpdateGrip();
@@ -48,51 +102,51 @@ namespace NightHaul.Truck
             }
         }
 
-        /// Puts the Kingpin on the cab's FifthWheel and joins them:
-        /// free to swing left and right, a little pitch, almost no roll.
-        public void CoupleTo(TruckController cab)
+        bool Stopped => Mathf.Abs(tractor.ForwardSpeed) < Gearbox.StopSpeed;
+
+        bool CanHitch() => Stopped && tractor.Trailer == null
+            && Vector3.Distance(kingpin.position, fifthWheel.position) < reach
+            && Vector3.Angle(transform.forward, tractor.transform.forward) < maxHitchAngle
+            && Vector3.Angle(transform.up, tractor.transform.up) < 10f;
+
+        void StartHitch()
         {
-            var fifthWheel = cab.transform.Find("FifthWheel");
-            if (Kingpin == null) Kingpin = transform.Find("Kingpin");   // called from the editor, before Awake
-            var body = GetComponent<Rigidbody>();
-            var move = fifthWheel.position - Kingpin.position;
-            transform.position += move;
-            body.position += move;
-            Physics.SyncTransforms();
-
-            var joint = gameObject.AddComponent<ConfigurableJoint>();
-            joint.connectedBody = cab.GetComponent<Rigidbody>();
-            joint.autoConfigureConnectedAnchor = false;
-            joint.anchor = transform.InverseTransformPoint(Kingpin.position);
-            joint.connectedAnchor = cab.transform.InverseTransformPoint(fifthWheel.position);
-            joint.xMotion = joint.yMotion = joint.zMotion = ConfigurableJointMotion.Locked;
-            joint.angularYMotion = ConfigurableJointMotion.Free;
-            joint.angularXMotion = ConfigurableJointMotion.Limited;
-            joint.angularZMotion = ConfigurableJointMotion.Limited;
-            joint.lowAngularXLimit = new SoftJointLimit { limit = -15f };
-            joint.highAngularXLimit = new SoftJointLimit { limit = 15f };
-            joint.angularZLimit = new SoftJointLimit { limit = 3f };
-            joint.enableCollision = true;   // a jackknife hits the back of the cab
-
-            tractor = cab;
-            cab.Trailer = this;
-            if (feet != null) SetLegs(down: false);
+            wantHitched = true;
+            gap = Vector3.Distance(kingpin.position, fifthWheel.position);
+            joint.linearLimit = new SoftJointLimit { limit = gap };
+            SetJoint(ConfigurableJointMotion.Limited, ConfigurableJointMotion.Limited);
+            tractor.Trailer = this;
         }
 
-        /// Winds the legs down and lets go of the cab.
-        public void Uncouple()
+        /// Turning left and right (angular Y) always stays free.
+        void SetJoint(ConfigurableJointMotion linear, ConfigurableJointMotion tilt)
         {
-            if (tractor == null) return;
-            SetLegs(down: true);
-            Destroy(GetComponent<ConfigurableJoint>());
-            tractor.Trailer = null;
-            tractor = null;
+            joint.xMotion = joint.yMotion = joint.zMotion = linear;
+            joint.angularXMotion = joint.angularZMotion = tilt;
         }
 
-        void SetLegs(bool down)
+        void MoveLegs(float target)
         {
-            for (int i = 0; i < feet.Length; i++)
-                feet[i].localPosition = feetUp[i] + (down ? Vector3.down * LegTravel : Vector3.zero);
+            if (legDrop == target) return;
+            legDrop = Mathf.MoveTowards(legDrop, target, legSpeed * Time.fixedDeltaTime);
+            legs.localPosition = Vector3.down * legDrop;
+            foreach (var c in legColliders) c.enabled = legDrop > 0f;
+        }
+
+        void OnGUI()
+        {
+            string text = null;
+            if (wantHitched) { if (IsHitched && Stopped) text = "H: unhitch trailer"; }
+            else if (CanHitch()) text = "H: hitch trailer";
+            else if (tractor.Trailer == null)
+            {
+                // where the kingpin is, seen from the fifth wheel: back up and steer until both are near zero
+                var to = tractor.transform.InverseTransformVector(kingpin.position - fifthWheel.position);
+                // only the trailer roughly behind the cab, so the yard's trailers do not all talk at once
+                if (to.magnitude < PromptDistance && Mathf.Abs(to.x) < PromptSide)
+                    text = $"kingpin {-to.z:0.0} m behind, {Mathf.Abs(to.x):0.0} m to the {(to.x < 0f ? "left" : "right")}";
+            }
+            if (text != null) GUI.Label(new Rect(10, 32, 400, 22), text);
         }
     }
 }

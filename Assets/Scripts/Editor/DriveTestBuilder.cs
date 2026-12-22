@@ -79,7 +79,6 @@ namespace NightHaul.EditorTools
 
             var truck = root.AddComponent<TruckController>();
             truck.wheels = wheels;
-            root.AddComponent<FifthWheel>();
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, EnsureFolder(PrefabPath));
             Object.DestroyImmediate(root);
@@ -98,10 +97,25 @@ namespace NightHaul.EditorTools
                 .Select(t => t.name.Substring("Wheel_".Length)).ToArray();
             float wheelLoad = mass * -Physics.gravity.y * WheelShare / wheelNames.Length;
             trailer.wheels = AddWheels(root, wheelNames, _ => wheelLoad);
+            AddLegColliders(root.transform.Find("LandingLegs").gameObject);
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, EnsureFolder($"Assets/Prefabs/{name}.prefab"));
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        /// A box per landing leg, foot to knee. Off until Trailer lowers the legs.
+        static void AddLegColliders(GameObject legs)
+        {
+            legs.layer = LayerMask.NameToLayer("Trailer");
+            var bounds = legs.GetComponent<MeshFilter>().sharedMesh.bounds;
+            foreach (float side in new[] { -1f, 1f })
+            {
+                var box = legs.AddComponent<BoxCollider>();
+                box.size = new Vector3(0.3f, 0.4f, bounds.size.z);
+                box.center = new Vector3(side * (bounds.extents.x - 0.15f), bounds.min.y + 0.2f, bounds.center.z);
+                box.enabled = false;
+            }
         }
 
         /// Rigidbody plus the model's colliders.
@@ -164,16 +178,41 @@ namespace NightHaul.EditorTools
             }).ToArray();
         }
 
-        /// Lines the trailer up behind the cab and hitches it.
-        static void Hitch(GameObject cab, GameObject trailer)
+        /// Puts the trailer's Kingpin on the cab's FifthWheel and joins them:
+        /// free to swing left and right, a little pitch, almost no roll.
+        /// A parked trailer stays where it is, with the joint free until it is hitched.
+        static void Hitch(GameObject cab, GameObject trailer, bool parked = false)
         {
-            trailer.transform.rotation = cab.transform.rotation;
-            trailer.GetComponent<Trailer>().CoupleTo(cab.GetComponent<TruckController>());
+            var fifthWheel = cab.transform.Find("FifthWheel");
+            var kingpin = trailer.transform.Find("Kingpin");
+            if (!parked)
+            {
+                trailer.transform.rotation = cab.transform.rotation;
+                trailer.transform.position += fifthWheel.position - kingpin.position;
+            }
+
+            var joint = trailer.AddComponent<ConfigurableJoint>();
+            joint.connectedBody = cab.GetComponent<Rigidbody>();
+            joint.autoConfigureConnectedAnchor = false;
+            joint.anchor = trailer.transform.InverseTransformPoint(kingpin.position);
+            joint.connectedAnchor = cab.transform.InverseTransformPoint(fifthWheel.position);
+            joint.xMotion = joint.yMotion = joint.zMotion = ConfigurableJointMotion.Locked;
+            joint.angularYMotion = ConfigurableJointMotion.Free;
+            joint.angularXMotion = ConfigurableJointMotion.Limited;
+            joint.angularZMotion = ConfigurableJointMotion.Limited;
+            joint.lowAngularXLimit = new SoftJointLimit { limit = -15f };
+            joint.highAngularXLimit = new SoftJointLimit { limit = 15f };
+            joint.angularZLimit = new SoftJointLimit { limit = 3f };
+            joint.enableCollision = true;   // a jackknife hits the back of the cab
+
+            var t = trailer.GetComponent<Trailer>();
+            t.tractor = cab.GetComponent<TruckController>();
+            t.startParked = parked;   // Trailer frees the joint and lowers the legs
         }
 
         /// Every trailer but the hitched one, parked side by side to the left of
         /// position, noses level with it, landing legs down.
-        internal static void ParkYard(Vector3 position, Quaternion rotation, float spacing = 5.5f)
+        internal static void ParkYard(GameObject cab, Vector3 position, Quaternion rotation, float spacing = 5.5f)
         {
             var yard = new GameObject("TrailerYard").transform;
             int i = 0;
@@ -183,6 +222,7 @@ namespace NightHaul.EditorTools
                 if (path == TrailerPrefabPath) continue;
                 var trailer = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(path), yard);
                 trailer.transform.SetPositionAndRotation(position + rotation * new Vector3(-spacing * i++, 0f, 0f), rotation);
+                Hitch(cab, trailer, parked: true);
             }
         }
 
@@ -202,13 +242,13 @@ namespace NightHaul.EditorTools
                     if (x != 0 || z != 0)
                         ((GameObject)PrefabUtility.InstantiatePrefab(post, posts)).transform.position = new Vector3(x, 0f, z);
 
-            SpawnRig(cabPrefab, trailerPrefab, new Vector3(12.5f, 0.3f, 0f), Quaternion.identity);
-            ParkYard(new Vector3(0f, 0.1f, 0f), Quaternion.identity);
+            var cab = SpawnRig(cabPrefab, trailerPrefab, new Vector3(12.5f, 0.3f, 0f), Quaternion.identity);
+            ParkYard(cab, new Vector3(0f, 0.1f, 0f), Quaternion.identity);
             SaveScene(scene, ScenePath);
         }
 
         /// Cab with the trailer hitched, and the main camera following it.
-        internal static void SpawnRig(GameObject cabPrefab, GameObject trailerPrefab, Vector3 position, Quaternion rotation)
+        internal static GameObject SpawnRig(GameObject cabPrefab, GameObject trailerPrefab, Vector3 position, Quaternion rotation)
         {
             var truck = (GameObject)PrefabUtility.InstantiatePrefab(cabPrefab);
             truck.transform.SetPositionAndRotation(position, rotation);
@@ -219,6 +259,7 @@ namespace NightHaul.EditorTools
             // the model marks the driver's eye
             cam.seat = truck.transform.Find("DriverEye").localPosition;
             cam.transform.position = truck.transform.TransformPoint(new Vector3(0f, 4.5f, -12f));
+            return truck;
         }
 
         /// Saves the scene and adds it to the build list.
