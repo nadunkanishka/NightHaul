@@ -122,6 +122,7 @@ namespace NightHaul.Truck
 
             foreach (var w in wheels)
             {
+                w.UpdateGrip();
                 w.collider.motorTorque = w.drive ? wheelTorque : 0f;
                 w.collider.brakeTorque = brakeNm;
                 if (w.steer) w.collider.steerAngle = steerAngle;
