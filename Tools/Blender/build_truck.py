@@ -13,6 +13,8 @@ FBX hierarchies (Unity names):
   Truck_Cab   Body, Door_L/R (pivot on front hinge), Wheel_* (pivot at axle
               centre), FifthWheel (hitch point), Collider
   Trailer_*   Body, Wheel_L1/R1/L2/R2, Kingpin (hitch point), Collider*,
+              LandingFoot_L/R (foot and inner leg; move down LEG_UP to park,
+              with Collider_LandingFoot_L/R under them in Unity),
               Cargo (log trailer only, so the load can be hidden or swapped)
   Trailer_Eggs  short single-axle stake trailer, a giant egg tray and 21
               comically large eggs: Egg_01..21 (pivot at the egg's base) with
@@ -790,10 +792,17 @@ def trailer_common(b, root, rear, axles, deck_z, gear_y, frame=True, markers=())
               bevel=0.02)
     for s in (1, -1):
         g0, g1 = xr(s, 0.79, 0.91)
-        # legs cranked up: feet clear the ground while the trailer is hitched
+        # outer leg on the trailer; the foot and the inner leg slide down LEG_UP
+        # out of it when the trailer is parked (Unity moves LandingFoot_*)
         b.box((g0, gear_y, LEG_UP + 0.06), (g1, gear_y + 0.12, deck_z), "Metal")
+        ft = c.MeshBuilder()
         f0, f1 = xr(s, 0.70, 1.00)
-        b.box((f0, gear_y - 0.09, LEG_UP), (f1, gear_y + 0.21, LEG_UP + 0.06), "Metal")
+        ft.box((f0, gear_y - 0.09, LEG_UP), (f1, gear_y + 0.21, LEG_UP + 0.06), "Metal")
+        ft.box((g0 + 0.015, gear_y + 0.015, LEG_UP + 0.06), (g1 - 0.015, gear_y + 0.105, LEG_UP + 0.46), "Steel")
+        side = "L" if s > 0 else "R"
+        foot = (s * 0.85, gear_y + 0.06, LEG_UP)
+        ft.to_object(f"LandingFoot_{side}", root, origin=foot)
+        c.convex_collider(f"Collider_LandingFoot_{side}", [((f0, gear_y - 0.09, LEG_UP), (f1, gear_y + 0.21, LEG_UP + 0.06))], root)
         # mudflap on a hanger bar, strut up to the frame
         fy = axles[-1] + 0.62
         mf0, mf1 = xr(s, 0.62, 1.22)
