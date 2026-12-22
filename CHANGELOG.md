@@ -5,10 +5,19 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.0.4] - 2026-12-22
+
 ### Added
 
 - `DriveLoop` scene: a 1.4 km loop of gravel road tiles on a Terrain, with a 14 m hill, a mud patch, guardrails, rocks and trees. A careful lap takes a little over 2 minutes.
 - Mud lowers tyre grip: wheels copy the friction of the surface they stand on.
+- Full cab interior, seen from the driver's eye.
+
+### Fixed
+
+- Reset puts the rig back on its wheels where it is, instead of dropping it.
+- The loaded rig no longer rolls over at full steering lock, and the drive wheels no longer spin freely.
+- The gearbox waits between shifts, so it no longer hunts between gears.
 
 ## [0.0.3] - 2026-12-21
 
