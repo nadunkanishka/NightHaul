@@ -21,3 +21,29 @@ jobs:
           flags="--generate-notes --title $TAG"
           case "$TAG" in v0.*) flags="$flags --prerelease" ;; esac
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" $flags
+
+  # Runs on our own PC, like the Unity tests in ci.yml
+  windows:
+    name: Windows build
+    needs: release
+    runs-on: [self-hosted, unity]
+    timeout-minutes: 60
+    env:
+      UNITY: C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+          clean: false
+      - run: git clean -ffdx -e /Library/
+      - name: Build
+        run: '"%UNITY%" -batchmode -quit -projectPath . -buildWindows64Player Build\NightHaul\NightHaul.exe -logFile -'
+      - name: Attach the build to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          %SystemRoot%\System32\tar.exe -a -c -f NightHaul-%GITHUB_REF_NAME%-windows.zip --exclude *DoNotShip* --exclude *BackUpThisFolder* -C Build NightHaul || exit /b 1
+          gh release upload %GITHUB_REF_NAME% NightHaul-%GITHUB_REF_NAME%-windows.zip --clobber

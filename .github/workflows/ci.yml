@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Project checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 Tools/check_project.py
+
+  # Unity rejects Personal licences on GitHub's machines, so this runs on our own PC (see README, Pipeline)
+  tests:
+    name: Unity tests
+    needs: checks
+    runs-on: [self-hosted, unity]
+    timeout-minutes: 45
+    env:
+      UNITY: C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+          clean: false
+      # Keeping Library saves a full asset import on every run
+      - run: git clean -ffdx -e /Library/
+      - name: EditMode
+        run: '"%UNITY%" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults EditMode.xml -logFile -'
+      - name: PlayMode
+        if: ${{ !cancelled() }}
+        run: '"%UNITY%" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults PlayMode.xml -logFile -'
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: test-results
+          path: "*Mode.xml"
+          retention-days: 7
