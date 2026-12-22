@@ -28,8 +28,9 @@ namespace NightHaul.EditorTools
         // l/r 15 degree curves, L/R 45 degree curves. It turns 180 degrees in total, so
         // driving it twice always closes; the second time the climb runs downhill.
         const string Half = "S S S 2 4 6 8 8 6 4 2 S r r S l l l S R S L L S S l l l L l l S S";
-        // second half, just after the hill: mud, with a dirt tile each side because its ruts are too deep to join gravel
-        const int DirtIn = 11, DirtOut = 16;
+        // second half, just after the hill: mud, with a blend tile each side.
+        // Other shapes there need their blend tile added to BLENDS in build_roads.py
+        const int BlendIn = 11, BlendOut = 16;
 
         const float RailOffset = 4.6f;    // m from the centre line, on the verge
         const float Cell = 4f;            // m between centre-line points used for the terrain
@@ -58,10 +59,17 @@ namespace NightHaul.EditorTools
             var terrain = BuildTerrain();
             AddGuardrails(tiles);
             var random = new System.Random(7);
-            Scatter("Rocks", terrain, random, 220, 6.5f, 16f, 2f,
+            Scatter("Rocks", terrain, random, 220, 6.5f, 16f, 2f, false,
                 "Prop_Rock_A", "Prop_Rock_A", "Prop_Rock_Small", "Prop_Rock_Small", "Prop_Rock_Slab", "Prop_Boulder_Large", "Prop_Boulder_Mossy");
-            Scatter("Trees", terrain, random, 900, 9f, 50f, 4f,
+            Scatter("Trees", terrain, random, 1400, 8f, 50f, 3f, true,
                 "Prop_Spruce_A", "Prop_Spruce_A", "Prop_Spruce_A", "Prop_Spruce_B", "Prop_Spruce_B", "Prop_Pine_Tall", "Prop_Pine_Tall", "Prop_Pine_Tall", "Prop_DeadTree", "Prop_Oak_Medium");
+            Scatter("Wood", terrain, random, 90, 7.5f, 25f, 6f, true,
+                "Prop_Stump", "Prop_Stump", "Prop_Log_Broken", "Prop_Log_Hollow");
+            // no colliders on these, so they may grow right up to the verge
+            Scatter("Bushes", terrain, random, 450, 6f, 22f, 1.5f, true,
+                "Prop_Bush_A", "Prop_Bush_B", "Prop_Bush_B", "Prop_Fern", "Prop_Fern", "Prop_Fern");
+            Scatter("Grass", terrain, random, 1500, 4.4f, 10f, 0.7f, false,
+                "Prop_GrassTuft", "Prop_GrassTuft", "Prop_GrassTuft", "Prop_GrassTuft", "Prop_GrassTuft", "Prop_Fern");
 
             var cab = DriveTestBuilder.SpawnRig(
                 AssetDatabase.LoadAssetAtPath<GameObject>(DriveTestBuilder.PrefabPath),
@@ -89,7 +97,7 @@ namespace NightHaul.EditorTools
             {
                 string token = half[i % half.Length];
                 int second = i - half.Length;   // index in the second half
-                string type = second == DirtIn || second == DirtOut ? "Dirt" : second > DirtIn && second < DirtOut ? "Mud" : "Gravel";
+                string type = second == BlendIn ? "GravelMud" : second == BlendOut ? "MudGravel" : second > BlendIn && second < BlendOut ? "Mud" : "Gravel";
                 string shape = token switch
                 {
                     "l" => "Curve15_L", "r" => "Curve15_R", "L" => "Curve45_L", "R" => "Curve45_R", _ => "Straight20",
@@ -222,7 +230,8 @@ namespace NightHaul.EditorTools
         }
 
         /// Random props between two distances from the road, none closer together than spacing.
-        static void Scatter(string group, Terrain terrain, System.Random random, int count, float near, float far, float spacing, params string[] names)
+        /// Clumped props share the same thickets and leave clearings between them.
+        static void Scatter(string group, Terrain terrain, System.Random random, int count, float near, float far, float spacing, bool clumped, params string[] names)
         {
             var parent = new GameObject(group).transform;
             var prefabs = names.Distinct().ToDictionary(n => n, MakeProp);
@@ -234,6 +243,7 @@ namespace NightHaul.EditorTools
                 var at = new Vector2(from.x + Range(-far, far), from.z + Range(-far, far));
                 float distance = Nearest(at.x, at.y, out _, out _);
                 if (distance < near || distance > far || InYard(at.x, at.y, 4f) > 0f || placed.Any(p => (p - at).sqrMagnitude < spacing * spacing)) continue;
+                if (clumped && Mathf.PerlinNoise(at.x / 16f + 300f, at.y / 16f + 300f) < Range(0.3f, 0.6f)) continue;
                 placed.Add(at);
                 var position = new Vector3(at.x, 0f, at.y);
                 position.y = terrain.SampleHeight(position) + terrain.transform.position.y;

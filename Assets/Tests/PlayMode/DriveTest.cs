@@ -211,7 +211,7 @@ public class DriveTest
         {
             int n = Mathf.RoundToInt(RoadTile.Length(tile));
             float speed = Mathf.Min(14f, Mathf.Sqrt(2f * RoadTile.Radius(tile)));
-            if (tile.name.Contains("Mud")) speed = Mathf.Min(speed, 7f);
+            if (tile.name.StartsWith("Road_Mud_")) speed = Mathf.Min(speed, 7f);
             return Enumerable.Range(0, n).Select(i => (pos: RoadTile.PoseAt(tile, i / (float)n).position, speed));
         }).ToArray();
         int count = line.Length;
