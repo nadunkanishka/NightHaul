@@ -14,6 +14,7 @@ namespace NightHaul.Truck
         void Awake()
         {
             foreach (var w in wheels) w.Init();
+            if (tractor != null) tractor.Trailer = this;
         }
 
         void Update()

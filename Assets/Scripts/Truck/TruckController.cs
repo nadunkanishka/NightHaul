@@ -29,17 +29,21 @@ namespace NightHaul.Truck
         public float brakeTorque = 12000f;  // Nm per wheel
         public float holdTorque = 3000f;    // Nm per wheel when stopped with no pedal
         public float maxSteerAngle = 35f;
-        public float highSpeedSteerAngle = 12f;
+        public float maxLateralAccel = 2.5f;  // m/s2; steering lock shrinks with speed to keep the turn under this, a loaded rig tips at about 3.5
         public float steerSpeed = 60f;      // deg/s, heavy steering
 
         public Gearbox Gearbox { get; private set; }
         public float EngineRpm { get; private set; }
         public float ForwardSpeed { get; private set; }
         public float BrakeTorque { get; private set; }  // Nm per wheel this step, so a trailer can brake with the cab
+        public Trailer Trailer { get; set; }            // set by the hitched trailer, so a reset can bring it along
+
+        const float RestHeight = 0.05f;  // origin sits at ground level on its wheels; a little margin so nothing starts inside the ground
 
         Rigidbody body;
         InputAction throttleAction, brakeAction, steerAction, resetAction;
         float steerAngle;
+        float wheelbase;    // front axle to the middle of the rear tandem, m
 
         void Awake()
         {
@@ -53,6 +57,17 @@ namespace NightHaul.Truck
             resetAction = InputSystem.actions.FindAction("Truck/Reset", true);
 
             foreach (var w in wheels) w.Init();
+            // a 28 t rig on default substeps lets the drive wheels slip far more than their load allows
+            wheels[0].collider.ConfigureVehicleSubsteps(5f, 12, 15);
+
+            Vector3 front = Vector3.zero, rear = Vector3.zero;
+            int nf = 0, nr = 0;
+            foreach (var w in wheels)
+            {
+                var p = transform.InverseTransformPoint(w.collider.transform.position);
+                if (w.steer) { front += p; nf++; } else { rear += p; nr++; }
+            }
+            wheelbase = Mathf.Abs(front.z / Mathf.Max(nf, 1) - rear.z / Mathf.Max(nr, 1));
         }
 
         void OnEnable() => InputSystem.actions.FindActionMap("Truck", true).Enable();
@@ -80,7 +95,9 @@ namespace NightHaul.Truck
             wheelRpm /= Mathf.Max(driven, 1);
             EngineRpm = Mathf.Max(idleRpm, Mathf.Abs(wheelRpm) * Gearbox.TotalRatio);
 
-            Gearbox.Update(ForwardSpeed, throttle, brake, EngineRpm);
+            // shift on road speed: wheel rpm jumps with every torque change and made the box hunt
+            float roadRpm = Mathf.Abs(ForwardSpeed) / (2f * Mathf.PI * wheels[0].collider.radius) * 60f * Gearbox.TotalRatio;
+            Gearbox.Update(ForwardSpeed, throttle, brake, Mathf.Max(idleRpm, roadRpm), Time.fixedDeltaTime);
             var (drive, brakePedal) = Gearbox.Pedals(throttle, brake);
 
             float torqueCurve = Mathf.Clamp01((redlineRpm - EngineRpm) / (redlineRpm - peakRpm));
@@ -96,9 +113,11 @@ namespace NightHaul.Truck
 
             BrakeTorque = brakeNm;
 
-            // less steering lock at speed, turned at a fixed rate
-            float speed01 = Mathf.Clamp01(Mathf.Abs(ForwardSpeed) / 16.7f);
-            float target = steer * Mathf.Lerp(maxSteerAngle, highSpeedSteerAngle, speed01);
+            // less steering lock at speed: tan(angle) = wheelbase * a / v^2 keeps the turn under maxLateralAccel
+            float v2 = ForwardSpeed * ForwardSpeed;
+            float lockAngle = v2 < 0.01f ? maxSteerAngle
+                : Mathf.Min(maxSteerAngle, Mathf.Atan(wheelbase * maxLateralAccel / v2) * Mathf.Rad2Deg);
+            float target = steer * lockAngle;
             steerAngle = Mathf.MoveTowards(steerAngle, target, steerSpeed * Time.fixedDeltaTime);
 
             foreach (var w in wheels)
@@ -109,13 +128,41 @@ namespace NightHaul.Truck
             }
         }
 
-        void ResetUpright()
+        /// Sets the rig back on its wheels where it lies, facing the same way:
+        /// the cab on the ground below it and the trailer straight behind on the hitch.
+        public void ResetUpright()
         {
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-            var forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
-            body.position += Vector3.up * 1.5f;
-            body.rotation = Quaternion.LookRotation(forward == Vector3.zero ? Vector3.forward : forward);
+            var forward = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+            if (forward.sqrMagnitude < 0.01f) forward = Vector3.ProjectOnPlane(transform.up, Vector3.up);   // nose straight up or down
+            var rotation = Quaternion.LookRotation(forward.normalized);
+            var position = body.position;
+            position.y = GroundBelow(position) + RestHeight;
+            Place(body, position, rotation);
+
+            if (Trailer == null) return;
+            var fifthWheel = position + rotation * transform.Find("FifthWheel").localPosition;
+            var kingpin = Trailer.transform.Find("Kingpin").localPosition;
+            Place(Trailer.GetComponent<Rigidbody>(), fifthWheel - rotation * kingpin, rotation);
+        }
+
+        static void Place(Rigidbody rb, Vector3 position, Quaternion rotation)
+        {
+            rb.linearVelocity = Vector3.zero;
+            rb.angularVelocity = Vector3.zero;
+            rb.position = position;
+            rb.rotation = rotation;
+        }
+
+        /// Height of the first surface under the point that is not part of this rig.
+        float GroundBelow(Vector3 point)
+        {
+            var trailerBody = Trailer != null ? Trailer.GetComponent<Rigidbody>() : null;
+            var hits = Physics.RaycastAll(point + Vector3.up * 20f, Vector3.down, 100f, ~0, QueryTriggerInteraction.Ignore);
+            System.Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+            foreach (var hit in hits)
+                if (hit.rigidbody != body && (trailerBody == null || hit.rigidbody != trailerBody))
+                    return hit.point.y;
+            return point.y;
         }
 
         void OnGUI()

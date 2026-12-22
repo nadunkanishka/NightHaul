@@ -100,4 +100,93 @@ public class DriveTest
         AssertHitched(truck, trailer, "while reversing");
         Hold();
     }
+
+    /// Rolls the rig onto its side, then R must put it back on its wheels where it is:
+    /// no drop from the sky, no trailer pulling it over again.
+    [UnityTest]
+    public IEnumerator ResetPutsRolledRigBackOnItsWheels()
+    {
+        yield return SceneManager.LoadSceneAsync("DriveTest");
+        var truck = Object.FindAnyObjectByType<TruckController>();
+        var trailer = Object.FindAnyObjectByType<Trailer>();
+        var truckBody = truck.GetComponent<Rigidbody>();
+        yield return new WaitForSeconds(1f);
+        Debug.Log($"parked origin height {truck.transform.position.y:0.000} m");
+
+        // tip the whole rig 90 degrees onto its right side and let it land
+        var pivot = truck.transform.position;
+        var roll = Quaternion.AngleAxis(-90f, truck.transform.forward);
+        foreach (var body in new[] { truckBody, trailer.GetComponent<Rigidbody>() })
+        {
+            body.position = pivot + roll * (body.position - pivot) + Vector3.up * 1.5f;
+            body.rotation = roll * body.rotation;
+        }
+        yield return new WaitForSeconds(3f);
+        Assert.Greater(Vector3.Angle(truck.transform.up, Vector3.up), 60f, "test setup: truck should be on its side");
+
+        Hold(Key.R);
+        yield return null;
+        Hold();
+        float fallSpeed = 0f;
+        for (float t = 0f; t < 3f; t += Time.fixedDeltaTime)
+        {
+            yield return new WaitForFixedUpdate();
+            fallSpeed = Mathf.Max(fallSpeed, -truckBody.linearVelocity.y);
+        }
+        Debug.Log($"after reset: fastest fall {fallSpeed:0.0} m/s, tilt {Vector3.Angle(truck.transform.up, Vector3.up):0} deg");
+        Assert.Less(fallSpeed, 1f, "reset should set the truck down, not drop it");
+        Assert.Less(Vector3.Angle(truck.transform.up, Vector3.up), 10f, "truck should stay on its wheels after reset");
+        AssertHitched(truck, trailer, "after reset");
+        AssertRideHeight(truck.wheels);
+    }
+
+    /// Full throttle on a straight: the gearbox climbs the gears without hunting
+    /// and the engine stays under its redline.
+    [UnityTest]
+    public IEnumerator GearboxShiftsCleanly()
+    {
+        yield return SceneManager.LoadSceneAsync("DriveTest");
+        var truck = Object.FindAnyObjectByType<TruckController>();
+        yield return new WaitForSeconds(1f);
+        Hold(Key.W);
+        int shifts = 0, gear = truck.Gearbox.Gear;
+        float maxRpm = 0f;
+        for (float t = 0f; t < 15f; t += Time.fixedDeltaTime)
+        {
+            yield return new WaitForFixedUpdate();
+            if (truck.Gearbox.Gear != gear) { shifts++; gear = truck.Gearbox.Gear; }
+            if (t > 2f) maxRpm = Mathf.Max(maxRpm, truck.EngineRpm);   // after the launch
+        }
+        Hold();
+        Debug.Log($"15 s throttle: {shifts} shifts, top gear {gear}, max {maxRpm:0} rpm, {truck.ForwardSpeed * 3.6f:0} km/h");
+        Assert.LessOrEqual(shifts, 8, "gearbox hunts between gears");
+        Assert.AreEqual(truck.gearRatios.Length, gear, "should reach top gear");
+        Assert.Less(maxRpm, truck.redlineRpm + 100f, "engine runs past the redline");
+    }
+
+    /// Full lock at speed with the loaded log trailer must not roll the rig.
+    [UnityTest]
+    public IEnumerator FullLockAtSpeedDoesNotRollOver()
+    {
+        yield return SceneManager.LoadSceneAsync("DriveTest");
+        var truck = Object.FindAnyObjectByType<TruckController>();
+        var trailer = Object.FindAnyObjectByType<Trailer>();
+        yield return new WaitForSeconds(1f);
+        Hold(Key.W);
+        for (float t = 0f; t < 25f && truck.ForwardSpeed < 12.5f; t += Time.deltaTime) yield return null;
+        Debug.Log($"turning in at {truck.ForwardSpeed * 3.6f:0} km/h");
+        Assert.Greater(truck.ForwardSpeed, 11f, "test setup: reach 40 km/h");
+
+        Hold(Key.W, Key.D);
+        float worstTilt = 0f;
+        for (float t = 0f; t < 6f; t += Time.fixedDeltaTime)
+        {
+            yield return new WaitForFixedUpdate();
+            worstTilt = Mathf.Max(worstTilt, Vector3.Angle(truck.transform.up, Vector3.up), Vector3.Angle(trailer.transform.up, Vector3.up));
+        }
+        Hold();
+        Debug.Log($"full lock at speed: worst tilt {worstTilt:0} deg");
+        Assert.Less(worstTilt, 15f, "rig rolled over in the turn");
+        AssertHitched(truck, trailer, "after the turn");
+    }
 }
