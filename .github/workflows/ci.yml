@@ -2,9 +2,6 @@ name: CI
 
 on:
   pull_request:
-  # Runs on dev fill the Library cache that pull requests reuse
-  push:
-    branches: [dev]
   workflow_dispatch:
 
 permissions:
@@ -19,57 +16,36 @@ jobs:
     name: Project checks
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    env:
-      HAS_UNITY: ${{ secrets.UNITY_LICENSE != '' }}
-    outputs:
-      unity: ${{ secrets.UNITY_LICENSE != '' }}
     steps:
       - uses: actions/checkout@v7
       - run: python3 Tools/check_project.py
-      - name: Warn when Unity tests cannot run
-        if: env.HAS_UNITY == 'false'
-        run: echo "::warning::Unity tests are skipped until the UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD secrets are set. See README, Pipeline."
 
+  # Unity rejects Personal licences on GitHub's machines, so this runs on our own PC (see README, Pipeline)
   tests:
-    name: Unity tests (${{ matrix.testMode }})
+    name: Unity tests
     needs: checks
-    if: needs.checks.outputs.unity == 'true'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, unity]
     timeout-minutes: 45
-    permissions:
-      contents: read
-      checks: write
-    strategy:
-      fail-fast: false
-      matrix:
-        testMode: [EditMode, PlayMode]
+    env:
+      UNITY: C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe
+    defaults:
+      run:
+        shell: cmd
     steps:
       - uses: actions/checkout@v7
         with:
           lfs: true
-      - uses: actions/cache@v6
-        with:
-          path: Library
-          key: Library-${{ matrix.testMode }}-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
-          restore-keys: Library-${{ matrix.testMode }}-
-      # The unpacked Unity image does not fit beside the runner's preinstalled tools
-      - name: Free disk space
-        run: |
-          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
-          df -h /
-      # Pinned to a commit because it receives the Unity password
-      - uses: game-ci/unity-test-runner@bc6f9fd0366fedf9f18b938c5e7a8e9d9714269a # v4.4.1
-        env:
-          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
-          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
-          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
-        with:
-          testMode: ${{ matrix.testMode }}
-          checkName: ${{ matrix.testMode }} results
-          cliVersion: v0.1.84
+          clean: false
+      # Keeping Library saves a full asset import on every run
+      - run: git clean -ffdx -e /Library/
+      - name: EditMode
+        run: '"%UNITY%" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults EditMode.xml -logFile -'
+      - name: PlayMode
+        if: ${{ !cancelled() }}
+        run: '"%UNITY%" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults PlayMode.xml -logFile -'
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: ${{ !cancelled() }}
         with:
-          name: ${{ matrix.testMode }}-results
-          path: artifacts
+          name: test-results
+          path: "*Mode.xml"
           retention-days: 7

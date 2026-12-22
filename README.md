@@ -50,20 +50,21 @@ Versions below `v1.0.0` are marked as pre-releases on GitHub.
 
 ## Pipeline
 
-The `CI` GitHub Action runs on every pull request and on every push to `dev`:
+The `CI` GitHub Action runs on every pull request:
 
-- **Project checks**: missing or orphaned `.meta` files, duplicate GUIDs, broken JSON or Python, conflict markers, and files that should be in Git LFS. Run the same checks locally with `python Tools/check_project.py`.
-- **Unity tests**: the EditMode and PlayMode tests.
+- **Project checks** (on GitHub): missing or orphaned `.meta` files, duplicate GUIDs, broken JSON or Python, conflict markers, and files that should be in Git LFS. Run the same checks locally with `python Tools/check_project.py`.
+- **Unity tests** (on our own PC): the EditMode and PlayMode tests.
 
-The Unity tests and the Windows build are skipped, with a warning, until the repo has a Unity licence. To set it up once:
+Unity rejects free Personal licences on GitHub's machines, so the Unity tests and the Windows build run on a PC with Unity installed, through a GitHub self-hosted runner. While that PC is off or the runner is closed, these jobs wait in the queue; GitHub cancels them after 24 hours.
 
-1. In Unity Hub, open **Preferences > Licenses**.
-2. Click **Add**, then **Get a free personal license**.
-3. Open `C:\ProgramData\Unity\Unity_lic.ulf` in a text editor and copy all of it.
-4. On GitHub, open the repo's **Settings > Secrets and variables > Actions**.
-5. Add a secret named `UNITY_LICENSE` with the copied text.
-6. Add a secret named `UNITY_EMAIL` with your Unity account email.
-7. Add a secret named `UNITY_PASSWORD` with your Unity account password.
+After a Unity upgrade, change the `UNITY` path in `.github/workflows/ci.yml` and `.github/workflows/release.yml`.
+
+Set up the runner once, on a PC with Unity, Git LFS and the [GitHub CLI](https://cli.github.com/), signed in as the Windows user who has the Unity licence:
+
+1. On GitHub, open the repo's **Settings > Actions > Runners** and click **New self-hosted runner**.
+2. Choose **Windows** and **x64**, then run the **Download** commands shown there in PowerShell. Use the folder `D:\actions-runner`.
+3. Run the `config.cmd` command shown there with ` --labels unity --unattended` added at the end.
+4. Start the runner with `D:\actions-runner\run.cmd` and leave its window open. Start it again after each restart of the PC.
 
 ## Drive test
 
