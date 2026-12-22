@@ -64,7 +64,12 @@ Set up the runner once, on a PC with Unity, Git LFS and the [GitHub CLI](https:/
 1. On GitHub, open the repo's **Settings > Actions > Runners** and click **New self-hosted runner**.
 2. Choose **Windows** and **x64**, then run the **Download** commands shown there in PowerShell. Use the folder `D:\actions-runner`.
 3. Run the `config.cmd` command shown there with ` --labels unity --unattended` added at the end.
-4. Start the runner with `D:\actions-runner\run.cmd` and leave its window open. Start it again after each restart of the PC.
+4. Start the runner with `D:\actions-runner\run.cmd` and leave its window open.
+5. Make it start, minimised, each time you sign in to Windows:
+
+   ```
+   Set-Content "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\github-runner.cmd" 'start "GitHub runner" /min D:\actions-runner\run.cmd'
+   ```
 
 ## Drive test
 
