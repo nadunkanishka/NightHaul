@@ -24,7 +24,13 @@ No Unity password or licence is stored on GitHub.
 
 ## The runner PC
 
-GitHub's runner program waits for jobs and runs them on the PC. It does not start with Windows. `Tools\pr.cmd` opens a pull request and starts it, minimised, if it is not running. It then stays on until you close its window or sign out.
+GitHub's runner program waits for jobs and runs them on the PC. It does not start with Windows. `Tools\pr.cmd` opens a pull request and starts it hidden, with no window, if it is not running. It then stays on until you sign out or stop it:
+
+```
+taskkill /F /IM Runner.Listener.exe
+```
+
+Stopping it during a job cancels the tests. If you start it again right away, it can take a few minutes to connect.
 
 While the runner is off, Unity jobs wait in the queue, and GitHub cancels them after 24 hours. Start it yourself with `D:\actions-runner\run.cmd` if you open a pull request on the website, push to an older one, or make a release.
 
@@ -49,7 +55,7 @@ The runner is ready when it prints `Listening for Jobs`. GitHub shows it as **Id
 
 ### Remove it
 
-1. Close the runner window.
+1. Stop the runner with the `taskkill` command above.
 2. On GitHub, open **Settings > Actions > Runners**, choose the runner and click **Remove**. Follow the steps shown.
 
 ## Read a failed run

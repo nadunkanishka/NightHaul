@@ -35,6 +35,7 @@
 | Problem | Cause and fix |
 |---------|---------------|
 | **Unity tests** stays queued | The runner is off. Start `D:\actions-runner\run.cmd` |
+| `The runner has received a shutdown signal` | The runner was stopped during the job. Start it, then rerun the failed job on GitHub |
 | `missing .meta` | Open the project in Unity so it makes the file, then commit it |
 | `.meta without its asset` | Delete the `.meta` file, or commit the asset it belongs to |
 | `should have been a pointer` | The file skipped Git LFS. Run `git add --renormalize .`, then commit |
