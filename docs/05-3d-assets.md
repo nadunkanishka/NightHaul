@@ -1,0 +1,71 @@
+# 5. 3D assets
+
+[All guides](README.md)
+
+Python scripts in `Tools/Blender/` build every model. They run in Blender 5.2 without opening its window.
+
+## The scripts
+
+| Script | Builds |
+|--------|--------|
+| `build_truck.py` | The cab and the five trailers |
+| `build_roads.py` | 25 road tiles, 2 blend tiles and all road textures |
+| `build_props.py` | Trees, rocks, wood, ground cover and roadside props |
+| `road_textures.py` | Road textures. `build_roads.py` runs it for you |
+| `common.py` | Shared colours, mesh helpers, FBX export and checks |
+
+## Build the models
+
+1. Open PowerShell in the repo folder.
+2. Run the script you changed:
+
+   ```
+   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/build_truck.py
+   ```
+
+   For the others, change the file name to `build_roads.py` or `build_props.py`. Run `build_props.py` last, because its previews use the other models.
+3. Look at the new pictures in `Tools/Blender/previews/`.
+4. Open Unity and let it import the models.
+5. [Rebuild the scenes](04-scenes-and-roads.md#rebuild-the-scenes).
+
+## What a script checks
+
+It stops with an error if:
+
+- A model has too many triangles.
+- The exported FBX does not match what was built.
+- The truck and trailer would not fit the road (`build_roads.py` only).
+
+| Model | Triangle limit |
+|-------|----------------|
+| Cab plus the biggest trailer | 65,000 |
+| Road tile | 2,500 |
+| Small prop | 2,000 |
+| Tall prop (names in `BIG`) | 5,000 |
+
+## Style
+
+- Chunky low poly, with plain colours from `PALETTE` in `common.py`.
+- Only roads and ground use textures.
+- Dark, muted colours that suit the night.
+
+## Part names the game needs
+
+| Model | Part | Used for |
+|-------|------|----------|
+| Cab | `FifthWheel` | Hitch point |
+| Cab | `DriverEye` | Cab camera |
+| Cab | `Wheel_FL`, `Wheel_FR`, `Wheel_RL1`, `Wheel_RR1`, `Wheel_RL2`, `Wheel_RR2` | Wheels |
+| Trailer | `Kingpin` | Hitch point |
+| Trailer | `LandingLegs` | Legs that lower when parked |
+| Trailer | `Wheel_` and any name | Wheels |
+| Road tile | `Road`, `End` | Surface, and where the next tile starts |
+| Any | `Collider` and any ending | Turned into a convex collider. `Collider_Door_L` moves with `Door_L` |
+
+The lamps (`Lamp_Low_L`, `Lamp_Tail_L` and so on) are separate objects, and `Headlight_L` and `Headlight_R` mark where Unity lights can go. Nothing in the game uses them yet.
+
+## Blender and Unity directions
+
+Blender models face -Y with Z up. The export turns them to face +Z with Y up in Unity. A curve named `_L` turns to the driver's left.
+
+Next: [Step-by-step guides](06-step-by-step.md)
