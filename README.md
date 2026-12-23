@@ -1,148 +1,111 @@
-# Night Haul
+<p align="center">
+  <img src="docs/images/cover.jpg" alt="Night Haul: a red logging truck with its headlights on, alone on a forest road at night" width="100%">
+</p>
 
-A co-op night trucking horror game, made in Unity 6.6 (6000.6.7f1, URP).
+<p align="center">
+  <b>A co-op horror game for 1 to 4 players about one truck, one bad road, and a forest that wants its trees back.</b>
+</p>
 
-## Setup
+<p align="center">
+  <img src="https://img.shields.io/badge/status-early%20development-e0a458?style=flat-square" alt="Status: early development">
+  <img src="https://img.shields.io/badge/players-1--4%20co--op-8b1e1e?style=flat-square" alt="Players: 1 to 4, co-op">
+  <img src="https://img.shields.io/badge/platform-Windows-1f3a5f?style=flat-square" alt="Platform: Windows">
+  <img src="https://img.shields.io/badge/made%20with-Unity%206.6-222222?style=flat-square" alt="Made with Unity 6.6">
+</p>
 
-1. Install Git and Git LFS.
-2. Clone the repo: `git clone https://github.com/nadunkanishka/NightHaul.git`
-3. Run `git lfs install` once on your computer.
-4. Open the folder in Unity Hub with Unity 6.6 (6000.6.7f1).
+## The job is simple
 
-Big files (images, models, audio) are stored with Git LFS. See `.gitattributes`.
+Load the logs at the camp. Drive them through the forest. Reach the sawmill before sunrise.
 
-## Branches
+But these logs come from a very old part of the woods, and the forest has noticed they are gone.
 
-- `main`: released versions only. Every version tag points to a commit on `main`.
-- `dev`: work in progress. This is the default branch.
-- Feature branches such as `feat/truck-physics` or `fix/log-jitter` start from `dev` and merge back through a pull request.
+On the first night, it is only a fallen branch and a deer that stares for too long. A few nights later, the road you drove an hour ago is not there any more. Then the trees in your mirrors start to look closer.
 
-## Versions
+And one night, the radio answers you in your own voice.
 
-Versions follow [Semantic Versioning](https://semver.org/) and track the project phases:
+<p align="center">
+  <img src="docs/images/night-road.jpg" alt="The loaded log trailer seen from behind, heading into a dark forest" width="100%">
+</p>
 
-| Version | Milestone |
-|---------|-----------|
-| `v0.1.0` | 1 Driving prototype |
-| `v0.2.0` | 2 Co-op prototype |
-| `v0.3.0` | 3 One complete night |
-| `v0.4.0` | 4 Store page and demo |
-| `v0.5.0` | 5 Full production |
-| `v1.0.0` | 6 Release |
+## Your crew
 
-Bump the last number (`v0.1.1`) for fixes and small updates between milestones.
-Versions below `v1.0.0` are marked as pre-releases on GitHub.
+Nobody can do everything. Every job needs the others, and someone always has to get out of the truck.
 
-## Making a release
+| Role | The job | The catch |
+|------|---------|-----------|
+| **Driver** | Steers, brakes and keeps the trailer straight | Sees almost nothing past the headlights |
+| **Spotter** | Aims the roof spotlight and calls out danger | Cannot touch the controls |
+| **Navigator** | Reads the paper map and works the CB radio | The map is not always right |
+| **Wrangler** | Winches the truck, clears branches, straps the logs | Works outside. In the dark. Alone. |
 
-1. On `dev`, move the `[Unreleased]` notes in `CHANGELOG.md` under the new version (through a pull request).
-2. Merge `dev` into `main` through a pull request.
-3. Tag `main` and push the tag:
+With two players, one drives and the other switches between the remaining three.
 
-   ```
-   git switch main
-   git pull
-   git tag -a v0.1.0 -m "v0.1.0: driving prototype"
-   git push origin v0.1.0
-   ```
+## What makes it scary
 
-4. The `Release` GitHub Action creates the release with notes from the merged pull requests, then builds the game for Windows and attaches the zip.
+- **The truck is heavy.** Mud, steep hills, rotting bridges and a long trailer that wants to jackknife.
+- **The logs are loose.** Drive badly and you leave your pay on the road. Carry fewer and you are faster, but poorer.
+- **Voices fade with distance.** Walk too far from the truck and your friends turn to static.
+- **The forest is listening.** It learns your friends' voices, and it uses them.
+- **Greed has a price.** Spend your money on better tyres, lights or a chainsaw bumper. Hurt the forest, and it gets angrier.
 
-## Pipeline
+Get rich, escape, or stay with the forest forever. There are three ways this ends.
 
-The `CI` GitHub Action runs on every pull request:
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/night-cab.jpg" alt="The driver's view from the cab at night"></td>
+    <td width="50%"><img src="docs/images/night-mud.jpg" alt="The truck in deep mud ruts at night"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The view from the driver's seat</sub></td>
+    <td align="center"><sub>Mud: the first thing that will stop you</sub></td>
+  </tr>
+</table>
 
-- **Project checks** (on GitHub): missing or orphaned `.meta` files, duplicate GUIDs, broken JSON or Python, conflict markers, and files that should be in Git LFS. Run the same checks locally with `python Tools/check_project.py`.
-- **Unity tests** (on our own PC): the EditMode and PlayMode tests.
+<sub>The night pictures use the game's real models and road, with lighting staged for the picture. Night lighting is not in the game yet.</sub>
 
-Unity rejects free Personal licences on GitHub's machines, so the Unity tests and the Windows build run on a PC with Unity installed, through a GitHub self-hosted runner. While that PC is off or the runner is closed, these jobs wait in the queue; GitHub cancels them after 24 hours.
+## What you can drive today
 
-After a Unity upgrade, change the `UNITY` path in `.github/workflows/ci.yml` and `.github/workflows/release.yml`.
+Night Haul is in early development. Right now it is a driving prototype in daylight, with no monsters yet:
 
-Set up the runner once, on a PC with Unity, Git LFS and the [GitHub CLI](https://cli.github.com/), signed in as the Windows user who has the Unity licence:
+- A drivable truck with gears, heavy brakes, and chase and cab cameras
+- Five trailers to hitch, haul and park: logs, box, tank, lowboy and one full of giant eggs
+- A 1.4 km forest loop with a hill and a slippery mud patch
 
-1. On GitHub, open the repo's **Settings > Actions > Runners** and click **New self-hosted runner**.
-2. Choose **Windows** and **x64**, then run the **Download** commands shown there in PowerShell. Use the folder `D:\actions-runner`.
-3. Run the `config.cmd` command shown there with ` --labels unity --unattended` added at the end.
-4. Start the runner with `D:\actions-runner\run.cmd` and leave its window open.
-5. Make it start, minimised, each time you sign in to Windows:
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/drive-mud.jpg" alt="The truck hauling logs along the muddy part of the loop"></td>
+    <td width="50%"><img src="docs/images/trailer-yard.jpg" alt="The truck beside the yard of parked trailers"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The mud patch on the forest loop</sub></td>
+    <td align="center"><sub>The trailer yard. Yes, those are eggs</sub></td>
+  </tr>
+</table>
 
-   ```
-   Set-Content "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\github-runner.cmd" 'start "GitHub runner" /min D:\actions-runner\run.cmd'
-   ```
-
-## Drive test
-
-`Assets/Scenes/DriveTest.unity` is a flat test ground with the drivable cab and the log trailer hitched to it.
+### Controls
 
 | Action | Keyboard | Gamepad |
 |--------|----------|---------|
-| Throttle | W / Up | Right trigger |
-| Brake (hold when stopped to reverse) | S / Down | Left trigger |
-| Steer | A, D / Left, Right | Left stick |
-| Chase or cab camera | C | Y / Triangle |
+| Drive | W / S | Right / left trigger |
+| Steer | A / D | Left stick |
+| Change camera | C | Y / Triangle |
 | Look around | Hold right mouse and drag | Right stick |
-| Reset upright | R | Select |
-| Unhitch or hitch the trailer | H | X / Square |
+| Hitch or unhitch the trailer | H | X / Square |
+| Reset the truck | R | Select |
 
-To unhitch, stop and press the button: the trailer lowers its legs, then lets go.
-To hitch, back the cab under the trailer and stop. The text at the top left shows how far the kingpin is, and says when the button will work.
+## The road ahead
 
-Input lives in the `Truck` map of `Assets/InputSystem_Actions.inputactions`.
-Truck tuning (torque, gears, brakes, steering) is on the `TruckController` component of `Assets/Prefabs/Truck_Cab.prefab`.
-The trailer's mass and suspension are on `Assets/Prefabs/Trailer_Log.prefab`; the hitch joint is set up by the builder.
-The builder also makes `Assets/Prefabs/Trailer_Eggs.prefab`, a short single-axle trailer carrying 21 giant eggs. Each egg is its own object with its collider under it, so a later script can let them roll off.
+| Version | Milestone | |
+|---------|-----------|---|
+| `v0.1.0` | Driving prototype | **In progress** |
+| `v0.2.0` | Co-op prototype | |
+| `v0.3.0` | One complete night | |
+| `v0.4.0` | Store page and demo | |
+| `v0.5.0` | Full production | |
+| `v1.0.0` | Release | |
 
-Both drive scenes start with the log trailer hitched and the other four trailers (box, tank, lowboy, eggs) parked side by side in a yard on their landing legs. To swap:
+See the [changelog](CHANGELOG.md) for what is new.
 
-1. Stop and press **H** to unhitch. The trailer lowers its legs, then lets go.
-2. Back the cab under the nose of another trailer. With nothing hitched, the text at the top left shows how far the kingpin of the trailer straight behind you is.
-3. Stop and press **H** to hitch it, then drive off.
-Trailer colliders sit on the `Trailer` layer and wheel colliders on the `Wheels` layer, which ignore each other so the cab's rear wheels are not blocked by the trailer nose.
+## For developers
 
-To rebuild the cab prefab and the scene after the truck model changes, use the menu **Night Haul > Build Drive Test**, or run:
-
-```
-& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod NightHaul.EditorTools.DriveTestBuilder.Build
-```
-
-Tests run in **Window > General > Test Runner**, or from the command line (replace `EditMode` with `PlayMode` for the drive test):
-
-```
-& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml
-```
-
-## Drive loop
-
-`Assets/Scenes/DriveLoop.unity` is a 1.4 km loop road with a hill and a mud patch. The controls are the same as in the drive test.
-
-The scene is generated, so changes made to it by hand are lost at the next build. To change the road, edit the layout in `Assets/Scripts/Editor/DriveLoopBuilder.cs`, then use the menu **Night Haul > Build Drive Loop**, or run:
-
-```
-& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod NightHaul.EditorTools.DriveLoopBuilder.Build
-```
-
-Tyre grip on mud is the static friction of `Assets/Art/Materials/Mud.physicMaterial` (1 is full grip). Rebuilding resets it to `MudGrip` in the builder.
-The terrain in `Assets/Terrain/` is binary and stored with Git LFS.
-
-## Building 3D assets
-
-Models are built by Python scripts in `Tools/Blender/`, run by Blender 5.2 with no UI.
-
-1. Install Blender 5.2.
-2. From the repo root, run a build script, for example:
-
-   ```
-   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/build_truck.py
-   ```
-
-3. The script writes FBX files to `Assets/Art/Models/` and preview renders to `Tools/Blender/previews/`.
-   It stops with an error if a model goes over its triangle budget or the exported FBX does not match what was built.
-
-Scripts:
-
-- `build_truck.py`: the truck cab and trailers.
-- `build_roads.py`: the road tiles and their textures. A new `Road_*.fbx` needs **Search textures globally** (`searchTexturesGlobally: 1` in its `.meta`), or Unity shows it without textures.
-- `build_props.py`: trees, rocks, logs, ground cover and roadside props. Run it after the other two: its previews use their models.
-
-Conventions: 1 unit = 1 metre, models face forward (+Z in Unity), wheel pivots sit at the axle centre.
+Everything technical is in the [docs folder](docs/README.md): setup, how the code works, step-by-step guides, tests, the pipeline and releases. Start with [Setup](docs/01-setup.md).
