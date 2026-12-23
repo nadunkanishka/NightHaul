@@ -24,7 +24,15 @@ No Unity password or licence is stored on GitHub.
 
 ## The runner PC
 
-GitHub's runner program waits for jobs and runs them on the PC. While the PC is off or the runner is closed, Unity jobs wait in the queue. GitHub cancels them after 24 hours.
+GitHub's runner program waits for jobs and runs them on the PC. It does not start with Windows. `Tools\pr.cmd` opens a pull request and starts it hidden, with no window, if it is not running. It then stays on until you sign out or stop it:
+
+```
+taskkill /F /IM Runner.Listener.exe
+```
+
+Stopping it during a job cancels the tests. If you start it again right away, it can take a few minutes to connect.
+
+While the runner is off, Unity jobs wait in the queue, and GitHub cancels them after 24 hours. Start it yourself with `D:\actions-runner\run.cmd` if you open a pull request on the website, push to an older one, or make a release.
 
 > [!WARNING]
 > The runner runs code from pull requests on this PC. Remove it before making the repo public.
@@ -37,25 +45,18 @@ You need a PC with Unity, Git LFS and the GitHub CLI. Sign in to Windows as the 
 2. Choose **Windows** and **x64**.
 3. Run the **Download** commands shown there in PowerShell. Use the folder `D:\actions-runner`.
 4. Run the `config.cmd` command shown there, with ` --labels unity --unattended` added at the end.
-5. Start the runner, and leave its window open:
+5. Start the runner to test it:
 
    ```
    D:\actions-runner\run.cmd
-   ```
-
-6. Make it start, minimised, each time you sign in to Windows:
-
-   ```
-   Set-Content "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Startup\github-runner.cmd" 'start "GitHub runner" /min D:\actions-runner\run.cmd'
    ```
 
 The runner is ready when it prints `Listening for Jobs`. GitHub shows it as **Idle** in **Settings > Actions > Runners**.
 
 ### Remove it
 
-1. Close the runner window.
-2. Press **Win+R**, type `shell:startup` and delete `github-runner.cmd`.
-3. On GitHub, open **Settings > Actions > Runners**, choose the runner and click **Remove**. Follow the steps shown.
+1. Stop the runner with the `taskkill` command above.
+2. On GitHub, open **Settings > Actions > Runners**, choose the runner and click **Remove**. Follow the steps shown.
 
 ## Read a failed run
 

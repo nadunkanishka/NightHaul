@@ -11,7 +11,7 @@
 | [Unity Hub](https://unity.com/download) and Unity | 6000.6.7f1 exactly | Everything |
 | [Blender](https://www.blender.org/download/) | 5.2 | Only to change models |
 | [Python](https://www.python.org/downloads/) | 3 | Only to run the project checks yourself |
-| [GitHub CLI](https://cli.github.com/) | Any recent version | Only for the runner PC |
+| [GitHub CLI](https://cli.github.com/) | Any recent version | Opening pull requests, and the runner PC |
 
 A free Unity Personal licence is enough.
 
