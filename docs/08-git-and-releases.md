@@ -37,11 +37,11 @@ Nothing is pushed straight to `main` or `dev`. Every change goes through a pull 
    git commit -m "feat(truck): add a horn"
    ```
 
-7. Push, and open a pull request into `dev`:
+7. Push, then open a pull request into `dev`. `Tools\pr.cmd` also starts the [test runner](09-pipeline.md#the-runner-pc):
 
    ```
    git push -u origin feat/truck-horn
-   gh pr create --base dev
+   Tools\pr.cmd
    ```
 
 8. Wait until **every** check is green, then merge.
@@ -70,7 +70,12 @@ Raise the last number, such as `v0.1.1`, for fixes and small updates between mil
 
 1. On a new branch, move the `[Unreleased]` notes in `CHANGELOG.md` under the new version and date. Merge it into `dev` through a pull request.
 2. Open a pull request from `dev` into `main`, and merge it when it is green.
-3. Make sure the [runner](09-pipeline.md#the-runner-pc) is on.
+3. Start the [runner](09-pipeline.md#the-runner-pc) if it is off:
+
+   ```
+   D:\actions-runner\run.cmd
+   ```
+
 4. Tag `main` and push the tag:
 
    ```
