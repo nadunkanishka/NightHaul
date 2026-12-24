@@ -59,6 +59,26 @@ Livestock is the only one that needs a new trailer.
 | Bathtub | Full, and spills |
 | Snow globe | Shaking it makes it snow around the truck |
 
+## How the animals look
+
+Every animal is a chubby toy: cute, simple and a little wrong in a dark forest. This covers the livestock and the giant golden duck, and later the snail and the teddy bear.
+
+- **Shape.** Big round head, fat body, short stubby legs. Few parts, all rounded.
+- **Face.** Small black dot eyes set wide apart. A muzzle or beak is one simple shape. A sleeping animal has two short lines for eyes.
+- **Colour.** Two to four flat colours each, with large, clear patches. No fur or feather texture.
+- **Surface.** Matt, like soft vinyl. The golden duck is the exception: it shines, so dents show.
+- **Low-poly.** Keep the round outline, but let the flat faces show, so the animals match the rest of the game.
+
+| Animal | Look |
+|--------|------|
+| Livestock: cow | White with black patches, wide pink muzzle, short horns, a tuft of hair |
+| Livestock: bull | Orange-brown, cream muzzle and chest patch, long dark horns |
+| Giant golden duck | Round head on a round body, wide flat beak, tiny feet, sleepy line eyes |
+| Snail (later) | Fat body, dot eyes on short stalks, one big round shell |
+| Teddy bear (later) | Tall rounded body, tiny ears, stubby arms, sleepy line eyes |
+
+The look changes nothing about a cargo's quirk, pay or trailer.
+
 ## The forest level
 
 The forest level decides how strange and how dangerous a night is. It rises with:
