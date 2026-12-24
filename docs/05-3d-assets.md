@@ -8,7 +8,7 @@ Python scripts in `Tools/Blender/` build every model. They run in Blender 5.2 wi
 
 | Script | Builds |
 |--------|--------|
-| `build_truck.py` | The cab and the five trailers |
+| `build_truck.py` | The cab and the six trailers |
 | `build_cargo.py` | Loads for the lowboy: duck, dented duck, milk carton, milk bottle, garden gnome, jack-in-the-box (closed and open) and old tractor. Livestock: cow and bull |
 | `build_roads.py` | 25 road tiles, 2 blend tiles and all road textures |
 | `build_props.py` | Trees, rocks, wood, ground cover and roadside props |
@@ -66,6 +66,8 @@ It stops with an error if:
 | Trailer | `LandingLegs` | Legs that lower when parked |
 | Trailer | `Wheel_` and any name | Wheels |
 | Lowboy trailer | `CargoMount` | Where a load stands |
+| Pen trailer | `CargoMount_1`, `CargoMount_2`, `CargoMount_3` | Where an animal stands, front to back |
+| Pen trailer | `Divider_1`, `Divider_2`, `Gate_L`, `Gate_R` | Gates that turn at their hinges, to let the animals out |
 | Cargo | `Body`, `Straps` | The load, and straps to hide when it comes loose. Livestock has no straps |
 | Cow, bull | `Head`, `Tail`, `Leg_FL`, `Leg_FR`, `Leg_RL`, `Leg_RR` | Turn at the neck, rump and hips, so the animal can panic |
 | Duck | `Hat`, `Glasses` | Separate, so they can fly off |

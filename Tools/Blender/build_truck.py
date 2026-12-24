@@ -5,7 +5,7 @@ Run:  blender -b --factory-startup -P Tools/Blender/build_truck.py
 Outputs:
   Assets/Art/Models/Truck_Cab.fbx
   Assets/Art/Models/Trailer_Box.fbx, Trailer_Tank.fbx, Trailer_Log.fbx,
-                    Trailer_Lowboy.fbx, Trailer_Eggs.fbx
+                    Trailer_Lowboy.fbx, Trailer_Pen.fbx, Trailer_Eggs.fbx
   Tools/Blender/previews/truck_front.png, truck_lineup.png
   Tools/Blender/build/truck.blend (not in Git)
 
@@ -18,6 +18,10 @@ FBX hierarchies (Unity names):
               down LEG_UP = 0.30 m to stand on the ground)
   Trailer_Lowboy  CargoMount: middle of the low deck, where a load from
               build_cargo.py stands
+  Trailer_Pen  short single-axle farm trailer with three stalls for livestock:
+              CargoMount_1..3 (front to back, one animal from build_cargo.py
+              each), Divider_1/2 (gates between the stalls, pivot at the left
+              wall), Gate_L/R (rear gates, pivot at the outer hinge)
   Trailer_Eggs  short single-axle stake trailer, a giant egg tray and 21
               comically large eggs: Egg_01..21 (pivot at the egg's base) with
               Collider_Egg_01..21, and Straps (hide them when eggs come
@@ -53,6 +57,7 @@ Blender -Y is forward (Unity +Z).
 """
 import math
 import os
+import random
 import sys
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -996,6 +1001,102 @@ def build_lowboy():
     return root
 
 
+PEN_DECK = 1.37      # top of the pen's floor
+PEN_STALL = 3.0      # length of one stall: an animal is 2.6 m long
+PEN_TOP = 2.74       # top of the walls: an animal looks over them
+
+
+def pen_boards(b, lo, hi, axis, face, out):
+    """Slatted wall between lo and hi along axis ("X" or "Y"), outer face at
+    face, out = +1/-1 the way it faces: closed at the bottom, open higher up."""
+    for z0, z1, mat, t in ((1.42, 1.67, "BarnRed", 0.04), (1.69, 1.94, "BarnRed", 0.04),
+                           (2.16, 2.36, "BarnRed", 0.04), (2.60, PEN_TOP, "BarnWhite", 0.055)):
+        d0, d1 = sorted((face - out * t, face))
+        if axis == "Y":
+            b.box((d0, lo, z0), (d1, hi, z1), mat, bevel=0.012 if mat == "BarnWhite" else 0)
+        else:
+            b.box((lo, d0, z0), (hi, d1, z1), mat, bevel=0.012 if mat == "BarnWhite" else 0)
+
+
+def build_pen():
+    root = c.empty("Trailer_Pen", size=1.0)
+    front = FRONT + 0.20                     # inside of the front wall
+    rear = front + 3 * PEN_STALL + 0.05
+    b = c.MeshBuilder()
+    for s in (1, -1):
+        b0, b1 = xr(s, 0.40, 0.50)
+        b.box((b0, FRONT + 0.6, 1.00), (b1, rear, 1.25), "Metal")
+        r0, r1 = xr(s, 1.22, 1.30)           # rub rail
+        b.box((r0, FRONT, 1.18), (r1, rear, 1.40), "Steel", bevel=0.01)
+    b.box((-1.27, FRONT, 1.25), (1.27, rear, 1.33), "Metal")
+    b.box((-1.22, FRONT, 1.33), (1.22, rear, PEN_DECK), "DeckWood")
+    # walls: steel posts inside, boards outside, one board per half stall so the joints show
+    posts = [front + i * PEN_STALL / 2 for i in range(7)]
+    for s in (1, -1):
+        p0, p1 = xr(s, 1.17, 1.25)
+        for y in posts:
+            y = min(max(y, FRONT + 0.05), rear - 0.05)
+            b.box((p0, y - 0.045, PEN_DECK), (p1, y + 0.045, 2.66), "Steel")
+        for i in range(3):
+            y0 = FRONT if i == 0 else front + i * PEN_STALL + 0.006
+            y1 = rear if i == 2 else front + (i + 1) * PEN_STALL - 0.006
+            pen_boards(b, y0, y1, "Y", s * 1.30, s)
+    pen_boards(b, -1.26, 1.26, "X", FRONT, -1)
+    for x in (-0.6, 0.0, 0.6):
+        b.box((x - 0.045, FRONT + 0.04, PEN_DECK), (x + 0.045, FRONT + 0.12, 2.66), "Steel")
+    # straw: a trampled heap in each stall and loose stalks
+    rnd = random.Random(7)
+    for i in range(3):
+        cy = front + (i + 0.5) * PEN_STALL
+        rim = [(x, y) for x, y in ((0.98 * rnd.uniform(0.86, 1.0) * math.cos(a), 1.32 * rnd.uniform(0.86, 1.0) * math.sin(a))
+                                   for a in (2 * math.pi * k / 18 for k in range(18)))]
+        b.hull([(x, cy + y, PEN_DECK) for x, y in rim] + [(x * 0.72, cy + y * 0.72, PEN_DECK + 0.045) for x, y in rim], "Straw")
+        for _ in range(16):
+            at = (rnd.uniform(-1.0, 1.0), cy + rnd.uniform(-1.3, 1.3), PEN_DECK + rnd.uniform(0.02, 0.05))
+            m = c.Matrix.Translation(at) @ c.Matrix.Rotation(rnd.uniform(0, math.pi), 4, "Z") @ c.Matrix.Rotation(rnd.uniform(-0.15, 0.15), 4, "Y")
+            b.block(m, (rnd.uniform(0.22, 0.40), 0.022, 0.016), "Straw")
+    axles = [rear - 2.1]
+    markers = side_markers(1.32, 1.29, [FRONT + 0.3, front + PEN_STALL * 1.5], rear - 0.3)
+    trailer_common(b, root, rear, axles, deck_z=1.25, gear_y=FRONT + 2.2, markers=markers)
+    b.to_object("Body", root)
+
+    for i in (1, 2):                         # tube gates between the stalls
+        y = front + i * PEN_STALL
+        g = c.MeshBuilder()
+        for z in (1.55, 1.85, 2.15, 2.48):
+            g.tube((-1.12, y, z), (1.12, y, z), 0.025, "Steel", segments=6)
+        for x in (-1.12, 0.0, 1.12):
+            g.tube((x, y, 1.50), (x, y, 2.53), 0.032, "Steel", segments=6)
+        g.to_object(f"Divider_{i}", root, origin=(1.15, y, PEN_DECK))
+        c.convex_collider(f"Collider_Divider_{i}", [((-1.15, y - 0.03, 1.50), (1.15, y + 0.03, 2.53))], root)
+    for s, side in ((1, "L"), (-1, "R")):    # rear gates, braced like barn doors
+        g = c.MeshBuilder()
+        x0, x1 = xr(s, 0.015, 1.24)
+        pen_boards(g, x0, x1, "X", rear + 0.05, 1)
+        for x in (0.07, 1.185):
+            u0, u1 = xr(s, x - 0.055, x + 0.055)
+            g.box((u0, rear + 0.045, 1.40), (u1, rear + 0.085, PEN_TOP), "BarnWhite", bevel=0.01)
+        g.box((x0, rear + 0.045, 1.40), (x1, rear + 0.085, 1.50), "BarnWhite", bevel=0.01)
+        w, h, mid = 1.0, 1.10, c.Vector((s * 0.6275, rear + 0.06, 2.05))
+        for a in (1, -1):
+            m = c.Matrix.Translation(mid) @ c.Matrix.Rotation(a * math.atan2(h, w), 4, "Y")
+            g.block(m, (math.hypot(w, h), 0.03, 0.09), "BarnWhite")
+        for z in (1.62, 2.45):               # hinges
+            h0, h1 = xr(s, 1.10, 1.27)
+            g.box((h0, rear + 0.08, z), (h1, rear + 0.10, z + 0.07), "Metal")
+        if s > 0:                            # latch across the middle
+            g.box((-0.14, rear + 0.085, 2.02), (0.20, rear + 0.11, 2.09), "Metal")
+        g.to_object(f"Gate_{side}", root, origin=(s * 1.25, rear + 0.05, PEN_DECK))
+        c.convex_collider(f"Collider_Gate_{side}", [((x0, rear, 1.40), (x1, rear + 0.11, PEN_TOP))], root)
+        w0, w1 = xr(s, 1.17, 1.30)
+        c.convex_collider(f"Collider_Wall_{side}", [((w0, FRONT, 1.37), (w1, rear, PEN_TOP))], root)
+    c.convex_collider("Collider", [((-1.30, FRONT, 1.00), (1.30, rear, PEN_DECK))], root)
+    c.convex_collider("Collider_Front", [((-1.26, FRONT, 1.37), (1.26, FRONT + 0.12, PEN_TOP))], root)
+    for i in range(3):                       # an animal's middle is 0.13 m ahead of its origin
+        c.empty(f"CargoMount_{i + 1}", (0, front + (i + 0.5) * PEN_STALL + 0.13, PEN_DECK), root)
+    return root
+
+
 EGG_DECK = 1.37      # top of the flatbed deck
 EGG_H, EGG_R = 1.00, 0.36    # a 1 m egg
 EGG_SINK = 0.14              # how far each egg sits down into its cup
@@ -1116,7 +1217,7 @@ def build_eggs():
 
 TRAILERS = [("Trailer_Box", build_box), ("Trailer_Tank", build_tank),
             ("Trailer_Log", build_log), ("Trailer_Lowboy", build_lowboy),
-            ("Trailer_Eggs", build_eggs)]
+            ("Trailer_Pen", build_pen), ("Trailer_Eggs", build_eggs)]
 
 
 def hitch(trailer, cab):
@@ -1188,12 +1289,12 @@ def main():
     for i, t in enumerate(trailers):
         rig = cab if i == 0 else copy_hierarchy(cab)
         rigs.append(rig)
-        rig.location = (-7.5 + 5.0 * i, 0, 0)
+        rig.location = (-10.0 + 5.0 * i, 0, 0)
         hitch(t, rig)
         for ob in c.hierarchy(t):
             ob.hide_render = ob.name.startswith("Collider")
     cam.data.type = "ORTHO"
-    cam.data.ortho_scale = 38
+    cam.data.ortho_scale = 42
     cam.location = (32.5, -24.0, 26.0)
     c.look_at(cam, (2.5, 7.5, 1.0))
     c.render("truck_lineup.png")

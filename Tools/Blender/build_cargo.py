@@ -19,7 +19,7 @@ FBX hierarchies (Unity names):
   Cargo_JackBox_Open  the popped box, to swap in: adds Jack (clown and spring,
               pivot on the box floor) and stands far above the cab
   Cargo_Tractor also Wheel_FL/FR/RL/RR (pivot at the axle)
-  Cargo_Cow, Cargo_Bull  no Straps: they stand loose in a pen. Also Head, Tail
+  Cargo_Cow, Cargo_Bull  no Straps: they stand loose in Trailer_Pen. Also Head, Tail
               and Leg_FL/FR/RL/RR (pivot at the neck, rump and hips)
   The root sits at the middle of the load's base: put it on the lowboy's
   CargoMount. Cargo_Duck_Dented has the same parts, to swap in after a hit.
@@ -42,6 +42,7 @@ TRI_BUDGET = 9000                 # one load: cab + lowboy + load stay under 65,
 LIVESTOCK = ("Cargo_Cow", "Cargo_Bull")
 ANIMAL_TRI_BUDGET = 3500          # three animals leave about 15,000 for their pen trailer
 MAX_SIZE = (2.50, 7.30, 3.40)     # x, y, z: lowboy deck, and level with the cab's top
+STALL_SIZE = (2.20, 2.90, 3.40)   # x, y, z: one stall of the pen trailer
 RAIL_X, RAIL_Z = 1.335, 0.035     # lowboy side rail, seen from CargoMount
 
 
@@ -832,7 +833,8 @@ def check_size(root):
     print(f"SIZE {root.name}: " + " x ".join(f"{s:.2f}" for s in size))
     if root.name == "Cargo_JackBox_Open":     # popping up above the cab is the joke
         size[2] = 0
-    assert all(s <= m for s, m in zip(size, MAX_SIZE)), f"{root.name} is too big: {size}"
+    limit = STALL_SIZE if root.name in LIVESTOCK else MAX_SIZE
+    assert all(s <= m for s, m in zip(size, limit)), f"{root.name} is too big: {size}"
     assert abs(min(p.z for p in pts)) < 1e-3, f"{root.name} does not stand on its base"
 
 
@@ -918,6 +920,28 @@ def preview_livestock(night):
     c.render(f"cargo_livestock_{'night' if night else 'day'}.png")
 
 
+def preview_pen(night):
+    """Cow, bull and cow in the stalls of the pen trailer."""
+    c.reset_scene()
+    cab, trailer = import_fbx("Truck_Cab"), import_fbx("Trailer_Pen")
+    trailer.location = cab.location + part(cab, "FifthWheel").location - part(trailer, "Kingpin").location
+    for i, name in enumerate(("Cargo_Cow", "Cargo_Bull", "Cargo_Cow"), 1):
+        import_fbx(name).location = trailer.location + part(trailer, f"CargoMount_{i}").location
+    bpy.context.view_layer.update()
+    at = trailer.location + Vector((0, 3.6, 0))
+    cam = c.preview_scene(moon=0.8, fill_at=(8, 0, 6) if night else None, fill_target=at)
+    cam.data.lens = 30
+    if night:
+        c.headlamps(cab)
+        cam.location = (6.0, 3.0, 3.4)
+        c.look_at(cam, at + Vector((0, 0.3, 2.1)))
+    else:
+        c.studio_mode()
+        cam.location = (6.5, 16.5, 4.6)
+        c.look_at(cam, (0, 7.5, 1.8))
+    c.render(f"trailer_pen_{'night' if night else 'day'}.png")
+
+
 def preview_rig(name, night):
     """A load on the lowboy behind the cab."""
     c.reset_scene()
@@ -949,6 +973,7 @@ def main():
     preview_rig("Cargo_JackBox_Open", night=True)
     for night in (False, True):
         preview_livestock(night)
+        preview_pen(night)
     c.reset_scene()
     for i, (name, _) in enumerate(CARGO):
         import_fbx(name).location = (3.6 * i, 0, 0)
