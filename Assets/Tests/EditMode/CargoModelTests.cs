@@ -30,6 +30,20 @@ public class CargoModelTests
         if (name.StartsWith("Cargo_Duck")) Assert.Greater(bounds.max.z, -bounds.min.z, "the bill should point forward");
     }
 
+    /// Livestock stands loose in a pen: no straps, but parts that can move when it panics.
+    [TestCase("Cargo_Cow")]
+    [TestCase("Cargo_Bull")]
+    public void AnimalHasMovingPartsAndStandsOnItsHooves(string name)
+    {
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/Models/{name}.fbx");
+        Assert.IsNotNull(model, "run Tools/Blender/build_cargo.py");
+        foreach (var part in new[] { "Body", "Head", "Tail", "Leg_FL", "Leg_FR", "Leg_RL", "Leg_RR", "Collider_Body", "Collider_Head" })
+            Assert.IsNotNull(model.transform.Find(part), $"no {part}");
+
+        Assert.AreEqual(0f, model.transform.Find("Leg_FL").GetComponent<Renderer>().bounds.min.y, 0.01f, "does not stand on its hooves");
+        Assert.Greater(model.transform.Find("Head").localPosition.z, 0f, "the head should point forward");
+    }
+
     [Test]
     public void LowboyHasCargoMountOnItsLowDeck()
     {

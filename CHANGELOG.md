@@ -11,6 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 - Trailer yard in both drive scenes: the box, tank, lowboy and egg trailers stand parked beside the start, and any of them can be hitched.
 - Giant duck (with a hat, shades, a gold chain and a swim ring), a dented version of it, and giant milk carton and bottle models for the lowboy trailer. They are not in a scene yet.
 - Giant garden gnome, giant jack-in-the-box (closed and popped open) and old tractor models for the lowboy trailer. They are not in a scene yet.
+- Cow and bull models for the livestock load. Their pen trailer is not built yet.
 - Blend road tiles that turn gravel into mud and back along one tile.
 - Undergrowth on the drive loop: grass, ferns, bushes, stumps and logs, with the trees in thickets.
 
