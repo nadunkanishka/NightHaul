@@ -39,7 +39,7 @@ namespace NightHaul.EditorTools
         static Vector3[] line;   // centre line of the whole loop, every Cell m
 
         // flat trailer yard on the inside of the start straight, in start-pose space
-        const float YardNear = 4.6f, YardFar = 30f, YardBack = -30f, YardAhead = 40f, YardBlend = 8f;
+        const float YardNear = 4.6f, YardFar = 35.5f, YardBack = -30f, YardAhead = 40f, YardBlend = 8f;
         static Pose yardPose;
 
         [MenuItem("Night Haul/Build Drive Loop")]

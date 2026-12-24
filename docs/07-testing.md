@@ -43,7 +43,7 @@ Only files that Git tracks are checked, so run `git add` first.
 | `GearboxTests` (4 tests) | Reverse, shifting up and down, waiting between shifts |
 | `RoadTextureTests` | Every road material has its textures |
 | `CargoModelTests` (11 tests) | Each load has its parts and stands on its base, and the lowboy has a cargo mount |
-| `TrailerPrefabTests` | The egg trailer has its hitch, wheels and 21 egg colliders. The animals fit in the pen trailer's stalls |
+| `TrailerPrefabTests` | The egg trailer has its hitch, wheels and 21 egg colliders. The animals fit in the pen trailer's stalls, and its prefab carries three |
 
 | PlayMode test | Checks |
 |---------------|--------|
@@ -54,7 +54,7 @@ Only files that Git tracks are checked, so run `git add` first.
 | `LoopLapTakesAboutTwoMinutes` | A computer driver finishes a full lap and stays on the road |
 | `TrailerUnhitchesAndHitchesAgain` | Park, drive off, back up, hitch |
 | `TrailerHitchesAtAnAngle` | Hitching at 30 degrees is smooth |
-| `HitchesATrailerFromTheYard` | Swapping to the box trailer |
+| `HitchesATrailerFromTheYard` | Swapping to the box trailer and to the pen trailer |
 
 Not covered: how things look, sound, the menus Unity adds, real gamepads and frame rate. Check those by playing.
 
