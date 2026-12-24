@@ -276,18 +276,21 @@ class Skin:
         """Run an edge loop along field = 0, so a colour ends in a clean line."""
         verts = list(bm.verts)
         at = dict(zip(verts, field(np.array([v.co for v in verts]))))
-        for e in list(bm.edges):                         # close enough: pull the vertex over
+        line = set()                                     # vertices on the border
+        for e in bm.edges:                               # close enough: pull the vertex over
             for v, w in (e.verts, reversed(e.verts)):
                 if at[v] * at[w] < 0 and at[v] / (at[v] - at[w]) < 0.2:
                     v.co = v.co.lerp(w.co, at[v] / (at[v] - at[w]))
                     at[v] = 0.0
+                    line.add(v)
         for e in list(bm.edges):
             v, w = e.verts
             if at[v] * at[w] < 0:
                 _, new = bmesh.utils.edge_split(e, v, at[v] / (at[v] - at[w]))
                 at[new] = 0.0
+                line.add(new)
         for f in list(bm.faces):
-            on = [v for v in f.verts if at[v] == 0.0]
+            on = [v for v in f.verts if v in line]
             if len(f.verts) > 3 and len(on) >= 2:
                 bmesh.ops.connect_verts(bm, verts=on)
         bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts) > 3])

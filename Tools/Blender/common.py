@@ -511,29 +511,28 @@ def loop_normals(bm, crease=55.0):
     return out
 
 
+def top(up, i):
+    """Root of i in a union-find list."""
+    while up[i] != i:
+        up[i] = up[up[i]]
+        i = up[i]
+    return i
+
+
 def piece_of(ob):
     """Vertices of a mesh object in root space, grouped into connected pieces."""
     me = ob.data
     up = list(range(len(me.vertices)))
-
-    def top(i):
-        while up[i] != i:
-            up[i] = up[up[i]]
-            i = up[i]
-        return i
     for e in me.edges:
-        up[top(e.vertices[0])] = top(e.vertices[1])
+        up[top(up, e.vertices[0])] = top(up, e.vertices[1])
     out = {}
     for i, v in enumerate(me.vertices):
-        out.setdefault(top(i), []).append(ob.matrix_world @ v.co)
+        out.setdefault(top(up, i), []).append(ob.matrix_world @ v.co)
     return list(out.values())
 
 
-def check_joints(root, reach=0.006, loose=()):
-    """No part may hang in the air: every piece must touch another one."""
-    bpy.context.view_layer.update()
-    objs = [o for o in hierarchy(root) if o.type == "MESH" and not o.name.startswith("Collider")
-            and o.name not in loose]
+def _all_pieces(objs):
+    """[(object name, points)] and a BVH tree for every connected piece of objs."""
     pieces, tris = [], []
     for ob in objs:
         me = ob.data
@@ -549,26 +548,28 @@ def check_joints(root, reach=0.006, loose=()):
             pv, pt = tris[own[tuple(vs[0])]]
             pt.append(tuple(range(len(pv), len(pv) + 3)))
             pv += vs
-    trees = [BVHTree.FromPolygons(v, t) for v, t in tris]
+    return pieces, [BVHTree.FromPolygons(v, t) for v, t in tris]
+
+
+def check_joints(root, reach=0.006, loose=()):
+    """No part may hang in the air: every piece must touch another one."""
+    bpy.context.view_layer.update()
+    pieces, trees = _all_pieces([o for o in hierarchy(root) if o.type == "MESH" and o.name not in loose
+                                 and not o.name.startswith("Collider")])
     box = [([min(p[i] for p in q) - reach for i in range(3)], [max(p[i] for p in q) + reach for i in range(3)])
            for _, q in pieces]
     up = list(range(len(pieces)))
-
-    def top(i):
-        while up[i] != i:
-            i = up[i]
-        return i
     for i in range(len(pieces)):
         for j in range(i):
-            if top(i) == top(j) or any(box[i][0][k] > box[j][1][k] or box[j][0][k] > box[i][1][k] for k in range(3)):
+            if top(up, i) == top(up, j) or any(box[i][0][k] > box[j][1][k] or box[j][0][k] > box[i][1][k] for k in range(3)):
                 continue
             if trees[i].overlap(trees[j]) or any(
                     trees[b].find_nearest(p, reach)[0] is not None
                     for a, b in ((i, j), (j, i)) for p in pieces[a][1]):
-                up[top(i)] = top(j)
+                up[top(up, i)] = top(up, j)
     groups = {}
     for i, (name, pts) in enumerate(pieces):
-        groups.setdefault(top(i), []).append((name, tuple(round(sum(p[k] for p in pts) / len(pts), 2) for k in range(3))))
+        groups.setdefault(top(up, i), []).append((name, tuple(round(sum(p[k] for p in pts) / len(pts), 2) for k in range(3))))
     groups = sorted(groups.values(), key=len)
     if os.environ.get("PIECES"):
         for name, pts in pieces:

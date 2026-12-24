@@ -622,7 +622,7 @@ def build_cab():
     b.tube((0, -1.2, 0.62), (0, 1.70, WHEEL_R), 0.05, "Metal", segments=8)
     b.tube((0, 2.00, WHEEL_R), (0, 2.90, WHEEL_R), 0.05, "Metal", segments=8)
     b.box((-1.00, 1.05, 0.92), (1.00, 1.45, 0.97), "Metal")
-    fx, fy, fz = FIFTH_WHEEL
+    _, fy, fz = FIFTH_WHEEL
     b.box((-0.50, 2.08, 0.90), (0.50, 2.82, 0.96), "Metal", bevel=0.015)
     for q in (1, -1):                                    # stands the fifth wheel pivots on
         b.prism([(fy - 0.26, 0.94), (fy + 0.26, 0.94), (fy + 0.10, 1.15), (fy - 0.10, 1.15)],
@@ -652,9 +652,8 @@ def build_cab():
     grille.cut(sk.plate(hole, 1, -3.4, -3.06, 0.02), 0.02)
     grille.mesh(b, "Chrome", 0.03, 520, [(lambda p: np.maximum(sk.plate(hole, 1, -3.4, -3.06, 0.02)[0](
         np.column_stack([np.abs(p[:, 0]), p[:, 1:]])) - 0.004, -3.075 - p[:, 1]), "Metal")])
-    for i in range(9):
+    for i, top in enumerate((1.84, 1.93, 1.955, 1.955, 1.955, 1.955, 1.955, 1.93, 1.84)):   # under the arch
         x = -0.48 + i * 0.12
-        top = 1.955 if abs(x) < 0.3 else 1.93 if abs(x) < 0.4 else 1.84
         b.box((x - 0.022, -3.125, 0.93), (x + 0.022, -3.05, top), "Chrome", bevel=0.012)
 
     # hood, fenders and headlight pods: one pressed skin, every joint a real fillet
@@ -1237,7 +1236,7 @@ TRAILERS = [("Trailer_Box", build_box), ("Trailer_Tank", build_tank),
 REBUILT = ("Truck_Cab",)          # in the smooth style: joints and hit boxes are checked
 
 
-def CLEAR(p):
+def no_hitbox(p):
     """No hit box here on purpose: the deck the trailer nose swings over (rear fenders,
     stacks, fifth wheel), the sun visor, the hood mirror stalks and the cabin's fittings."""
     inside = abs(p.x) < 1.16 and -1.27 < p.y < 0.80 and FLOOR_Z < p.z < 3.5
@@ -1259,8 +1258,8 @@ def copy_hierarchy(root, parent=None):
     return new
 
 
-def main():
-    # Export each asset from its own clean scene so names never clash.
+def build_models():
+    """Export each asset from its own clean scene so names never clash."""
     tris = {}
     for name, build in [("Truck_Cab", build_cab)] + TRAILERS:
         if c.only() and name not in c.only():
@@ -1269,13 +1268,18 @@ def main():
         root = build()
         if name in REBUILT:
             c.check_joints(root)
-            c.check_hitbox(root, 0.12, skip=("Wheel_", "Mirror"), clear=CLEAR)
+            c.check_hitbox(root, 0.12, skip=("Wheel_", "Mirror"), clear=no_hitbox)
         exp = c.expected(root)
         tris[name] = c.visible_tris(root)
         path = c.export_fbx(root, name + ".fbx")
         c.check_fbx(path, exp)
     for name, n in tris.items():
         print(f"TRIS {name}={n}")
+    return tris
+
+
+def main():
+    tris = build_models()
     if c.only():
         return
     worst = tris["Truck_Cab"] + max(n for k, n in tris.items() if k != "Truck_Cab")
