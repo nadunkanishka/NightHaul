@@ -6,6 +6,7 @@ The big choices and why we made them, newest first. Read this before you change 
 
 | Date | Decision | Why |
 |------|----------|-----|
+| 2026-12-25 | Every pull request from outside the project needs our approval before its checks run | The repo is public, and the checks run on our own PC. See [Pipeline](09-pipeline.md#the-runner-pc) |
 | 2026-12-25 | Truck `.blend` files are kept in `Tools/Blender/Trucks`, not in `Assets` | Unity tries to convert every `.blend` file in `Assets` with Blender |
 | 2026-12-25 | Each truck has two models: 2 seats for single player and 4 seats for multiplayer | A second row of seats did not fit, so the 4-seat trucks have a wheelbase 0.77 m longer |
 | 2026-12-25 | The old prototype is removed, and the game is rebuilt from step 2 of the plan | Every step from 2 on is done again, so nothing old counts as finished. The tag `before-rebuild` keeps the old version |
