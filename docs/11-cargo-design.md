@@ -3,7 +3,7 @@
 [All guides](README.md)
 
 > [!NOTE]
-> **Planned, not built.** This page is the design for cargo, pay and nights. The trailers and the models for every lowboy load below exist, and so do the cow and bull. Loose cargo, jobs, pay, delivery places and scares do not.
+> **Planned, not built.** This page is the design for cargo, pay and nights. The trailers and the models for every lowboy load below exist, and so do the cow, the bull and the pen trailer. Loose cargo, jobs, pay, delivery places and scares do not.
 
 ## The idea
 
@@ -35,14 +35,12 @@ Each cargo has one quirk, so each one is its own driving puzzle.
 | Crates | Normal | `Trailer_Box` | None. The easy load, with low pay | Fuel station |
 | Fuel tank | Normal | `Trailer_Tank` | The heaviest. Sloshes, and must stay away from fire | Fuel station |
 | Old tractor | Normal | `Trailer_Lowboy` | Rolls off if its straps come loose | Farm |
-| Livestock | Normal | New pen trailer | Panics when something is near, which warns the crew | Farm |
+| Livestock | Normal | `Trailer_Pen` | Panics when something is near, which warns the crew | Farm |
 | Giant eggs | Weird | `Trailer_Eggs` | Crack on hard bumps | Diner |
 | Giant duck | Weird | `Trailer_Lowboy` | Very heavy and top-heavy, and dents easily | Mansion |
 | Giant milk carton | Weird | `Trailer_Lowboy` | Tall. Sloshes and pulls the truck in corners | Diner |
 | Giant garden gnome | Weird | `Trailer_Lowboy` | Moves when nobody watches it, so the Spotter must look back | Mansion |
 | Giant jack-in-the-box | Weird | `Trailer_Lowboy` | Bumps wind it up until it pops open | Mansion |
-
-Livestock is the only one that needs a new trailer.
 
 ## Cargo for later updates
 
@@ -114,6 +112,6 @@ How much money, how many loads and how fast the level rises are not decided. Pla
 
 - **Eggs** are ready first. `build_eggs` in `Tools/Blender/build_truck.py` already makes 21 separate eggs, each with its own convex collider. They need a Rigidbody and a cargo script.
 - **Lowboy loads** come from `Tools/Blender/build_cargo.py`. Put a load's root on the lowboy's `CargoMount`. `Cargo_Duck` (yellow, with a hat, shades, a gold chain and a swim ring), `Cargo_Milk` and `Cargo_MilkBottle` are ready but not in a scene yet. The bottle is an extra that can ride behind the carton. Swap `Cargo_Duck` for `Cargo_Duck_Dented` after a hard hit; both have the same parts. `Cargo_Gnome`, `Cargo_JackBox` and `Cargo_Tractor` are ready too. Swap `Cargo_JackBox` for `Cargo_JackBox_Open` when it pops; it then stands well above the cab.
-- **Livestock** comes from the same script: `Cargo_Cow` and `Cargo_Bull`, about 2.6 m long and 1.5 m wide at most. They still need the pen trailer. The head, tail and legs are separate, for the panic.
+- **Livestock** comes from the same script: `Cargo_Cow` and `Cargo_Bull`, about 2.6 m long and 1.5 m wide at most. Put one on each `CargoMount_1` to `CargoMount_3` of `Trailer_Pen`. That trailer is a model only: it still needs its prefab, its mass and a place in the yard. The head, tail and legs are separate, for the panic.
 - **Logs** are one joined mesh called `Cargo`, and the trailer's single collider fills the whole load space. Split both before logs can fall.
 - **Mass.** The trailer masses in `Assets/Scripts/Editor/DriveTestBuilder.cs` include the load. Loose cargo brings its own mass, so change those to empty masses, then tune the wheel springs and run the rollover tests again.
