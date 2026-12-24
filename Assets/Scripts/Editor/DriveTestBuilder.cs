@@ -21,8 +21,10 @@ namespace NightHaul.EditorTools
         static readonly (string name, float mass)[] Trailers =
         {
             ("Trailer_Log", 20000f), ("Trailer_Box", 18000f), ("Trailer_Tank", 24000f),
-            ("Trailer_Lowboy", 9000f), ("Trailer_Eggs", 6000f),
+            ("Trailer_Lowboy", 9000f), ("Trailer_Eggs", 6000f), ("Trailer_Pen", 7500f),
         };
+        // who stands in the pen trailer's stalls, front to back
+        static readonly string[] Animals = { "Cargo_Cow", "Cargo_Bull", "Cargo_Cow" };
         const float WheelShare = 0.665f;   // of a hitched trailer's weight on its own wheels; the rest is on the cab
         const string ScenePath = "Assets/Scenes/DriveTest.unity";
         const string GlassPath = "Assets/Art/Materials/CabGlass.mat";
@@ -91,6 +93,7 @@ namespace NightHaul.EditorTools
             var root = (GameObject)PrefabUtility.InstantiatePrefab(model);
             root.name = name;
             // its nose sits over the cab's rear wheels: the Trailer layer keeps their ground rays from hitting it
+            LoadAnimals(root);
             AddBody(root, mass, "Trailer");
             var trailer = root.AddComponent<Trailer>();
             var wheelNames = root.transform.Cast<Transform>().Where(t => t.name.StartsWith("Wheel_"))
@@ -102,6 +105,21 @@ namespace NightHaul.EditorTools
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, EnsureFolder($"Assets/Prefabs/{name}.prefab"));
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        /// Puts an animal on every CargoMount_<n> of the model; only the pen trailer has them.
+        static void LoadAnimals(GameObject trailer)
+        {
+            for (int i = 0; i < Animals.Length; i++)
+            {
+                var mount = trailer.transform.Find($"CargoMount_{i + 1}");
+                if (mount == null) return;
+                var animal = (GameObject)PrefabUtility.InstantiatePrefab(
+                    AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/Models/{Animals[i]}.fbx"), trailer.transform);
+                animal.name = $"Animal_{i + 1}";
+                animal.transform.SetPositionAndRotation(mount.position, trailer.transform.rotation);
+                AddColliders(animal, "Trailer");
+            }
         }
 
         /// A box per landing leg, foot to knee. Off until Trailer lowers the legs.

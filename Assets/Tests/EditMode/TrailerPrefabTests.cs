@@ -31,6 +31,24 @@ public class TrailerPrefabTests
         }
     }
 
+    /// The drivable pen trailer has an animal in each stall, with colliders on the Trailer layer.
+    [Test]
+    public void PenTrailerPrefabCarriesThreeAnimals()
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Trailer_Pen.prefab");
+        Assert.IsNotNull(prefab, "run Night Haul > Build Drive Test");
+        Assert.AreEqual(2, prefab.GetComponent<Trailer>().wheels.Length, "single axle");
+        for (int i = 1; i <= 3; i++)
+        {
+            var animal = prefab.transform.Find($"Animal_{i}");
+            Assert.IsNotNull(animal, $"stall {i} is empty");
+            Assert.AreEqual(prefab.transform.Find($"CargoMount_{i}").localPosition, animal.localPosition);
+            var colliders = animal.GetComponentsInChildren<MeshCollider>();
+            Assert.AreEqual(2, colliders.Length, "body and head");
+            Assert.IsTrue(colliders.All(c => c.convex && c.gameObject.layer == LayerMask.NameToLayer("Trailer")));
+        }
+    }
+
     /// The egg trailer hitches like the others and every egg carries its own collider.
     [Test]
     public void EggTrailerHasHitchWheelsAndEggColliders()

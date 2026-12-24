@@ -60,8 +60,9 @@ Unity's wheel colliders ignore physics materials. `TruckWheel.UpdateGrip` copies
 | `Trailer_Tank` | 24,000 kg | Parked in the yard |
 | `Trailer_Lowboy` | 9,000 kg | Parked in the yard |
 | `Trailer_Eggs` | 6,000 kg | Parked in the yard |
+| `Trailer_Pen` | 7,500 kg | Parked in the yard |
 
-The cab alone is 8,000 kg. Each of the 21 eggs is its own object with its own collider, so a later script can let them roll off.
+The cab alone is 8,000 kg. Each of the 21 eggs is its own object with its own collider, so a later script can let them roll off. The pen trailer carries two cows and a bull, `Animal_1` to `Animal_3`. They stand still for now.
 
 ### Swap trailers
 

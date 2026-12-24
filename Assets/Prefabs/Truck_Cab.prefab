@@ -1,5 +1,59 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &223077943295866740
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9024962818044619796}
+  - component: {fileID: 2861484595947417281}
+  m_Layer: 0
+  m_Name: Collider_Door_L
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9024962818044619796
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 223077943295866740}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 1.255, y: -2, z: -1.22}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6602959851761501039}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!64 &2861484595947417281
+MeshCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 223077943295866740}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 5
+  m_Convex: 1
+  m_CookingOptions: 30
+  m_Mesh: {fileID: 6392359549337122007, guid: 0adb7ebf7b333f7469302da7f2f281d2, type: 3}
 --- !u!1 &729603515432429151
 GameObject:
   m_ObjectHideFlags: 0
@@ -108,60 +162,6 @@ Transform:
   - {fileID: 899798684809381593}
   m_Father: {fileID: 7861056950403797814}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &2777241423513664641
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5955730342887409606}
-  - component: {fileID: 6510767993638561536}
-  m_Layer: 0
-  m_Name: Collider_Door_R
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &5955730342887409606
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2777241423513664641}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1.255, y: -2, z: -1.22}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4483459392959858992}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!64 &6510767993638561536
-MeshCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2777241423513664641}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 1
-  m_CookingOptions: 30
-  m_Mesh: {fileID: -2197408004915700531, guid: 0adb7ebf7b333f7469302da7f2f281d2, type: 3}
 --- !u!1 &3378006229097406153
 GameObject:
   m_ObjectHideFlags: 0
@@ -233,7 +233,7 @@ WheelCollider:
   m_LayerOverridePriority: 0
   m_Enabled: 1
   m_ProvidesContacts: 0
---- !u!1 &3809830490686359125
+--- !u!1 &4780206077746460811
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -241,37 +241,37 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 1454655051171150470}
-  - component: {fileID: 1639186355857052002}
+  - component: {fileID: 8562736046494879660}
+  - component: {fileID: 6035669376755434050}
   m_Layer: 0
-  m_Name: Collider_Door_L
+  m_Name: Collider_Door_R
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &1454655051171150470
+--- !u!4 &8562736046494879660
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3809830490686359125}
+  m_GameObject: {fileID: 4780206077746460811}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 1.255, y: -2, z: -1.22}
+  m_LocalPosition: {x: -1.255, y: -2, z: -1.22}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 6602959851761501039}
+  m_Father: {fileID: 4483459392959858992}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!64 &1639186355857052002
+--- !u!64 &6035669376755434050
 MeshCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3809830490686359125}
+  m_GameObject: {fileID: 4780206077746460811}
   m_Material: {fileID: 0}
   m_IncludeLayers:
     serializedVersion: 2
@@ -286,7 +286,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 1
   m_CookingOptions: 30
-  m_Mesh: {fileID: 6392359549337122007, guid: 0adb7ebf7b333f7469302da7f2f281d2, type: 3}
+  m_Mesh: {fileID: -2197408004915700531, guid: 0adb7ebf7b333f7469302da7f2f281d2, type: 3}
 --- !u!1 &4815638801684743401
 GameObject:
   m_ObjectHideFlags: 0
@@ -648,10 +648,10 @@ PrefabInstance:
       addedObject: {fileID: 7968016222286859533}
     - targetCorrespondingSourceObject: {fileID: -5678825993448753230, guid: 0adb7ebf7b333f7469302da7f2f281d2, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 1454655051171150470}
+      addedObject: {fileID: 9024962818044619796}
     - targetCorrespondingSourceObject: {fileID: 6100933049049988589, guid: 0adb7ebf7b333f7469302da7f2f281d2, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 5955730342887409606}
+      addedObject: {fileID: 8562736046494879660}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0adb7ebf7b333f7469302da7f2f281d2, type: 3}
       insertIndex: -1

@@ -40,7 +40,7 @@ The crew votes on a job board. Safe loads pay a little. Strange loads pay a lot,
 | **A giant milk carton** | It sloshes, and pulls the truck with it |
 | **A giant garden gnome** | It moves when nobody is watching |
 
-<sub>Planned. The trailers for logs and eggs are in the game today, but nothing falls off them yet. See the [cargo design](docs/11-cargo-design.md) for the full list.</sub>
+<sub>Planned. The trailers for logs, eggs and livestock are in the game today, but nothing falls off or panics yet. See the [cargo design](docs/11-cargo-design.md) for the full list.</sub>
 
 ## Your crew
 
@@ -83,7 +83,7 @@ The nights go on until you get rich, escape, or stay with the forest forever. Th
 Night Haul is in early development. Right now it is a driving prototype in daylight, with no monsters yet:
 
 - A drivable truck with gears, heavy brakes, and chase and cab cameras
-- Five trailers to hitch, haul and park: logs, box, tank, lowboy and one full of giant eggs
+- Six trailers to hitch, haul and park: logs, box, tank, lowboy, one full of giant eggs and one with two cows and a bull
 - A 1.4 km forest loop with a hill and a slippery mud patch
 
 <table>

@@ -8,10 +8,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 ### Added
 
 - Unhitch and hitch the trailer with H, or X / Square on a gamepad. It parks on landing legs with its brakes on, and couples again when the cab is backed under it.
-- Trailer yard in both drive scenes: the box, tank, lowboy and egg trailers stand parked beside the start, and any of them can be hitched.
+- Trailer yard in both drive scenes: the box, tank, lowboy, egg and pen trailers stand parked beside the start, and any of them can be hitched.
 - Giant duck (with a hat, shades, a gold chain and a swim ring), a dented version of it, and giant milk carton and bottle models for the lowboy trailer. They are not in a scene yet.
 - Giant garden gnome, giant jack-in-the-box (closed and popped open) and old tractor models for the lowboy trailer. They are not in a scene yet.
-- Cow and bull models for the livestock load, and a pen trailer model with three stalls for them. They are not in a scene yet.
+- Livestock pen trailer with two cows and a bull aboard, parked in the yard of both drive scenes. It can be hitched like the others.
 - Blend road tiles that turn gravel into mud and back along one tile.
 - Undergrowth on the drive loop: grass, ferns, bushes, stumps and logs, with the trees in thickets.
 

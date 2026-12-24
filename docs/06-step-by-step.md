@@ -55,7 +55,7 @@ Start each one on a new branch, as in [Git and releases](08-git-and-releases.md#
 2. Add it to `TRAILERS`, **before** `Trailer_Eggs`. The egg close-up pictures use the last one in the list.
 3. [Build the models](05-3d-assets.md#build-the-models).
 4. In `Assets/Scripts/Editor/DriveTestBuilder.cs`, add the name and its loaded mass in kg to `Trailers`.
-5. In `Assets/Scripts/Editor/DriveLoopBuilder.cs`, raise `YardFar` by 5.5. The yard has room for four parked trailers, 5.5 m apart.
+5. In `Assets/Scripts/Editor/DriveLoopBuilder.cs`, raise `YardFar` by 5.5. The yard has room for five parked trailers, 5.5 m apart.
 6. [Rebuild both scenes](04-scenes-and-roads.md#rebuild-the-scenes).
 7. Press **Play**, hitch the new trailer and drive it.
 

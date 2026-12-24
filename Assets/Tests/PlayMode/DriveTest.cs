@@ -396,42 +396,42 @@ public class DriveTest
 
     static float Flat(Vector3 v) => v.x * v.x + v.z * v.z;
 
-    /// Unhitch the log trailer, back the cab under the box trailer parked in the yard, hitch it and drive off.
+    /// Unhitch the log trailer, back the cab under a trailer parked in the yard, hitch it and drive off.
     [UnityTest]
-    public IEnumerator HitchesATrailerFromTheYard()
+    public IEnumerator HitchesATrailerFromTheYard([Values("Trailer_Box", "Trailer_Pen")] string name)
     {
         yield return SceneManager.LoadSceneAsync("DriveTest");
         var truck = Object.FindAnyObjectByType<TruckController>();
         var log = truck.Trailer;
-        var box = GameObject.Find("Trailer_Box").GetComponent<Trailer>();
+        var parked = GameObject.Find(name).GetComponent<Trailer>();
         yield return new WaitForSeconds(1.5f);
-        Assert.IsFalse(box.IsHitched, "yard trailers start parked");
-        Assert.Less(box.transform.Find("LandingLegs").localPosition.y, -0.29f, "yard trailers stand on their legs");
+        Assert.IsFalse(parked.IsHitched, "yard trailers start parked");
+        Assert.Less(parked.transform.Find("LandingLegs").localPosition.y, -0.29f, "yard trailers stand on their legs");
 
         yield return Press(Key.H);
         yield return new WaitForSeconds(3f);
         Assert.IsTrue(truck.Trailer == null, "test setup: log trailer unhitched");
 
-        // put the fifth wheel just short of the box trailer's kingpin, as if backed in
+        // put the fifth wheel just short of its kingpin, as if backed in
         var body = truck.GetComponent<Rigidbody>();
         var plate = truck.transform.Find("FifthWheel").localPosition;
-        var at = box.transform.Find("Kingpin").position - box.transform.rotation * (plate + new Vector3(0f, 0f, 0.3f));
+        var at = parked.transform.Find("Kingpin").position - parked.transform.rotation * (plate + new Vector3(0f, 0f, 0.3f));
         body.position = new Vector3(at.x, body.position.y, at.z);
-        body.rotation = box.transform.rotation;
+        body.rotation = parked.transform.rotation;
         body.linearVelocity = body.angularVelocity = Vector3.zero;
         yield return new WaitForSeconds(1.5f);
 
         yield return Press(Key.H);
         yield return new WaitForSeconds(4f);
-        Assert.IsTrue(box.IsHitched, "H should hitch the box trailer");
-        Assert.AreEqual(box, truck.Trailer);
+        Assert.IsTrue(parked.IsHitched, $"H should hitch {name}");
+        Assert.AreEqual(parked, truck.Trailer);
         Assert.IsFalse(log.IsHitched, "the log trailer stays parked");
 
         Hold(Key.W);
         yield return new WaitForSeconds(6f);
         Hold();
-        Debug.Log($"pulling the box trailer at {truck.ForwardSpeed * 3.6f:0} km/h");
-        Assert.Greater(Vector3.Dot(box.GetComponent<Rigidbody>().linearVelocity, truck.transform.forward), 3f, "box trailer should follow");
-        AssertHitched(truck, box, "pulling the box trailer");
+        Debug.Log($"pulling {name} at {truck.ForwardSpeed * 3.6f:0} km/h");
+        Assert.Greater(Vector3.Dot(parked.GetComponent<Rigidbody>().linearVelocity, truck.transform.forward), 3f, $"{name} should follow");
+        AssertHitched(truck, parked, $"pulling {name}");
     }
 }
