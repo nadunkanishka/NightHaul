@@ -50,7 +50,7 @@ Stopping it during a job cancels the tests. If you start it again right away, it
 While the runner is off, Unity jobs wait in the queue, and GitHub cancels them after 24 hours. Start it yourself with `D:\actions-runner\run.cmd` if you open a pull request on the website, push to an older one, or make a release.
 
 > [!WARNING]
-> The runner runs code from pull requests on this PC, and the repo is public, so a stranger can open one. GitHub asks for approval before it runs the first one from a new person. Read all of the code before you approve it.
+> The runner runs code from pull requests on this PC, and the repo is public, so a stranger can open one. GitHub waits for our approval before it runs any pull request from outside the project. Read all of the code before you approve it. The setting is **Settings > Actions > General > Approval for running fork pull request workflows from contributors**. Keep it on **Require approval for all external contributors**.
 
 ### Set it up
 
