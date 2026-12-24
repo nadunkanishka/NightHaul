@@ -66,14 +66,14 @@ Every animal is a chubby toy: cute, simple and a little wrong in a dark forest. 
 - **Shape.** Big round head, fat body, short stubby legs. Few parts, all rounded.
 - **Face.** Small black dot eyes set wide apart. A muzzle or beak is one simple shape. A sleeping animal has two short lines for eyes.
 - **Colour.** Two to four flat colours each, with large, clear patches. No fur or feather texture.
-- **Surface.** Matt, like soft vinyl. The golden duck is the exception: it shines, so dents show.
+- **Surface.** Matt, like soft vinyl. The duck's sunglasses, gold chain and swim ring are the exceptions: they shine. Its dents show as flat, bent panels.
 - **Low-poly.** Keep the round outline, but let the flat faces show, so the animals match the rest of the game.
 
 | Animal | Look |
 |--------|------|
 | Livestock: cow | White with black patches, wide pink muzzle, short horns, a tuft of hair |
 | Livestock: bull | Orange-brown, cream muzzle and chest patch, long dark horns |
-| Giant golden duck | Round head on a round body, wide flat beak, tiny feet, sleepy line eyes |
+| Giant golden duck | Yellow bath toy with a round head and body and a plump orange beak. Blue bucket hat, black sunglasses over its eyes, gold chain. Sits in a blue swim ring, so no feet show |
 | Snail (later) | Fat body, dot eyes on short stalks, one big round shell |
 | Teddy bear (later) | Tall rounded body, tiny ears, stubby arms, sleepy line eyes |
 
