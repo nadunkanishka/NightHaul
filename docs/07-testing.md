@@ -42,7 +42,12 @@ Only files that Git tracks are checked, so run `git add` first.
 | PlayMode test | Checks |
 |---------------|--------|
 | `FirstSceneOpensWithACamera` | The first scene in the build list opens and has a camera |
+| `DriveInto` | A test truck drives at each nature model at 36 km/h. Solid ones stop it, and soft plants do not slow it |
+| `SceneHasEveryModelAndCanBeDriven` | `NatureTest` has all 150 models, and the W key drives the truck |
 
-There are no EditMode tests yet.
+| EditMode test | Checks |
+|---------------|--------|
+| `All150ModelsAreHere` | No nature model is missing |
+| `ModelIsSetUp` | Each nature model has its material, distance versions, wind data and hit boxes, and stands on the ground |
 
 Next: [Git and releases](08-git-and-releases.md)

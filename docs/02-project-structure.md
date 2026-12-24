@@ -6,8 +6,9 @@
 
 | Folder | What is in it |
 |--------|---------------|
-| `Assets/Scenes` | `SampleScene`, Unity's default scene |
-| `Assets/Scripts` | Game code. Empty for now |
+| `Assets/Models/Nature` | The 150 [nature models](13-nature-models.md) and their material |
+| `Assets/Scenes` | `SampleScene`, Unity's default scene, and `NatureTest`, where you can drive past every nature model |
+| `Assets/Scripts` | Game code. Only the import setup for the nature models for now |
 | `Assets/Tests` | EditMode and PlayMode tests |
 | `Assets/Settings` | URP render settings |
 | `Assets/TutorialInfo`, `Assets/Readme.asset` | Files from Unity's project template. The game does not use them |
@@ -15,6 +16,7 @@
 | `ProjectSettings` | Unity's settings for the project, and its Unity version |
 | `Tools` | `check_project.py`, the project checks that need no Unity, and `pr.cmd`, which opens a pull request |
 | `Tools/Blender/Trucks` | The four [truck models](03-truck-models.md), as Blender files |
+| `Tools/Blender/Nature` | The scripts that build the nature models |
 | `.github/workflows` | The pipeline |
 | `docs` | These guides and the README pictures |
 

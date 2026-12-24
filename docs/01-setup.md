@@ -10,7 +10,7 @@
 | [Git](https://git-scm.com/) and [Git LFS](https://git-lfs.com/) | Any recent version | Everything |
 | [Unity Hub](https://unity.com/download) and Unity | 6000.6.7f1 exactly | Everything |
 | [Visual Studio](https://visualstudio.microsoft.com/) with the **Game development with Unity** workload, or another C# editor | Any recent version | Writing code |
-| [Blender](https://www.blender.org/download/) | 5.2 | Only to open or change the [truck models](03-truck-models.md) |
+| [Blender](https://www.blender.org/download/) | 5.2 | Only to open or change the [truck models](03-truck-models.md) or build the [nature models](13-nature-models.md) again |
 | [Python](https://www.python.org/downloads/) | 3 | Only to run the project checks yourself |
 | [GitHub CLI](https://cli.github.com/) | Any recent version | Opening pull requests, and the runner PC |
 
