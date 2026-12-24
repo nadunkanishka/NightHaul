@@ -1,6 +1,6 @@
 """Build the single-item loads for the lowboy trailer, and the livestock.
 
-Run:  blender -b --factory-startup -P Tools/Blender/build_cargo.py
+Run:  blender -b --factory-startup -P Tools/Blender/build_cargo.py [-- Cargo_Name ...]
 Run build_truck.py first: the previews use the truck and trailer models.
 
 Outputs:
@@ -32,16 +32,20 @@ import sys
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import common as c  # noqa: E402
+import skin as sk  # noqa: E402
+from skin import Skin  # noqa: E402
 
 TRI_BUDGET = 9000                 # one load: cab + lowboy + load stay under 65,000
 LIVESTOCK = ("Cargo_Cow", "Cargo_Bull")
 ANIMAL_TRI_BUDGET = 3500          # three animals leave about 15,000 for their pen trailer
 MAX_SIZE = (2.50, 7.30, 3.40)     # x, y, z: lowboy deck, and level with the cab's top
+REBUILT = ("Cargo_Gnome",)         # in the smooth style: joints and hit boxes are checked
 STALL_SIZE = (2.20, 2.90, 3.40)   # x, y, z: one stall of the pen trailer
 RAIL_X, RAIL_Z = 1.335, 0.035     # lowboy side rail, seen from CargoMount
 
@@ -456,68 +460,128 @@ def smile(b, center, radius, width, drop, thick, mat):
 
 
 def build_gnome(name):
-    """Fat garden gnome on a round of lawn. He waves, and never stops smiling."""
+    """Fat garden gnome on a round of lawn. He waves, and never stops smiling.
+    Coat with belt, head, beard, hat and each arm are one continuous skin apiece."""
     root = c.empty(name, size=1.0)
     b = c.MeshBuilder()
-    b.lathe((0, 0, 0), "Z", [(0.98, 0, "Lawn"), (1.02, 0.05, "Lawn"), (0.98, 0.13, "Lawn"), (0, 0.15, "Lawn")],
-            24, cap_start="Lawn", sharp_angle=60)
+    b.lathe((0, 0, 0), "Z", [(0.95, 0, "Lawn"), (1.01, 0.03, "Lawn"), (1.03, 0.08, "Lawn"), (0.99, 0.13, "Lawn"),
+                             (0.90, 0.15, "Lawn"), (0, 0.17, "Lawn")], 32, cap_start="Lawn", sharp_angle=60)
+    boots = Skin()
     for s in (1, -1):
-        ball(b, (s * 0.38, -0.42, 0.30), (0.34, 0.50, 0.25), "Boot", 14, 8)
-    deep = (1, 0.84, 1)
-    b.lathe((0, 0, 0), "Z", [(0.74, 0.12, "GnomeBlue"), (0.88, 0.28, "GnomeBlue"), (0.99, 0.55, "GnomeBlue"),
-                             (0.99, 0.80, "GnomeBlue"), (0.93, 1.05, "GnomeBlue"), (0.81, 1.28, "GnomeBlue"),
-                             (0.62, 1.48, "GnomeBlue"), (0.38, 1.60, "GnomeBlue"), (0, 1.64, "GnomeBlue")],
-            24, cap_start="GnomeBlue", scale=deep)
-    b.lathe((0, 0, 0), "Z", [(0.97, 0.62, "Black"), (1.03, 0.64, "Black"), (1.03, 0.82, "Black"), (0.96, 0.84, "Black")],
-            24, scale=deep)
-    for lo, hi, y, mat in ((0.0, 0.17, 0.90, "Gold"), (0.0, 0.10, 0.915, "Black")):   # buckle
-        b.box((-hi, -y, 0.73 - hi * 0.9), (hi, -0.80, 0.73 + hi * 0.9), mat, bevel=0.02)
-    body = b.to_object("Body", root)
+        boots.add(sk.ellipsoid((s * 0.38, -0.52, 0.31), (0.31, 0.40, 0.21)))
+        boots.add(sk.limb([(s * 0.38, -0.30, 0.30), (s * 0.40, -0.15, 0.55)], [0.23, 0.26]), 0.12)
+        boots.add(sk.ellipsoid((s * 0.38, -0.50, 0.17), (0.33, 0.42, 0.06)), 0.03)           # sole
+    boots.mesh(b, "Boot", 0.035, 560, [(lambda p: p[:, 2] - 0.205, "Black")])
+
+    deep = (1, 0.84)
+    coat = Skin().add(sk.lathe([(0.74, 0.20), (0.90, 0.26), (0.98, 0.50), (1.0, 0.72), (0.93, 1.05), (0.81, 1.28),
+                                (0.62, 1.48), (0.38, 1.60)], scale=deep, round=0.02))
+    coat.add(sk.ellipsoid((0, -0.10, 0.80), (0.96, 0.82, 0.46)), 0.2)                         # belly
+    coat.add(sk.lathe([(0.86, 0.27), (0.95, 0.27), (0.95, 0.33), (0.86, 0.33)], scale=deep, round=0.03), 0.05)   # hem
+    for s, x, y, z, out in ((1, 0.74, -0.01, 1.35, (0.9, -0.05, 1.38)), (-1, -0.74, -0.05, 1.29, (-0.90, -0.14, 1.20))):
+        coat.add(sk.limb([(x * 0.7, y, z), (x, y, z), out], [0.27, 0.25, 0.225]), 0.14)       # shoulder seams
+    plain = coat.ops[:]
+
+    def cloth(p):                         # the coat before the belt goes on
+        d = np.full(len(p), 1e3)
+        for op in plain:
+            d = op(d, p)
+        return d
+    band = lambda p, h: np.abs(p[:, 2] - 0.74) - h
+    coat.bend(lambda d, p: sk.smin(d, -sk.smin(0.045 - cloth(p), -band(p, 0.105), 0.03), 0.01))
+    for z in (1.02, 1.24):                                                                   # buttons
+        y = -0.80 if z < 1.1 else -0.70
+        coat.add(sk.ellipsoid((0, y, z), (0.055, 0.05, 0.055)), 0.01)
+    coat.mesh(b, "GnomeBlue", 0.03, 1900, [
+        (lambda p: np.maximum(band(p, 0.112), 0.012 - cloth(p)), "Black")])
+    buckle = Skin().add(sk.box((-0.19, -1.01, 0.56), (0.19, -0.90, 0.92), 0.035))
+    buckle.cut(sk.box((-0.11, -1.2, 0.645), (0.11, -0.8, 0.835), 0.03), 0.02)
+    buckle.add(sk.limb([(-0.15, -0.995, 0.74), (0.06, -1.0, 0.74)], [0.022, 0.018]), 0.01)   # tongue
+    buckle.mesh(b, "Gold", 0.02, 420)
+    b.to_object("Body", root)
 
     neck = (0, 0, 1.52)
     h = c.MeshBuilder()
-    beard = c.MeshBuilder()
-    for x, y, z, q in ((0, -0.36, 1.58, (0.56, 0.32, 0.34)), (0, -0.62, 1.28, (0.42, 0.28, 0.38)),
-                       (0, -0.80, 1.02, (0.22, 0.17, 0.24)), (0.44, -0.20, 1.72, (0.20, 0.26, 0.30)),
-                       (-0.44, -0.20, 1.72, (0.20, 0.26, 0.30))):
-        ball(beard, (x, y, z), q, "White", 16, 10)
-    h.merge(fuse(beard, "White", 0.04, 0.10))
-    ball(h, (0, -0.02, 1.86), (0.60, 0.57, 0.58), "Skin", 20, 12)
+    face = Skin().add(sk.ellipsoid((0, -0.02, 1.86), (0.60, 0.57, 0.56)))
     for s in (1, -1):
-        ball(h, (s * 0.60, 0.02, 1.84), (0.10, 0.13, 0.17), "Skin", 10, 6)
-        ball(h, (s * 0.23, -0.555, 1.97), (0.065, 0.04, 0.085), "Black", 10, 6)
-        ball(h, (s * 0.215, -0.592, 2.0), (0.02, 0.015, 0.025), "White", 6, 4)
-        ball(h, (s * 0.36, -0.49, 1.83), (0.12, 0.05, 0.085), "Blush", 10, 6)
-        sweep(h, [(s * 0.03, -0.70, 1.74), (s * 0.20, -0.72, 1.74), (s * 0.38, -0.64, 1.70), (s * 0.52, -0.50, 1.76)],
-              [0.09, 0.125, 0.09, 0.02], "White", 8)                                       # moustache
-    ball(h, (0, -0.68, 1.86), (0.16, 0.16, 0.15), "Blush", 12, 8)
-    # open smile, proud of the beard so the moustache sits on its top edge
-    ball(h, (0, -0.70, 1.60), (0.17, 0.11, 0.13), "Black", 16, 8)
-    ball(h, (0, -0.755, 1.535), (0.10, 0.07, 0.05), "Blush", 12, 6)
-    m = Matrix.Translation((0, 0.02, 2.14)) @ Matrix.Rotation(math.radians(-9), 4, "X")
-    torus(h, m, 0.55, 0.10, "GnomeRed", 24, 8)
-    sweep(h, [(0, 0.02, 2.12), (0, 0.03, 2.30), (0, 0.06, 2.55), (0.02, 0.10, 2.80), (0.09, 0.15, 3.02),
-              (0.22, 0.20, 3.17), (0.38, 0.23, 3.19), (0.50, 0.24, 3.08), (0.55, 0.24, 2.97)],
-          [0.57, 0.53, 0.43, 0.33, 0.24, 0.18, 0.13, 0.09, 0.05], "GnomeRed", 20)
+        face.add(sk.ellipsoid((s * 0.60, 0.02, 1.84), (0.11, 0.09, 0.17)), 0.06)              # ears
+        face.cut(sk.ellipsoid((s * 0.655, -0.07, 1.85), (0.06, 0.05, 0.10)), 0.04)
+        face.add(sk.ellipsoid((s * 0.33, -0.46, 1.81), (0.15, 0.10, 0.12)), 0.08)             # cheeks
+        face.cut(sk.ellipsoid((s * 0.22, -0.60, 1.985), (0.09, 0.06, 0.11)), 0.05)            # eye sockets
+    face.add(sk.ellipsoid((0, -0.63, 1.85), (0.155, 0.16, 0.14)), 0.06)
+    blush = [sk.ellipsoid((s * 0.36, -0.52, 1.81), (0.11, 0.14, 0.085)) for s in (1, -1)]
+    face.mesh(h, "Skin", 0.035, 850, [(f, "Blush") for f in blush]
+              + [(sk.ellipsoid((0, -0.68, 1.85), (0.165, 0.155, 0.150)), "Blush")])
+    for s in (1, -1):
+        eye = Skin().add(sk.ellipsoid((s * 0.215, -0.525, 1.985), (0.075, 0.055, 0.095)))
+        eye.mesh(h, "Black", 0.014, 110, [(sk.ellipsoid((s * 0.19, -0.585, 2.022), (0.024, 0.03, 0.028)), "White")])
+
+    beard = Skin()
+    for x, y, z, q in ((0, -0.36, 1.58, (0.56, 0.32, 0.34)), (0, -0.62, 1.30, (0.42, 0.28, 0.38)),
+                       (0, -0.82, 1.02, (0.20, 0.15, 0.26)), (0.46, -0.20, 1.74, (0.18, 0.24, 0.34)),
+                       (-0.46, -0.20, 1.74, (0.18, 0.24, 0.34))):
+        beard.add(sk.ellipsoid((x, y, z), q), 0.16)
+    # combed locks: shallow grooves fanning down from the mouth
+    beard.bend(lambda d, p: d + 0.014 * np.cos(13 * np.arctan2(p[:, 0], 2.05 - p[:, 2]) * 2) * np.clip((1.62 - p[:, 2]) * 3, 0, 1))
+    mouth = sk.ellipsoid((0, -0.80, 1.60), (0.17, 0.17, 0.115))
+    beard.cut(mouth, 0.04)
+    for s in (1, -1):
+        beard.add(sk.limb([(s * 0.02, -0.76, 1.735), (s * 0.18, -0.79, 1.745), (s * 0.36, -0.70, 1.70),
+                           (s * 0.50, -0.54, 1.76), (s * 0.57, -0.45, 1.86)], [0.07, 0.10, 0.085, 0.05, 0.02]), 0.03)
+    beard.mesh(h, "White", 0.03, 1350, [(sk.ellipsoid((0, -0.80, 1.60), (0.178, 0.178, 0.123)), "Black")])
+    tongue = Skin().add(sk.ellipsoid((0, -0.70, 1.535), (0.105, 0.09, 0.045)))
+    tongue.mesh(h, "Blush", 0.02, 90)
+
+    hat = Skin().add(sk.limb([(0, 0.02, 2.16), (0, 0.03, 2.34), (0, 0.06, 2.56), (0.02, 0.10, 2.80), (0.09, 0.15, 3.00),
+                              (0.22, 0.20, 3.13), (0.38, 0.23, 3.14), (0.50, 0.24, 3.03), (0.55, 0.24, 2.90)],
+                             [0.555, 0.52, 0.42, 0.32, 0.235, 0.18, 0.135, 0.10, 0.075]))
+    m = Matrix.Translation((0, 0.02, 2.17)) @ Matrix.Rotation(math.radians(-9), 4, "X")
+    tilt = np.array(m.inverted())
+
+    def brim(p):
+        q = p @ tilt[:3, :3].T + tilt[:3, 3]
+        return np.hypot(np.hypot(q[:, 0], q[:, 1]) - 0.575, q[:, 2] * 0.85) - 0.095
+    hat.bend(lambda d, p: -sk.smin(-d, p @ tilt[2, :3] + tilt[2, 3] + 0.05, 0.02))            # open below the brim
+    hat.add((brim, np.array((-0.7, -0.7, 2.0)), np.array((0.7, 0.75, 2.4))), 0.05)
+    for z in (2.56, 2.80):                                                                   # soft folds
+        hat.bend(lambda d, p, z=z: d + 0.028 * np.exp(-((p[:, 2] - z + 0.12 * p[:, 0]) / 0.045) ** 2))
+    hat.mesh(h, "GnomeRed", 0.035, 950)
     h.to_object("Head", root, origin=neck)
-    for s, side, path in ((1, "L", [(0.66, 0, 1.34), (0.90, -0.05, 1.40), (1.02, -0.10, 1.56), (1.05, -0.12, 1.76)]),
-                          (-1, "R", [(-0.66, 0, 1.34), (-0.92, -0.16, 1.18), (-0.93, -0.48, 1.03), (-0.72, -0.76, 1.02)])):
+
+    for s, side, path, thumb in (
+            (1, "L", [(0.70, 0, 1.36), (0.92, -0.05, 1.41), (1.03, -0.10, 1.57), (1.05, -0.12, 1.78)], (-0.19, -0.05, 0.05)),
+            (-1, "R", [(-0.70, -0.03, 1.31), (-0.93, -0.17, 1.17), (-0.98, -0.50, 1.04), (-0.82, -0.86, 1.04)], (0.03, 0.04, 0.20))):
         a = c.MeshBuilder()
-        sweep(a, path, [0.20, 0.20, 0.18, 0.165], "GnomeBlue", 12)
         end = Vector(path[-1])
         d = (end - Vector(path[-2])).normalized()
-        sweep(a, [end - d * 0.02, end + d * 0.07], [0.19, 0.19], "White", 12)               # cuff
-        ball(a, end + d * 0.18, (0.15, 0.15, 0.16), "Boot", 12, 8)
-        ball(a, end + d * 0.14 + Vector((-s * 0.12, -0.04, 0.04)), (0.06, 0.06, 0.08), "Boot", 8, 6)
+        arm = Skin().add(sk.limb(path, [0.185, 0.20, 0.19, 0.18]))
+        ring = np.array(d.to_track_quat("Z", "Y").to_matrix())
+        mid = np.array(end + d * 0.05)
+
+        def cuff(p, ring=ring, mid=mid):
+            q = (p - mid) @ ring
+            return np.hypot(np.maximum(np.abs(np.hypot(q[:, 0], q[:, 1]) - 0.10) - 0.05, 0),
+                            np.maximum(np.abs(q[:, 2]) - 0.02, 0)) - 0.065
+        arm.add((cuff, mid - 0.3, mid + 0.3), 0.02)
+        hand = Skin().add(sk.ellipsoid(end + d * 0.21, (0.155, 0.155, 0.165)))
+        hand.add(sk.limb([end + d * 0.15, end + d * 0.20 + Vector(thumb)], [0.08, 0.062]), 0.03)
+        arm.add((hand, hand.lo, hand.hi), 0.015)
+        arm.mesh(a, "GnomeBlue", 0.03, 600, [(lambda p, cuff=cuff: cuff(p) - 0.008, "White"),
+                                             (lambda p, mid=mid, dd=np.array(d): 0.082 - (p - mid) @ dd, "Boot")])
         a.to_object(f"Arm_{side}", root, origin=path[0])
     st = c.MeshBuilder()
-    tie_downs(st, [(-1.15, (0.78, -0.52, 0.73)), (1.15, (0.78, 0.52, 0.73))])
+    tie_downs(st, [(-1.15, (0.80, -0.52, 0.74)), (1.15, (0.80, 0.52, 0.74))])
     st.to_object("Straps", root)
-    c.convex_collider("Collider_Body", [(p, p) for q, z in ((1.0, 0), (1.0, 0.8), (0.60, 1.5))
-                                        for p in ((q * math.cos(a), q * 0.9 * math.sin(a), z)
-                                                  for a in (math.pi * i / 6 for i in range(12)))], root)
-    c.convex_collider("Collider_Head", slices((0, -0.02, 1.95), (0.62, 0.60, 0.50))
-                      + [((-0.10, 0.05, 2.75), (0.30, 0.25, 3.15))], root)
+    ring12 = lambda r, z, y=0.0, deep=0.88: [(r * math.cos(a), y + r * deep * math.sin(a), z)
+                                             for a in (math.pi * i / 6 for i in range(12))]
+    c.hull_collider("Collider_Body", ring12(1.02, 0, deep=1) + ring12(1.04, 0.72) + ring12(0.92, 1.2)
+                    + [(x, y, 1.52) for x in (0.90, -0.90) for y in (0.12, -0.2)] + ring12(0.60, 1.6), root)
+    c.hull_collider("Collider_Head", ring12(0.55, 1.45, -0.16, 1) + ring12(0.70, 1.9, -0.06, 1.0) + ring12(0.68, 2.2, 0, 1)
+                    + [(x, -0.93, z) for x, z in ((0.32, 1.45), (-0.32, 1.45), (0.12, 0.85), (-0.12, 0.85))], root)
+    c.hull_collider("Collider_Hat", ring12(0.66, 2.2, 0.02, 1) + ring12(0.33, 2.8, 0.10, 1) + ring12(0.12, 3.24, 0.2, 1)
+                    + [(0.62, 0.2, 2.85), (0.62, 0.3, 2.85), (0.60, 0.25, 3.1), (0.38, 0.22, 3.3)], root)
+    c.convex_collider("Collider_Arm_L", slices((0.92, -0.05, 1.45), (0.24, 0.22, 0.24)) + slices((1.05, -0.12, 1.99), (0.18, 0.18, 0.18)), root)
+    c.convex_collider("Collider_Arm_R", slices((-0.95, -0.25, 1.15), (0.22, 0.26, 0.24)) + slices((-0.70, -1.05, 1.06), (0.18, 0.18, 0.20)), root)
     return root
 
 
@@ -866,9 +930,14 @@ def rig(cargo):
 
 def build_models():
     for name, build in CARGO:
+        if c.only() and name not in c.only():
+            continue
         c.reset_scene()
         root = build(name)
         check_size(root)
+        if name in REBUILT:
+            c.check_joints(root)
+            c.check_hitbox(root, 0.12)
         tris = c.visible_tris(root)
         budget = ANIMAL_TRI_BUDGET if name in LIVESTOCK else TRI_BUDGET
         print(f"TRIS {name}={tris} budget={budget}")
@@ -963,6 +1032,8 @@ def preview_rig(name, night):
 
 def main():
     build_models()
+    if c.only():
+        return
     names = [name for name, _ in CARGO]
     preview_lineup(names[:4], "cargo_lineup.png")
     preview_lineup(names[4:8], "cargo_lineup_2.png")
