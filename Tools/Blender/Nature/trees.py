@@ -155,7 +155,8 @@ def leafy(a, spec, kind):
     a.late.append(snow)
 def curtain(n, R, z, lo, hi, seed, at, dome):
     """Willow crown: a low dome with hanging strands, hollow underneath."""
-    g = np.random.default_rng(seed); st = []; o = np.array([*at, 0], 'f4'); D = ((0, 0, z+.15 if dome == 1.75 else z+.2), (R*1.06, R*1.02 if dome == 1.75 else R, dome)) if dome != 1.0 or R != 1.75 else ((0, 0, z+.2), (1.7, 1.7, 1.0))
+    g = np.random.default_rng(seed); st = []; o = np.array([*at, 0], 'f4'); tall, low = math.isclose(dome, 1.75), math.isclose(dome, 1.0) and math.isclose(R, 1.75)
+    D = ((0, 0, z+.2), (1.7, 1.7, 1.0)) if low else ((0, 0, z+.15 if tall else z+.2), (R*1.06, R*1.02 if tall else R, dome))
     for i in range(n):
         t = i*6.283/n+g.uniform(-.12, .12); L = g.uniform(lo, hi); d = np.array([math.cos(t), math.sin(t)]); q = R*g.uniform(.94, 1.06); w = min(1, R/2.3+.1)
         st.append(curve([(*d*q*.16, z+dome*.72, .42*w), (*d*q*.66, z+dome*.45, .56*w), (*d*q*.98, z-.35, .52*w), (*d*q*1.10, z-L*.55, .42*w), (*d*q*1.04, z-L, .10)], 3))
