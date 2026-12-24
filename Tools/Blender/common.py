@@ -5,10 +5,12 @@ The FBX export maps this to Unity: Y up, models face +Z.
 """
 import math
 import os
+import sys
 
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 TOOLS_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_DIR = os.path.normpath(os.path.join(TOOLS_DIR, "..", ".."))
@@ -229,7 +231,7 @@ class MeshBuilder:
         # the mesh's first material
         res = bmesh.ops.bevel(
             self.bm, geom=list(verts) + edges, offset=width,
-            offset_type="OFFSET", segments=BEVEL_SEGMENTS, profile=0.5,
+            offset_type="OFFSET", segments=BEVEL_SEGMENTS if width > 0.02 else 1, profile=0.5,
             affect="EDGES", clamp_overlap=True, material=self._mat_index(mat))
         for f in res["faces"]:
             f.smooth = True
@@ -374,6 +376,37 @@ class MeshBuilder:
         self.lathe((p0 + p1) / 2, rot, [(radius, -h, mat), (r1, h, mat)],
                    segments, cap_start=mat, cap_end=mat)
 
+    def pipe(self, points, radii, mats, segments=12, bend=0.0, turns=4):
+        """One bent tube through points. bend rounds each corner by that radius;
+        radii and mats are one value or one per point (a mat covers what follows)."""
+        pts = [Vector(p) for p in points]
+        radii = [radii] * len(pts) if isinstance(radii, (int, float)) else list(radii)
+        mats = [mats] * len(pts) if isinstance(mats, str) else list(mats)
+        path = [(pts[0], radii[0], mats[0])]
+        for i in range(1, len(pts) - 1):
+            a, b, c = pts[i - 1:i + 2]
+            u, w = (a - b), (c - b)
+            if bend and u.normalized().dot(w.normalized()) > -0.99:
+                cut = min(bend, 0.48 * u.length, 0.48 * w.length)
+                p0, p1 = b + u.normalized() * cut, b + w.normalized() * cut
+                path += [(p0.lerp(b, t).lerp(b.lerp(p1, t), t), radii[i], mats[i])
+                         for t in (k / turns for k in range(turns + 1))]
+            else:
+                path.append((b, radii[i], mats[i]))
+        path.append((pts[-1], radii[-1], mats[-1]))
+        rings, up = [], None
+        for i, (p, rad, _) in enumerate(path):
+            t = (path[min(i + 1, len(path) - 1)][0] - path[max(i - 1, 0)][0]).normalized()
+            up = t.orthogonal().normalized() if up is None else (up - t * up.dot(t)).normalized()
+            side = t.cross(up)
+            rings.append([self.bm.verts.new(p + rad * (math.cos(a) * up + math.sin(a) * side))
+                          for a in (2 * math.pi * k / segments for k in range(segments))])
+        for (_, _, mat), r0, r1 in zip(path, rings, rings[1:]):
+            self._tag([self.bm.faces.new((r0[k], r0[(k + 1) % segments], r1[(k + 1) % segments], r1[k]))
+                       for k in range(segments)], mat, smooth=True)
+        self._tag([self.bm.faces.new(rings[0][::-1])], mats[0])
+        self._tag([self.bm.faces.new(rings[-1])], mats[-1])
+
     def block(self, matrix, size, mat):
         """Unit cube scaled to size (x, y, z), then moved by matrix."""
         verts = bmesh.ops.create_cube(self.bm, size=1.0)["verts"]
@@ -444,8 +477,10 @@ class MeshBuilder:
         if recalc:
             bmesh.ops.recalc_face_normals(self.bm, faces=self.bm.faces)
         me = bpy.data.meshes.new(name)
+        normals = loop_normals(self.bm)
         self.bm.to_mesh(me)
         self.bm.free()
+        me.normals_split_custom_set(normals)
         for m in self.mats:
             me.materials.append(material(m))
         ob = bpy.data.objects.new(name, me)
@@ -453,6 +488,136 @@ class MeshBuilder:
         ob.location = origin
         ob.parent = parent
         return ob
+
+
+def loop_normals(bm, crease=55.0):
+    """Shading normals, one per face corner. Skins bring their own. On other smooth
+    faces the big neighbours decide (up to the crease angle), so a rounded edge runs
+    into the flat panels beside it without a visible line."""
+    layer = bm.verts.layers.float_vector.get("skin_normal")
+    bm.normal_update()
+    area = {f: f.calc_area() for f in bm.faces}
+    limit = math.cos(math.radians(crease))
+    out = []
+    for f in bm.faces:
+        for v in f.verts:
+            if layer and v[layer].length_squared > 0.5:
+                out.append(v[layer].normalized())
+            elif f.smooth:
+                n = sum((g.normal * area[g] for g in v.link_faces if g.normal.dot(f.normal) > limit), Vector())
+                out.append(n.normalized() if n.length_squared > 0 else f.normal.copy())
+            else:
+                out.append(f.normal.copy())
+    return out
+
+
+def top(up, i):
+    """Root of i in a union-find list."""
+    while up[i] != i:
+        up[i] = up[up[i]]
+        i = up[i]
+    return i
+
+
+def piece_of(ob):
+    """Vertices of a mesh object in root space, grouped into connected pieces."""
+    me = ob.data
+    up = list(range(len(me.vertices)))
+    for e in me.edges:
+        up[top(up, e.vertices[0])] = top(up, e.vertices[1])
+    out = {}
+    for i, v in enumerate(me.vertices):
+        out.setdefault(top(up, i), []).append(ob.matrix_world @ v.co)
+    return list(out.values())
+
+
+def _all_pieces(objs):
+    """[(object name, points)] and a BVH tree for every connected piece of objs."""
+    pieces, tris = [], []
+    for ob in objs:
+        me = ob.data
+        me.calc_loop_triangles()
+        own = {}
+        for pts in piece_of(ob):
+            for p in pts:
+                own[tuple(p)] = len(pieces)
+            pieces.append((ob.name, pts))
+            tris.append(([], []))
+        for t in me.loop_triangles:
+            vs = [ob.matrix_world @ me.vertices[i].co for i in t.vertices]
+            pv, pt = tris[own[tuple(vs[0])]]
+            pt.append(tuple(range(len(pv), len(pv) + 3)))
+            pv += vs
+    return pieces, [BVHTree.FromPolygons(v, t) for v, t in tris]
+
+
+def check_joints(root, reach=0.006, loose=()):
+    """No part may hang in the air: every piece must touch another one."""
+    bpy.context.view_layer.update()
+    pieces, trees = _all_pieces([o for o in hierarchy(root) if o.type == "MESH" and o.name not in loose
+                                 and not o.name.startswith("Collider")])
+    box = [([min(p[i] for p in q) - reach for i in range(3)], [max(p[i] for p in q) + reach for i in range(3)])
+           for _, q in pieces]
+    up = list(range(len(pieces)))
+    for i in range(len(pieces)):
+        for j in range(i):
+            if top(up, i) == top(up, j) or any(box[i][0][k] > box[j][1][k] or box[j][0][k] > box[i][1][k] for k in range(3)):
+                continue
+            if trees[i].overlap(trees[j]) or any(
+                    trees[b].find_nearest(p, reach)[0] is not None
+                    for a, b in ((i, j), (j, i)) for p in pieces[a][1]):
+                up[top(up, i)] = top(up, j)
+    groups = {}
+    for i, (name, pts) in enumerate(pieces):
+        groups.setdefault(top(up, i), []).append((name, tuple(round(sum(p[k] for p in pts) / len(pts), 2) for k in range(3))))
+    groups = sorted(groups.values(), key=len)
+    if os.environ.get("PIECES"):
+        for name, pts in pieces:
+            print("PIECE", name, len(pts), [tuple(round(f(p[k] for p in pts), 2) for k in range(3)) for f in (min, max)])
+    print(f"JOINTS {root.name}: {len(pieces)} pieces, {len(groups) - 1} loose groups")
+    assert len(groups) == 1, f"{root.name} has parts hanging in the air: {groups[:-1]}"
+
+
+def check_hitbox(root, slack, skip=(), clear=lambda p: False):
+    """The hit boxes must follow the model: no visible vertex may stick out of them
+    by more than slack metres, and no hit box may stick out of the model by more.
+    skip: objects with no hit box; clear(p): places that have none on purpose."""
+    bpy.context.view_layer.update()
+    seen = [ob.matrix_world @ v.co for ob in hierarchy(root) if ob.type == "MESH"
+            and not ob.name.startswith(("Collider", "Straps") + tuple(skip)) for v in ob.data.vertices]
+    hulls = []
+    for ob in hierarchy(root):
+        if ob.name.startswith("Collider"):
+            bm = bmesh.new()
+            bm.from_mesh(ob.data)
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            bm.transform(ob.matrix_world)
+            bm.normal_update()
+            hulls.append(([(f.normal.copy(), f.calc_center_median()) for f in bm.faces], BVHTree.FromBMesh(bm),
+                          [v.co.copy() for v in bm.verts]))
+            bm.free()
+    worst = (0, None)
+    for p in seen:
+        if clear(p) or any(all((p - q).dot(n) <= slack for n, q in planes) for planes, _, _ in hulls):
+            continue
+        gap = min(tree.find_nearest(p)[3] for _, tree, _ in hulls)
+        worst = max(worst, (gap, tuple(round(k, 2) for k in p)), key=lambda w: w[0])
+    model = BVHTree.FromPolygons(*_soup(root, skip))
+    over = max(((model.find_nearest(p)[3], tuple(round(k, 2) for k in p)) for _, _, vs in hulls for p in vs),
+               key=lambda w: w[0])
+    print(f"HITBOX {root.name}: model out {worst[0]:.2f} at {worst[1]}, box out {over[0]:.2f} at {over[1]}")
+    assert worst[0] <= slack, f"{root.name}: the hit boxes miss {worst[1]} by {worst[0]:.2f} m"
+    assert over[0] <= 2 * slack, f"{root.name}: a hit box corner {over[1]} is {over[0]:.2f} m off the model"
+
+
+def _soup(root, skip):
+    verts, faces = [], []
+    for ob in hierarchy(root):
+        if ob.type == "MESH" and not ob.name.startswith(("Collider", "Straps") + tuple(skip)):
+            n = len(verts)
+            verts += [ob.matrix_world @ v.co for v in ob.data.vertices]
+            faces += [tuple(n + i for i in p.vertices) for p in ob.data.polygons]
+    return verts, faces
 
 
 def mirror_glass(name, center, size, parent, origin=(0, 0, 0), round_segments=0):
@@ -524,6 +689,16 @@ def convex_collider(name, boxes, parent, max_tris=255):
     tris = len(me.polygons)
     assert tris <= max_tris, f"{name}: {tris} tris > {max_tris} (Unity convex limit)"
     return ob
+
+
+def hull_collider(name, points, parent, max_tris=255):
+    """Convex hull of loose points: the close-fitting kind of convex_collider."""
+    return convex_collider(name, [(p, p) for p in points], parent, max_tris)
+
+
+def only():
+    """Model names given after -- on the command line: build just those, no previews."""
+    return sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
 
 def tri_count(objects):

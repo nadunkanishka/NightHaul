@@ -65,7 +65,7 @@ Every animal is a chubby toy: cute, simple and a little wrong in a dark forest. 
 - **Face.** Small black dot eyes set wide apart. A muzzle or beak is one simple shape. A sleeping animal has two short lines for eyes.
 - **Colour.** Two to four flat colours each, with large, clear patches. No fur or feather texture.
 - **Surface.** Matt, like soft vinyl. The duck's sunglasses, gold chain and swim ring are the exceptions: they shine. Its dents show as flat, bent panels.
-- **Low-poly.** Keep the round outline, but let the flat faces show, so the animals match the rest of the game.
+- **Smooth.** Round shapes with soft joints and no flat faces, like the rest of the game. See [Style](05-3d-assets.md#style).
 
 | Animal | Look |
 |--------|------|

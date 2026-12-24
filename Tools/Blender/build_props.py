@@ -1,6 +1,6 @@
 """Build the prop set: forest, rocks and roadside furniture.
 
-Run:  blender -b --factory-startup -P Tools/Blender/build_props.py
+Run:  blender -b --factory-startup -P Tools/Blender/build_props.py [-- Prop_Name ...]
 (build_truck.py and build_roads.py first: the previews use their FBX files)
 
 Outputs (Assets/Art/Models/):
@@ -18,9 +18,9 @@ Outputs (Assets/Art/Models/):
     props_roadside.png, props_night.png
   Tools/Blender/build/props.blend (not in Git): every prop
 
-Style: chunky low poly with plain palette colours and no textures. Nature
-props are flat shaded with big facets and dark, muted greens; faces that look at
-the sky get a lighter shade (leaves, needles, rocks).
+Style: smooth, rounded and chunky, with plain palette colours, no textures and
+dark, muted greens. Props in REBUILT have this look; the others are still flat
+shaded with big facets, and a lighter shade on faces that look at the sky.
 Every prop: root at ground level, Body (mesh), Collider (convex, for a
 Unity MeshCollider, hidden). Bushes, pebbles, grass, mushrooms and ferns
 have no Collider, so the truck can drive through them.
@@ -50,11 +50,12 @@ V = c.Vector
 UP = V((0, 0, 1))
 TRI_BUDGET = 2000                      # per prop, except the tall ones:
 BIG_BUDGET = 5000
+REBUILT = ("Prop_Spruce_A",)            # in the smooth style: joints are checked
 
 
 # --------------------------------------------------------------------------
 # shared builders
-# Nature props are chunky low poly: big flat facets, muted colours, and a
+# Nature props not yet in REBUILT: big flat facets, muted colours, and a
 # lighter shade on faces that look at the sky.
 
 def flat(b):
@@ -278,38 +279,54 @@ def cone(b, rng, z_base, height, radius, sides, mat, twist=0.0):
 # trees
 
 def build_conifer(name, height, radius, tiers, sides, seed, slim=1.0):
-    """Stacked cone tiers on a short visible trunk, like the reference
-    spruces and pines. slim < 1 makes a narrow, tall pine."""
+    """Spruce or pine as one closed surface from the roots to the tip: the trunk
+    flares into roots, and each skirt of drooping branches rolls over its rim and
+    runs back in underneath to where the next one starts. slim < 1 is a narrow pine."""
     rng = random.Random(seed)
     root = c.empty(name, size=1.0)
     b = c.MeshBuilder()
-    r0 = height * 0.025
-    trunk(b, height * 0.5, r0, r0 * 0.5, "PineBark")
-    roots(b, rng, r0, 4, "PineBark")
-    z0 = height * 0.15
-    for k in range(3):                               # dead stubs on the bare trunk
-        a = rng.uniform(0, 6.3)
-        p = V((0, 0, z0 * rng.uniform(0.45, 0.9)))
-        b.tube(p, p + V((math.cos(a), math.sin(a), 0.3)) * rng.uniform(0.3, 0.5), r0 * 0.3,
-               "PineBark", segments=4, radius1=0.015)
-    fuse(b, r0 * 0.06, 500)
-    step = (height - z0) / (tiers + 1.2)
+    r0, z0 = height * 0.028, height * 0.15
+    lean = [rng.uniform(-1, 1) * 0.012 * height for _ in range(2)]
+    segs = 5 * sides                                 # five sides to a branch, so each one is round
+
+    # rings from the ground up: (z, radius, lobes, droop, turn, material of the band above it)
+    lobe = 2 * math.pi / segs
+    rings = [(-0.3, r0 * 2.1, 0.30, 0.0, 0.0, "PineBark"), (r0 * 0.35, r0 * 1.75, 0.26, 0.0, 0.0, "PineBark"),
+             (r0 * 1.6, r0 * 1.12, 0.10, 0.0, 0.0, "PineBark"), (z0 * 1.12, r0 * 0.9, 0.0, 0.0, 0.0, "Needles")]
+    step = (height - z0) / (tiers + 0.9)
     for k in range(tiers):
         t = k / max(1, tiers - 1)
-        r = (radius * (1 - 0.75 * t)) * slim
-        cone(b, rng, z0 + k * step, step * 2.2 if k < tiers - 1 else step * 2.6, r, sides,
-             "Needles", rng.uniform(0, 6.3))
-    flat(b)
-    # sunlit side: faces turned towards a high sun in front-left, so every
-    # tier is half light, half dark, whatever its slope
-    sun = V((-0.45, -0.55, 0.7)).normalized()
-    nd, nl = b._mat_index("Needles"), b._mat_index("NeedlesLight")
-    for f in b.bm.faces:
-        f.normal_update()
-        if f.material_index == nd and f.normal.dot(sun) > 0.55:
-            f.material_index = nl
+        r = radius * (1 - 0.80 * t ** 0.9) * slim * rng.uniform(0.95, 1.05)
+        z, tall = z0 + k * step, step * (1.55 if k < tiers - 1 else 1.9)
+        turn, sag = 2 * lobe * (k % 2), 0.05 * tall + 0.035 * r
+        rings += [(z - 0.03 * tall, r * 0.90, 0.07, sag, turn, "Needles"),           # under the rim
+                  (z + 0.13 * tall, r, 0.07, sag, turn, "NeedlesLight"),             # rounded rim
+                  (z + 0.46 * tall, r * 0.70, 0.04, sag * 0.4, turn, "NeedlesLight")]
+        if k < tiers - 1:
+            rings.append((z + step * 1.06, r * 0.36, 0.0, 0.0, 0.0, "Needles"))      # tucked in under the next
+    top = height
+    loops = []
+    for z, r, wave, sag, turn, _ in rings:
+        h = max(0.0, z / height)
+        loops.append([b.bm.verts.new((
+            lean[0] * h * h + r * (1 + wave * math.cos(sides * (a + turn))) * math.cos(a),
+            lean[1] * h * h + r * (1 + wave * math.cos(sides * (a + turn))) * math.sin(a),
+            z - sag * math.cos(sides * (a + turn)))) for a in (lobe * i for i in range(segs))])
+    tip = b.bm.verts.new((*lean, top))
+    for (*_, mat), lo, hi in zip(rings, loops, loops[1:]):
+        b._tag([b.bm.faces.new((lo[i], lo[(i + 1) % segs], hi[(i + 1) % segs], hi[i])) for i in range(segs)],
+               mat, smooth=True)
+    b._tag([b.bm.faces.new((loops[-1][i], loops[-1][(i + 1) % segs], tip)) for i in range(segs)], "Needles", smooth=True)
+    b._tag([b.bm.faces.new(loops[0][::-1])], "PineBark")
+    # round everywhere, rims too: every corner takes the average of the faces around it
+    bmesh.ops.recalc_face_normals(b.bm, faces=b.bm.faces)
+    layer = b.bm.verts.layers.float_vector.new("skin_normal")
+    for v in b.bm.verts:
+        v.normal_update()
+        v[layer] = v.normal
     b.to_object("Body", root)
-    c.convex_collider("Collider", [((-r0, -r0, 0), (r0, r0, height * 0.5))], root)
+    ring = lambda r, z: [(r * math.cos(a), r * math.sin(a), z) for a in (math.pi * i / 4 for i in range(8))]
+    c.hull_collider("Collider", ring(r0 * 1.7, 0) + ring(r0 * 1.1, r0 * 1.6) + ring(r0 * 0.9, height * 0.5), root)
     return root
 
 
@@ -1046,7 +1063,7 @@ def build_sign_curve(name):
 
 
 PROPS = [
-    ("Prop_Spruce_A", lambda n: build_conifer(n, 13.0, 3.4, 9, 9, 1)),
+    ("Prop_Spruce_A", lambda n: build_conifer(n, 13.0, 3.4, 6, 6, 1)),
     ("Prop_Spruce_B", lambda n: build_conifer(n, 8.0, 2.4, 7, 8, 2)),
     ("Prop_Pine_Tall", lambda n: build_conifer(n, 15.0, 2.6, 11, 8, 4, slim=0.75)),
     ("Prop_Oak_Large", lambda n: build_broadleaf(n, 11.0, 4.2, 11)),
@@ -1136,14 +1153,21 @@ def roadside_scene():
 
 def main():
     for name, build in PROPS:
+        if c.only() and name not in c.only():
+            continue
         c.reset_scene()
         root = build(name)
+        if name in REBUILT:
+            c.check_joints(root)
         tris = c.visible_tris(root)
         budget = BIG_BUDGET if name in BIG else TRI_BUDGET
         print(f"TRIS {name}={tris} budget={budget}")
         assert tris <= budget, f"{name} over budget: {tris} > {budget}"
         exp = c.expected(root)
         c.check_fbx(c.export_fbx(root, name + ".fbx"), exp)
+
+    if c.only():
+        return
 
     # Daylight sets: the forest, then the roadside furniture from the traffic side.
     for layout, out, lens, cam_at, look in (
