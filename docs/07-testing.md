@@ -42,6 +42,7 @@ Only files that Git tracks are checked, so run `git add` first.
 |---------------|--------|
 | `GearboxTests` (4 tests) | Reverse, shifting up and down, waiting between shifts |
 | `RoadTextureTests` | Every road material has its textures |
+| `CargoModelTests` (5 tests) | Each load has its parts and stands on its base, and the lowboy has a cargo mount |
 | `TrailerPrefabTests` | The egg trailer has its hitch, wheels and 21 egg colliders |
 
 | PlayMode test | Checks |

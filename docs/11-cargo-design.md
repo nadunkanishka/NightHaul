@@ -3,7 +3,7 @@
 [All guides](README.md)
 
 > [!NOTE]
-> **Planned, not built.** This page is the design for cargo, pay and nights. The trailers exist. Loose cargo, jobs, pay, delivery places and scares do not.
+> **Planned, not built.** This page is the design for cargo, pay and nights. The trailers and the duck, milk carton and milk bottle models exist. Loose cargo, jobs, pay, delivery places and scares do not.
 
 ## The idea
 
@@ -93,5 +93,6 @@ How much money, how many loads and how fast the level rises are not decided. Pla
 ## Notes for building it
 
 - **Eggs** are ready first. `build_eggs` in `Tools/Blender/build_truck.py` already makes 21 separate eggs, each with its own convex collider. They need a Rigidbody and a cargo script.
+- **Lowboy loads** come from `Tools/Blender/build_cargo.py`. Put a load's root on the lowboy's `CargoMount`. `Cargo_Duck` (yellow, with a hat, shades, a gold chain and a swim ring), `Cargo_Milk` and `Cargo_MilkBottle` are ready but not in a scene yet. The bottle is an extra that can ride behind the carton. Swap `Cargo_Duck` for `Cargo_Duck_Dented` after a hard hit; both have the same parts.
 - **Logs** are one joined mesh called `Cargo`, and the trailer's single collider fills the whole load space. Split both before logs can fall.
 - **Mass.** The trailer masses in `Assets/Scripts/Editor/DriveTestBuilder.cs` include the load. Loose cargo brings its own mass, so change those to empty masses, then tune the wheel springs and run the rollover tests again.

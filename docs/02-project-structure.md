@@ -6,7 +6,7 @@
 
 | Folder | What is in it | Made by |
 |--------|---------------|---------|
-| `Assets/Art/Models` | FBX models: truck, trailers, road tiles, props | Blender scripts |
+| `Assets/Art/Models` | FBX models: truck, trailers, cargo, road tiles, props | Blender scripts |
 | `Assets/Art/Textures/Roads` | Road and grass textures | Blender scripts |
 | `Assets/Art/Materials` | Cab glass, mud friction | Scene builders |
 | `Assets/Prefabs` | Cab, trailers, road tiles, props | Scene builders |
