@@ -16,6 +16,8 @@ FBX hierarchies (Unity names):
               Cargo (log trailer only, so the load can be hidden or swapped),
               LandingLegs (inner legs and feet, modelled cranked up: move them
               down LEG_UP = 0.30 m to stand on the ground)
+  Trailer_Lowboy  CargoMount: middle of the low deck, where a load from
+              build_cargo.py stands
   Trailer_Eggs  short single-axle stake trailer, a giant egg tray and 21
               comically large eggs: Egg_01..21 (pivot at the egg's base) with
               Collider_Egg_01..21, and Straps (hide them when eggs come
@@ -990,6 +992,7 @@ def build_lowboy():
     c.convex_collider("Collider", [((-1.25, f, 1.24), (1.25, f + 2.7, 1.62))], root)
     c.convex_collider("Collider_Deck", [((-1.33, f + 2.7, 0.52), (1.33, f + 11.4, 0.88))], root)
     c.convex_collider("Collider_Rear", [((-1.30, f + 10.8, 1.12), (1.30, rear, 1.42))], root)
+    c.empty("CargoMount", (0, f + 7.15, 0.85), root)   # middle of the low deck
     return root
 
 

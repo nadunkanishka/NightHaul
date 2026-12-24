@@ -9,6 +9,7 @@ Python scripts in `Tools/Blender/` build every model. They run in Blender 5.2 wi
 | Script | Builds |
 |--------|--------|
 | `build_truck.py` | The cab and the five trailers |
+| `build_cargo.py` | Loads for the lowboy: duck, dented duck, milk carton and milk bottle |
 | `build_roads.py` | 25 road tiles, 2 blend tiles and all road textures |
 | `build_props.py` | Trees, rocks, wood, ground cover and roadside props |
 | `road_textures.py` | Road textures. `build_roads.py` runs it for you |
@@ -23,7 +24,7 @@ Python scripts in `Tools/Blender/` build every model. They run in Blender 5.2 wi
    & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/build_truck.py
    ```
 
-   For the others, change the file name to `build_roads.py` or `build_props.py`. Run `build_props.py` last, because its previews use the other models.
+   For the others, change the file name to `build_cargo.py`, `build_roads.py` or `build_props.py`. Run `build_truck.py` before `build_cargo.py`, and `build_props.py` last, because their previews use the other models.
 3. Look at the new pictures in `Tools/Blender/previews/`.
 4. Open Unity and let it import the models.
 5. [Rebuild the scenes](04-scenes-and-roads.md#rebuild-the-scenes).
@@ -34,11 +35,13 @@ It stops with an error if:
 
 - A model has too many triangles.
 - The exported FBX does not match what was built.
+- A load is too big for the lowboy, or does not stand on its base (`build_cargo.py` only).
 - The truck and trailer would not fit the road (`build_roads.py` only).
 
 | Model | Triangle limit |
 |-------|----------------|
 | Cab plus the biggest trailer | 65,000 |
+| Load for the lowboy | 9,000 |
 | Road tile | 2,500 |
 | Small prop | 2,000 |
 | Tall prop (names in `BIG`) | 5,000 |
@@ -59,6 +62,9 @@ It stops with an error if:
 | Trailer | `Kingpin` | Hitch point |
 | Trailer | `LandingLegs` | Legs that lower when parked |
 | Trailer | `Wheel_` and any name | Wheels |
+| Lowboy trailer | `CargoMount` | Where a load stands |
+| Cargo | `Body`, `Straps` | The load, and straps to hide when it comes loose |
+| Duck | `Hat`, `Glasses` | Separate, so they can fly off |
 | Road tile | `Road`, `End` | Surface, and where the next tile starts |
 | Any | `Collider` and any ending | Turned into a convex collider. `Collider_Door_L` moves with `Door_L` |
 
