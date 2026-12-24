@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <b>A co-op horror game for 1 to 4 players about one truck, one bad road, and a forest that wants its trees back.</b>
+  <b>A co-op horror game for 1 to 4 players about one truck, one bad road, and a forest that wants its things back.</b>
 </p>
 
 <p align="center">
@@ -15,17 +15,32 @@
 
 ## The job is simple
 
-Load the logs at the camp. Drive them through the forest. Reach the sawmill before sunrise.
+Pick a load at the camp. Drive it through the forest. Deliver it before sunrise.
 
-But these logs come from a very old part of the woods, and the forest has noticed they are gone.
+Some nights it is logs. Some nights it is a giant golden duck. Nobody at the camp will say where any of it came from, but it was all taken from deep in the woods, and the forest has noticed it is gone.
 
-On the first night, it is only a fallen branch and a deer that stares for too long. A few nights later, the road you drove an hour ago is not there any more. Then the trees in your mirrors start to look closer.
+At first, it is only a fallen branch and a deer that stares for too long. Keep taking the money, and one night the road you drove an hour ago is not there any more. Then the trees in your mirrors start to look closer.
 
 And one night, the radio answers you in your own voice.
 
 <p align="center">
   <img src="docs/images/night-road.jpg" alt="The loaded log trailer seen from behind, heading into a dark forest" width="100%">
 </p>
+
+## What are we hauling tonight?
+
+The crew votes on a job board. Safe loads pay a little. Strange loads pay a lot, and each one is trouble in its own way:
+
+| Tonight's load | The problem |
+|----------------|-------------|
+| **Logs** | They roll off one by one |
+| **Livestock** | They panic when something is near. Listen to them |
+| **Giant eggs** | They crack on every hard bump |
+| **A giant golden duck** | Far too heavy, far too tall, and it dents |
+| **A giant milk carton** | It sloshes, and pulls the truck with it |
+| **A giant garden gnome** | It moves when nobody is watching |
+
+<sub>Planned. The trailers for logs and eggs are in the game today, but nothing falls off them yet. See the [cargo design](docs/11-cargo-design.md) for the full list.</sub>
 
 ## Your crew
 
@@ -36,19 +51,19 @@ Nobody can do everything. Every job needs the others, and someone always has to 
 | **Driver** | Steers, brakes and keeps the trailer straight | Sees almost nothing past the headlights |
 | **Spotter** | Aims the roof spotlight and calls out danger | Cannot touch the controls |
 | **Navigator** | Reads the paper map and works the CB radio | The map is not always right |
-| **Wrangler** | Winches the truck, clears branches, straps the logs | Works outside. In the dark. Alone. |
+| **Wrangler** | Winches the truck, clears branches, straps the load | Works outside. In the dark. Alone. |
 
 With two players, one drives and the other switches between the remaining three.
 
 ## What makes it scary
 
 - **The truck is heavy.** Mud, steep hills, rotting bridges and a long trailer that wants to jackknife.
-- **The logs are loose.** Drive badly and you leave your pay on the road. Carry fewer and you are faster, but poorer.
+- **The cargo is loose.** Drive badly and you leave your pay on the road. Someone can always walk back for it.
 - **Voices fade with distance.** Walk too far from the truck and your friends turn to static.
 - **The forest is listening.** It learns your friends' voices, and it uses them.
-- **Greed has a price.** Spend your money on better tyres, lights or a chainsaw bumper. Hurt the forest, and it gets angrier.
+- **Greed has a price.** Spend your money on better tyres, lights or a chainsaw bumper. But the more you earn, the more the forest notices you.
 
-Get rich, escape, or stay with the forest forever. There are three ways this ends.
+The nights go on until you get rich, escape, or stay with the forest forever. There are three ways this ends.
 
 <table>
   <tr>

@@ -20,7 +20,7 @@ flowchart LR
     F --> G["Release from main"]
 ```
 
-The game is at the driving prototype stage. Co-op, night lighting, loose logs, roles and scares are planned and not built, so these docs do not cover them.
+The game is at the driving prototype stage. Co-op, night lighting, loose cargo, roles and scares are planned and not built. Guide 11 has the design for cargo and nights. The other guides cover only what exists.
 
 ## Guides
 
@@ -36,6 +36,7 @@ The game is at the driving prototype stage. Co-op, night lighting, loose logs, r
 | 8 | [Git and releases](08-git-and-releases.md) | Branch, open a pull request, release a version |
 | 9 | [Pipeline](09-pipeline.md) | Understand CI and set up the runner PC |
 | 10 | [Troubleshooting](10-troubleshooting.md) | Fix a known problem |
+| 11 | [Cargo design](11-cargo-design.md) | See the plan for cargo, pay, nights and endings |
 
 New here? Read 1, 2 and 6.
 
