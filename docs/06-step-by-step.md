@@ -7,6 +7,7 @@
 - [Add a test](#add-a-test)
 - [Upgrade Unity](#upgrade-unity)
 - [Build a truck again](03-truck-models.md#build-a-truck-again)
+- [Build the nature models again](13-nature-models.md#build-them-again)
 - [Make a release](08-git-and-releases.md#making-a-release)
 - [Set up the runner PC](09-pipeline.md#set-it-up)
 - [Add a decision](12-decisions.md#add-a-decision)

@@ -8,6 +8,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 ### Added
 
 - Four new truck models in a chunky look: a dump truck and a semi, each with 2 seats for single player and 4 for multiplayer. All have full interiors and hit boxes. They are Blender files and not in Unity yet.
+- 150 nature models in the same look as the trucks: trees in green, autumn, snow and dead versions, plants, crops, rocks, stumps and logs. The solid ones stop the truck. They are in a test scene, not in the game yet.
 
 ### Removed
 
