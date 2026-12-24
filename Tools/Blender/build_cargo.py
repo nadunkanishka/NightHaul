@@ -1,4 +1,4 @@
-"""Build the single-item loads that stand on the lowboy trailer.
+"""Build the single-item loads for the lowboy trailer, and the livestock.
 
 Run:  blender -b --factory-startup -P Tools/Blender/build_cargo.py
 Run build_truck.py first: the previews use the truck and trailer models.
@@ -6,7 +6,8 @@ Run build_truck.py first: the previews use the truck and trailer models.
 Outputs:
   Assets/Art/Models/Cargo_Duck.fbx, Cargo_Duck_Dented.fbx, Cargo_Milk.fbx,
                     Cargo_MilkBottle.fbx, Cargo_Gnome.fbx, Cargo_JackBox.fbx,
-                    Cargo_JackBox_Open.fbx, Cargo_Tractor.fbx
+                    Cargo_JackBox_Open.fbx, Cargo_Tractor.fbx, Cargo_Cow.fbx,
+                    Cargo_Bull.fbx
   Tools/Blender/previews/cargo_*.png
   Tools/Blender/build/cargo.blend (not in Git)
 
@@ -18,6 +19,8 @@ FBX hierarchies (Unity names):
   Cargo_JackBox_Open  the popped box, to swap in: adds Jack (clown and spring,
               pivot on the box floor) and stands far above the cab
   Cargo_Tractor also Wheel_FL/FR/RL/RR (pivot at the axle)
+  Cargo_Cow, Cargo_Bull  no Straps: they stand loose in a pen. Also Head, Tail
+              and Leg_FL/FR/RL/RR (pivot at the neck, rump and hips)
   The root sits at the middle of the load's base: put it on the lowboy's
   CargoMount. Cargo_Duck_Dented has the same parts, to swap in after a hit.
 
@@ -36,6 +39,8 @@ sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 import common as c  # noqa: E402
 
 TRI_BUDGET = 9000                 # one load: cab + lowboy + load stay under 65,000
+LIVESTOCK = ("Cargo_Cow", "Cargo_Bull")
+ANIMAL_TRI_BUDGET = 3500          # three animals leave about 15,000 for their pen trailer
 MAX_SIZE = (2.50, 7.30, 3.40)     # x, y, z: lowboy deck, and level with the cab's top
 RAIL_X, RAIL_Z = 1.335, 0.035     # lowboy side rail, seen from CargoMount
 
@@ -714,10 +719,109 @@ def build_tractor(name):
     return root
 
 
+def paint(b, patches, mat):
+    """Colour round patches [(center, radii), ...] of the skin, with clean edges:
+    the vertices next to an edge are pulled onto it, so it does not zigzag."""
+    bmesh.ops.triangulate(b.bm, faces=b.bm.faces[:])
+
+    def depth(p):
+        out = []
+        for i, (center, radii) in enumerate(patches):
+            d = Vector([(p[k] - center[k]) / radii[k] for k in range(3)])
+            wobble = 0.10 * math.sin(3 * math.atan2(d.z, d.y) + 2 * i) + 0.06 * math.sin(5 * math.atan2(d.z, d.y) + i)
+            out.append(d.length - 1 + wobble)
+        return min(out)
+    at = {v: depth(v.co) for v in b.bm.verts}
+    pulls = {}
+    for e in b.bm.edges:
+        p, q = e.verts
+        if at[p] * at[q] < 0:
+            near, far = (p, q) if abs(at[p]) < abs(at[q]) else (q, p)
+            pulls.setdefault(near, []).append(near.co.lerp(far.co, at[near] / (at[near] - at[far])))
+    for v, spots in pulls.items():
+        v.co = sum(spots, Vector()) / len(spots)
+        at[v] = 0.0
+    b._tag([f for f in b.bm.faces if sum(at[v] for v in f.verts) < 0], mat, smooth=True)
+
+
+def build_cattle(name):
+    """Chubby toy cow or bull: big round head, fat body, stubby legs."""
+    root = c.empty(name, size=1.0)
+    bull = name.endswith("Bull")
+    hide = "BullBrown" if bull else "CowWhite"
+    snout = "BullCream" if bull else "CowPink"
+
+    skin = c.MeshBuilder()
+    ball(skin, (0, 0.18, 0.80), (0.57, 0.84, 0.52), hide, 20, 12)
+    ball(skin, (0, -0.48, 0.92), (0.42, 0.42, 0.42), hide, 16, 10)
+    if bull:                                                     # heavy shoulders
+        ball(skin, (0, -0.28, 1.06), (0.58, 0.50, 0.46), hide, 16, 10)
+    b = fuse(skin, hide, 0.05, 0.135)
+    if bull:
+        paint(b, [((0, -0.95, 0.62), (0.30, 0.45, 0.36))], "BullCream")
+    else:
+        paint(b, [((0.55, -0.12, 1.02), (0.42, 0.34, 0.36)), ((0.50, 0.70, 0.80), (0.36, 0.25, 0.30)),
+                  ((-0.52, 0.30, 1.00), (0.44, 0.44, 0.34)), ((-0.45, -0.48, 0.78), (0.28, 0.20, 0.24))], "CowBlack")
+        ball(b, (0, 0.46, 0.33), (0.20, 0.22, 0.12), "CowPink", 10, 5)
+        for x, y in ((0.08, 0.39), (-0.08, 0.39), (0.08, 0.54), (-0.08, 0.54)):
+            ball(b, (x, y, 0.22), (0.035, 0.035, 0.055), "CowPink", 5, 3)
+    b.to_object("Body", root)
+
+    at = Vector((0, -0.92, 1.26 if bull else 1.30))              # middle of the head
+    h = c.MeshBuilder()
+    ball(h, at, (0.41, 0.37, 0.39), hide, 18, 10)
+    if not bull:
+        paint(h, [(at + Vector((0.36, 0.13, 0.22)), (0.27, 0.32, 0.30))], "CowBlack")
+    ball(h, at + Vector((0, -0.29, -0.17)), (0.35, 0.23, 0.22), snout, 16, 8)
+    for s in (1, -1):
+        ball(h, at + Vector((s * 0.13, -0.495, -0.10)), (0.042, 0.025, 0.055), "Boot", 7, 4)
+        ball(h, at + Vector((s * 0.245, -0.292, 0.09)), (0.050, 0.035, 0.068), "Black", 8, 6)
+        ball(h, at + Vector((s * 0.235, -0.325, 0.115)), (0.016, 0.010, 0.020), "White", 5, 3)
+        ear = Matrix.Translation(at + Vector((s * 0.50, 0.02, 0.12))) @ Matrix.Rotation(math.radians(s * 14), 4, "Y")
+        for scale, dy, mat in (((0.19, 0.055, 0.105), 0.0, "CowBlack" if s > 0 and not bull else hide),
+                               ((0.13, 0.03, 0.065), -0.036, snout)):
+            e = c.MeshBuilder()
+            ball(e, (0, dy, 0), scale, mat, 8, 5)
+            bmesh.ops.transform(e.bm, matrix=ear, verts=e.bm.verts)
+            h.merge(e)
+        if bull:
+            path = [(0.20, 0.02, 0.30), (0.38, 0.01, 0.34), (0.53, -0.02, 0.38), (0.65, -0.06, 0.46), (0.71, -0.11, 0.57),
+                    (0.72, -0.16, 0.68), (0.69, -0.20, 0.78)]
+            sweep(h, [at + Vector((s * x, y, z)) for x, y, z in path], [0.10, 0.095, 0.085, 0.072, 0.055, 0.035, 0.012],
+                  "Boot", 8)
+        else:
+            path = [(0.23, 0.00, 0.27), (0.33, -0.01, 0.38), (0.35, -0.03, 0.50)]
+            sweep(h, [at + Vector((s * x, y, z)) for x, y, z in path], [0.075, 0.06, 0.025], "BullCream", 8)
+    smile(h, at + Vector((0, -0.27, -0.13)), 0.262, 0.13, 0.12, 0.013, "Boot")
+    for x, lean in ((0.0, 0.03), (0.08, 0.08), (-0.08, -0.06)):       # tuft: locks falling over the brow
+        sweep(h, [at + Vector(p) for p in ((x * 0.6, 0.06, 0.36), (x, -0.08, 0.45), (x + lean * 0.6, -0.22, 0.41),
+                                           (x + lean, -0.31, 0.29))],
+              [0.07, 0.095, 0.075, 0.015], "Boot" if bull else "CowBlack", 7)
+    h.to_object("Head", root, origin=(0, -0.58, 1.08))
+
+    for s, side in ((1, "L"), (-1, "R")):
+        for y, end in ((-0.36, "F"), (0.66, "R")):
+            leg = c.MeshBuilder()
+            leg.lathe((s * 0.29, y, 0), "Z", [(0.165, 0, "Boot"), (0.155, 0.13, "Boot"), (0.145, 0.14, hide),
+                                              (0.150, 0.28, hide), (0.185, 0.44, hide), (0.185, 0.56, hide),
+                                              (0.13, 0.67, hide), (0, 0.71, hide)], 12, cap_start="Boot")
+            leg.to_object(f"Leg_{end}{side}", root, origin=(s * 0.29, y, 0.54))
+    t = c.MeshBuilder()
+    sweep(t, [(0, 0.80, 0.98), (0, 0.98, 1.03), (0.01, 1.08, 0.93), (0.03, 1.11, 0.78), (0.05, 1.11, 0.62)],
+          [0.055, 0.05, 0.04, 0.035, 0.03], hide, 6)
+    ball(t, (0.055, 1.11, 0.54), (0.07, 0.07, 0.13), "Boot" if bull else "CowBlack", 8, 5)
+    t.to_object("Tail", root, origin=(0, 0.88, 1.00))
+
+    c.convex_collider("Collider_Body", slices((0, 0.10, 0.85), (0.58, 0.92, 0.50))
+                      + [((-0.45, -0.52, 0), (0.45, 0.82, 0.4))], root)
+    c.convex_collider("Collider_Head", slices(at + Vector((0, -0.12, -0.03)), (0.41, 0.42, 0.42)), root)
+    return root
+
+
 CARGO = [("Cargo_Duck", build_duck), ("Cargo_Duck_Dented", build_duck), ("Cargo_Milk", build_milk),
          ("Cargo_MilkBottle", build_bottle), ("Cargo_Gnome", build_gnome),
          ("Cargo_JackBox", build_jackbox), ("Cargo_JackBox_Open", build_jackbox),
-         ("Cargo_Tractor", build_tractor)]
+         ("Cargo_Tractor", build_tractor), ("Cargo_Cow", build_cattle), ("Cargo_Bull", build_cattle)]
 
 
 def check_size(root):
@@ -764,8 +868,9 @@ def build_models():
         root = build(name)
         check_size(root)
         tris = c.visible_tris(root)
-        print(f"TRIS {name}={tris} budget={TRI_BUDGET}")
-        assert tris <= TRI_BUDGET, f"{name} over budget: {tris} > {TRI_BUDGET}"
+        budget = ANIMAL_TRI_BUDGET if name in LIVESTOCK else TRI_BUDGET
+        print(f"TRIS {name}={tris} budget={budget}")
+        assert tris <= budget, f"{name} over budget: {tris} > {budget}"
         exp = c.expected(root)
         c.check_fbx(c.export_fbx(root, name + ".fbx"), exp)
 
@@ -784,6 +889,33 @@ def preview_lineup(names, filename):
     cam.location = (0, -13.5, 3.6)
     c.look_at(cam, (0, 0, 1.45))
     c.render(filename)
+
+
+def preview_livestock(night):
+    """Cow and bull by day, and as the headlamps find them."""
+    c.reset_scene()
+    for name, x, turn in (("Cargo_Cow", -1.1, 28), ("Cargo_Bull", 1.1, -28)):
+        root = import_fbx(name)
+        root.location.x = x
+        root.rotation_euler.z += math.radians(turn)
+    if night:
+        cab = import_fbx("Truck_Cab")
+        cab.rotation_euler.z += math.pi                  # faces the animals
+        cab.location = (0, -13, 0)
+        bpy.context.view_layer.update()
+    cam = c.preview_scene(moon=0.3)
+    if night:
+        for o in cab.children:
+            if o.name.startswith("Headlight"):
+                p = o.matrix_world.translation.copy()
+                c.add_light("SPOT", "Headlamp", p, 1500, (1.0, 0.9, 0.7), target=(p.x * 0.5, 0, 0.8),
+                            spot_size=math.radians(55), spot_blend=0.6)
+    else:
+        c.studio_mode()
+    cam.data.lens = 38
+    cam.location = (0, -5.6, 1.7)
+    c.look_at(cam, (0, 0, 0.95))
+    c.render(f"cargo_livestock_{'night' if night else 'day'}.png")
 
 
 def preview_rig(name, night):
@@ -809,12 +941,14 @@ def main():
     build_models()
     names = [name for name, _ in CARGO]
     preview_lineup(names[:4], "cargo_lineup.png")
-    preview_lineup(names[4:], "cargo_lineup_2.png")
+    preview_lineup(names[4:8], "cargo_lineup_2.png")
     for name in ("Cargo_Duck", "Cargo_Milk", "Cargo_Gnome", "Cargo_Tractor"):
         for night in (False, True):
             preview_rig(name, night)
     preview_rig("Cargo_JackBox", night=False)
     preview_rig("Cargo_JackBox_Open", night=True)
+    for night in (False, True):
+        preview_livestock(night)
     c.reset_scene()
     for i, (name, _) in enumerate(CARGO):
         import_fbx(name).location = (3.6 * i, 0, 0)

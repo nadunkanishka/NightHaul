@@ -9,7 +9,7 @@ Python scripts in `Tools/Blender/` build every model. They run in Blender 5.2 wi
 | Script | Builds |
 |--------|--------|
 | `build_truck.py` | The cab and the five trailers |
-| `build_cargo.py` | Loads for the lowboy: duck, dented duck, milk carton, milk bottle, garden gnome, jack-in-the-box (closed and open) and old tractor |
+| `build_cargo.py` | Loads for the lowboy: duck, dented duck, milk carton, milk bottle, garden gnome, jack-in-the-box (closed and open) and old tractor. Livestock: cow and bull |
 | `build_roads.py` | 25 road tiles, 2 blend tiles and all road textures |
 | `build_props.py` | Trees, rocks, wood, ground cover and roadside props |
 | `road_textures.py` | Road textures. `build_roads.py` runs it for you |
@@ -44,6 +44,7 @@ It stops with an error if:
 |-------|----------------|
 | Cab plus the biggest trailer | 65,000 |
 | Load for the lowboy | 9,000 |
+| Cow or bull | 3,500 |
 | Road tile | 2,500 |
 | Small prop | 2,000 |
 | Tall prop (names in `BIG`) | 5,000 |
@@ -65,7 +66,8 @@ It stops with an error if:
 | Trailer | `LandingLegs` | Legs that lower when parked |
 | Trailer | `Wheel_` and any name | Wheels |
 | Lowboy trailer | `CargoMount` | Where a load stands |
-| Cargo | `Body`, `Straps` | The load, and straps to hide when it comes loose |
+| Cargo | `Body`, `Straps` | The load, and straps to hide when it comes loose. Livestock has no straps |
+| Cow, bull | `Head`, `Tail`, `Leg_FL`, `Leg_FR`, `Leg_RL`, `Leg_RR` | Turn at the neck, rump and hips, so the animal can panic |
 | Duck | `Hat`, `Glasses` | Separate, so they can fly off |
 | Garden gnome | `Head`, `Arm_L`, `Arm_R` | Turn at the neck and shoulders, so he can move when nobody looks |
 | Jack-in-the-box | `Lid`, `Crank` | Lid turns at its hinge, crank turns around X |
