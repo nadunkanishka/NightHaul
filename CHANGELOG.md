@@ -14,6 +14,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 - Livestock pen trailer with two cows and a bull aboard, parked in the yard of both drive scenes. It can be hitched like the others.
 - Blend road tiles that turn gravel into mud and back along one tile.
 - Undergrowth on the drive loop: grass, ferns, bushes, stumps and logs, with the trees in thickets.
+- Four new truck models in a smooth, chunky look: a dump truck and a semi, each with 2 seats for single player and 4 for multiplayer. All have full interiors and hit boxes. They are Blender files and not in Unity yet.
 
 ### Changed
 
@@ -28,7 +29,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ### Removed
 
-- The driving prototype: the truck, trailers, cargo, roads, props, drive scenes and controls, including everything listed above. The game is being rebuilt from here.
+- The driving prototype: the truck, trailers, cargo, roads, props, drive scenes and controls, including everything listed above except the four new truck models. The game is being rebuilt from here.
 
 ## [0.0.4] - 2026-12-22
 

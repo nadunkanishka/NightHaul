@@ -6,7 +6,7 @@ Everything needed to set up, understand, change, test and release the game. For 
 
 Night Haul is a Unity 6.6 project (6000.6.7f1, URP) written in C#. Every pull request is tested: the pipeline checks the project files and runs the Unity tests before anything reaches `dev`.
 
-The game is being rebuilt from the start of the driving prototype. The project setup, the tests and the pipeline are in place, and there is no truck, road or cargo yet. Guide 11 has the design for cargo and nights. The other guides cover only what exists.
+The game is being rebuilt from the start of the driving prototype. The project setup, the tests and the pipeline are in place, and four truck models are ready in Blender. There is no road or cargo yet, and nothing to drive. Guide 11 has the design for cargo and nights. The other guides cover only what exists.
 
 The version from before the rebuild is saved in Git as the tag `before-rebuild`.
 
