@@ -17,7 +17,7 @@
 
 Pick a load at the camp. Drive it through the forest. Deliver it before sunrise.
 
-Some nights it is logs. Some nights it is a giant golden duck. Nobody at the camp will say where any of it came from, but it was all taken from deep in the woods, and the forest has noticed it is gone.
+Some nights it is logs. Some nights it is a giant duck. Nobody at the camp will say where any of it came from, but it was all taken from deep in the woods, and the forest has noticed it is gone.
 
 At first, it is only a fallen branch and a deer that stares for too long. Keep taking the money, and one night the road you drove an hour ago is not there any more. Then the trees in your mirrors start to look closer.
 
@@ -36,7 +36,7 @@ The crew votes on a job board. Safe loads pay a little. Strange loads pay a lot,
 | **Logs** | They roll off one by one |
 | **Livestock** | They panic when something is near. Listen to them |
 | **Giant eggs** | They crack on every hard bump |
-| **A giant golden duck** | Far too heavy, far too tall, and it dents |
+| **A giant duck** | Far too heavy, far too tall, and it dents |
 | **A giant milk carton** | It sloshes, and pulls the truck with it |
 | **A giant garden gnome** | It moves when nobody is watching |
 
