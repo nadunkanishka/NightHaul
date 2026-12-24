@@ -8,7 +8,7 @@
 |--------|-----|
 | `main` | Released versions only. Every version tag points here |
 | `dev` | Work in progress. This is the default branch |
-| `feat/...`, `fix/...`, `docs/...` | One change each. Start from `dev` and merge back into it |
+| `feat/...`, `fix/...`, `docs/...`, `chore/...`, `ci/...` | One change each. Start from `dev` and merge back into it. Name it after the change, such as `feat/truck-horn` |
 
 Nothing is pushed straight to `main` or `dev`. Every change goes through a pull request.
 
@@ -29,7 +29,7 @@ Nothing is pushed straight to `main` or `dev`. Every change goes through a pull 
 
 3. Make the change. Run the tests.
 4. If players would notice it, add a line under `[Unreleased]` in `CHANGELOG.md`.
-5. If a guide in `docs/` is now wrong, fix it.
+5. Update all the docs that your change affects. Go through every row of [this table](README.md#keeping-these-docs-right).
 6. Commit with a short message that says what changed:
 
    ```
@@ -47,24 +47,18 @@ Nothing is pushed straight to `main` or `dev`. Every change goes through a pull 
 8. Wait until **every** check is green, then merge.
 
 > [!WARNING]
-> GitHub does not block a merge when a check is red, because that needs a paid plan for private repos. Look before you merge.
+> GitHub does not block a merge when a check is red. `main` and `dev` have no protection rules. Look before you merge.
 
 When you add or move an asset, commit its `.meta` file with it.
 
 ## Versions
 
-Versions follow [Semantic Versioning](https://semver.org/) and the project phases:
+Versions follow [Semantic Versioning](https://semver.org/).
 
-| Version | Milestone |
-|---------|-----------|
-| `v0.1.0` | 1 Driving prototype |
-| `v0.2.0` | 2 Co-op prototype |
-| `v0.3.0` | 3 One complete night |
-| `v0.4.0` | 4 Store page and demo |
-| `v0.5.0` | 5 Full production |
-| `v1.0.0` | 6 Release |
+- **A finished phase** gets its own version, from `v0.1.0` to `v1.0.0`. The [roadmap](05-roadmap.md) lists them.
+- **A finished step of the plan, a fix or a small update** raises the last number, such as `v0.0.5` or `v0.1.1`.
 
-Raise the last number, such as `v0.1.1`, for fixes and small updates between milestones. Versions below `v1.0.0` are marked as pre-releases on GitHub.
+Versions below `v1.0.0` are marked as pre-releases on GitHub.
 
 ## Making a release
 

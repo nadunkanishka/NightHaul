@@ -7,29 +7,11 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ### Added
 
-- Unhitch and hitch the trailer with H, or X / Square on a gamepad. It parks on landing legs with its brakes on, and couples again when the cab is backed under it.
-- Trailer yard in both drive scenes: the box, tank, lowboy, egg and pen trailers stand parked beside the start, and any of them can be hitched.
-- Giant duck (with a hat, shades, a gold chain and a swim ring), a dented version of it, and giant milk carton and bottle models for the lowboy trailer. They are not in a scene yet.
-- Giant garden gnome, giant jack-in-the-box (closed and popped open) and old tractor models for the lowboy trailer. They are not in a scene yet.
-- Livestock pen trailer with two cows and a bull aboard, parked in the yard of both drive scenes. It can be hitched like the others.
-- Blend road tiles that turn gravel into mud and back along one tile.
-- Undergrowth on the drive loop: grass, ferns, bushes, stumps and logs, with the trees in thickets.
-- Four new truck models in a smooth, chunky look: a dump truck and a semi, each with 2 seats for single player and 4 for multiplayer. All have full interiors and hit boxes. They are Blender files and not in Unity yet.
-
-### Changed
-
-- Gravel, dirt and mud roads have soft, ragged edges and wheel tracks, and only wet ruts shine.
-- Props use darker, muted colours that fit the ground.
-- The cab, the garden gnome and the first spruce are rebuilt in a new smooth, rounded look with soft joints.
-- The cab's hit boxes follow its shape, and now cover the frame behind the sleeper.
-
-### Fixed
-
-- Road tiles show their textures in Unity.
+- Four new truck models in a chunky look: a dump truck and a semi, each with 2 seats for single player and 4 for multiplayer. All have full interiors and hit boxes. They are Blender files and not in Unity yet.
 
 ### Removed
 
-- The driving prototype: the truck, trailers, cargo, roads, props, drive scenes and controls, including everything listed above except the four new truck models. The game is being rebuilt from here.
+- The driving prototype: the truck, trailers, cargo, roads, props, drive scenes and controls. The game is being rebuilt from here. The Git tag `before-rebuild` keeps the old version.
 
 ## [0.0.4] - 2026-12-22
 

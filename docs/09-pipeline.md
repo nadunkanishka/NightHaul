@@ -2,6 +2,21 @@
 
 [All guides](README.md)
 
+```mermaid
+flowchart LR
+    A[Pull request to dev] --> B[Project checks]
+    B --> C[Unity tests]
+    A --> D[SonarCloud]
+    C --> E[Merge to dev]
+    D --> E
+    E --> F[Pull request to main]
+    F --> G["Push a version tag"]
+    G --> H[Release]
+    H --> I[Windows build]
+```
+
+A pull request into `main` runs the same checks as one into `dev`.
+
 ## What runs, and when
 
 | Job | Runs on | When |
@@ -35,7 +50,7 @@ Stopping it during a job cancels the tests. If you start it again right away, it
 While the runner is off, Unity jobs wait in the queue, and GitHub cancels them after 24 hours. Start it yourself with `D:\actions-runner\run.cmd` if you open a pull request on the website, push to an older one, or make a release.
 
 > [!WARNING]
-> The runner runs code from pull requests on this PC. Remove it before making the repo public.
+> The runner runs code from pull requests on this PC, and the repo is public, so a stranger can open one. GitHub asks for approval before it runs the first one from a new person. Read all of the code before you approve it.
 
 ### Set it up
 

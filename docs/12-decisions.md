@@ -1,0 +1,25 @@
+# 12. Decisions
+
+[All guides](README.md)
+
+The big choices and why we made them, newest first. Read this before you change one of them.
+
+| Date | Decision | Why |
+|------|----------|-----|
+| 2026-12-25 | Truck `.blend` files are kept in `Tools/Blender/Trucks`, not in `Assets` | Unity tries to convert every `.blend` file in `Assets` with Blender |
+| 2026-12-25 | Each truck has two models: 2 seats for single player and 4 seats for multiplayer | A second row of seats did not fit, so the 4-seat trucks have a wheelbase 0.77 m longer |
+| 2026-12-25 | The old prototype is removed, and the game is rebuilt from step 2 of the plan | Every step from 2 on is done again, so nothing old counts as finished. The tag `before-rebuild` keeps the old version |
+| 2026-12-24 | All models share one chunky style, set by the truck models. This replaces the low-poly style | Everything, nature included, must look like it belongs to the same game. See [How it looks](04-game-design.md#how-it-looks) |
+| 2026-12-24 | The nights are endless. This replaces a fixed set of 7 nights | The danger grows with nights worked and money earned, so the crew chooses how far to push it. See [the forest level](11-cargo-design.md#the-forest-level) |
+| 2026-12-24 | Each cargo has one quirk | Each one becomes its own driving puzzle. See [Cargo design](11-cargo-design.md) |
+| 2026-12-23 | The Unity tests and builds run on our own PC | Unity rejects free licences on GitHub's servers. See [Pipeline](09-pipeline.md#why-unity-runs-on-our-own-pc) |
+| 2026-12-23 | The runner starts when we open a pull request, not with Windows | Most of the time nothing else needs it |
+| 2026-12-23 | The main README is only about the game. Technical guides are in `docs` | The README is the introduction to the game |
+
+## Add a decision
+
+Add a row at the top when a choice is hard to undo, or when someone would later ask "why is it like this?".
+
+- Say what was chosen and what it replaces.
+- Give the real reason, in one or two sentences.
+- Do not delete an old row when a choice changes. Add a new row, and write "Replaced on" and the date in the old one.
