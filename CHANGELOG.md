@@ -19,6 +19,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 - Gravel, dirt and mud roads have soft, ragged edges and wheel tracks, and only wet ruts shine.
 - Props use darker, muted colours that fit the ground.
+- The cab, the garden gnome and the first spruce are rebuilt in a new smooth, rounded look with soft joints.
+- The cab's hit boxes follow its shape, and now cover the frame behind the sleeper.
 
 ### Fixed
 

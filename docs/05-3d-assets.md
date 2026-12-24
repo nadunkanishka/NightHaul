@@ -14,6 +14,7 @@ Python scripts in `Tools/Blender/` build every model. They run in Blender 5.2 wi
 | `build_props.py` | Trees, rocks, wood, ground cover and roadside props |
 | `road_textures.py` | Road textures. `build_roads.py` runs it for you |
 | `common.py` | Shared colours, mesh helpers, FBX export and checks |
+| `skin.py` | Melts round shapes into one smooth skin with soft joints |
 
 Each script also saves its own Blender file with all of its models: `truck.blend`, `cargo.blend`, `roads.blend` and `props.blend` in `Tools/Blender/build`. They are not in Git. Changes made in them by hand are lost at the next build, so change the script instead.
 
@@ -27,6 +28,7 @@ Each script also saves its own Blender file with all of its models: `truck.blend
    ```
 
    For the others, change the file name to `build_cargo.py`, `build_roads.py` or `build_props.py`. Run `build_truck.py` before `build_cargo.py`, and `build_props.py` last, because their previews use the other models.
+   To build only some models, add their names after `--`, for example `-- Cargo_Gnome`. This is quicker, and skips the pictures and the `.blend` file.
 3. Look at the new pictures in `Tools/Blender/previews/`.
 4. Open Unity and let it import the models.
 5. [Rebuild the scenes](04-scenes-and-roads.md#rebuild-the-scenes).
@@ -37,6 +39,8 @@ It stops with an error if:
 
 - A model has too many triangles.
 - The exported FBX does not match what was built.
+- A part hangs in the air. Every piece must touch another one.
+- A hit box is too far from the model. Leaves, mirrors, wheels, the inside of the cab and the deck behind it are left out on purpose.
 - A load is too big for the lowboy, or does not stand on its base (`build_cargo.py` only).
 - The truck and trailer would not fit the road (`build_roads.py` only).
 
@@ -49,9 +53,14 @@ It stops with an error if:
 | Small prop | 2,000 |
 | Tall prop (names in `BIG`) | 5,000 |
 
+The check for parts and hit boxes covers only the models named in `REBUILT` in each script. These are the ones already made in the new style: the cab, the garden gnome and the first spruce (parts only). The other models are still in the old, faceted style.
+
 ## Style
 
-- Chunky low poly, with plain colours from `PALETTE` in `common.py`.
+- Smooth and rounded, with chunky shapes. No flat facets, nature included.
+- Parts flow into each other with soft joints. Use `skin.py` for bodies, and `pipe` or `lathe` in `common.py` for tubes and round parts.
+- Hit boxes follow the solid parts closely. Leaves and thin branches have none.
+- Plain colours from `PALETTE` in `common.py`.
 - Only roads and ground use textures.
 - Dark, muted colours that suit the night.
 
