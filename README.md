@@ -40,7 +40,7 @@ The crew votes on a job board. Safe loads pay a little. Strange loads pay a lot,
 | **A giant milk carton** | It sloshes, and pulls the truck with it |
 | **A giant garden gnome** | It moves when nobody is watching |
 
-<sub>Planned. The trailers for logs, eggs and livestock are in the game today, but nothing falls off or panics yet. See the [cargo design](docs/11-cargo-design.md) for the full list.</sub>
+<sub>Planned. None of these loads is in the game yet. See the [cargo design](docs/11-cargo-design.md) for the full list.</sub>
 
 ## Your crew
 
@@ -76,37 +76,7 @@ The nights go on until you get rich, escape, or stay with the forest forever. Th
   </tr>
 </table>
 
-<sub>The night pictures use the game's real models and road, with lighting staged for the picture. Night lighting is not in the game yet.</sub>
-
-## What you can drive today
-
-Night Haul is in early development. Right now it is a driving prototype in daylight, with no monsters yet:
-
-- A drivable truck with gears, heavy brakes, and chase and cab cameras
-- Six trailers to hitch, haul and park: logs, box, tank, lowboy, one full of giant eggs and one with two cows and a bull
-- A 1.4 km forest loop with a hill and a slippery mud patch
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/images/drive-mud.jpg" alt="The truck hauling logs along the muddy part of the loop"></td>
-    <td width="50%"><img src="docs/images/trailer-yard.jpg" alt="The truck beside the yard of parked trailers"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>The mud patch on the forest loop</sub></td>
-    <td align="center"><sub>The trailer yard. Yes, those are eggs</sub></td>
-  </tr>
-</table>
-
-### Controls
-
-| Action | Keyboard | Gamepad |
-|--------|----------|---------|
-| Drive | W / S | Right / left trigger |
-| Steer | A / D | Left stick |
-| Change camera | C | Y / Triangle |
-| Look around | Hold right mouse and drag | Right stick |
-| Hitch or unhitch the trailer | H | X / Square |
-| Reset the truck | R | Select |
+<sub>The pictures come from an early version. The game is now being rebuilt, so the truck and road will look different.</sub>
 
 ## The road ahead
 

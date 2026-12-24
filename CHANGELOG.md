@@ -26,6 +26,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 - Road tiles show their textures in Unity.
 
+### Removed
+
+- The driving prototype: the truck, trailers, cargo, roads, props, drive scenes and controls, including everything listed above. The game is being rebuilt from here.
+
 ## [0.0.4] - 2026-12-22
 
 ### Added
