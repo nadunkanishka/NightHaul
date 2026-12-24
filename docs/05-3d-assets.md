@@ -9,11 +9,13 @@ Python scripts in `Tools/Blender/` build every model. They run in Blender 5.2 wi
 | Script | Builds |
 |--------|--------|
 | `build_truck.py` | The cab and the five trailers |
-| `build_cargo.py` | Loads for the lowboy: duck, dented duck, milk carton and milk bottle |
+| `build_cargo.py` | Loads for the lowboy: duck, dented duck, milk carton, milk bottle, garden gnome, jack-in-the-box (closed and open) and old tractor |
 | `build_roads.py` | 25 road tiles, 2 blend tiles and all road textures |
 | `build_props.py` | Trees, rocks, wood, ground cover and roadside props |
 | `road_textures.py` | Road textures. `build_roads.py` runs it for you |
 | `common.py` | Shared colours, mesh helpers, FBX export and checks |
+
+Each script also saves its own Blender file with all of its models: `truck.blend`, `cargo.blend`, `roads.blend` and `props.blend` in `Tools/Blender/build`. They are not in Git. Changes made in them by hand are lost at the next build, so change the script instead.
 
 ## Build the models
 
@@ -65,6 +67,10 @@ It stops with an error if:
 | Lowboy trailer | `CargoMount` | Where a load stands |
 | Cargo | `Body`, `Straps` | The load, and straps to hide when it comes loose |
 | Duck | `Hat`, `Glasses` | Separate, so they can fly off |
+| Garden gnome | `Head`, `Arm_L`, `Arm_R` | Turn at the neck and shoulders, so he can move when nobody looks |
+| Jack-in-the-box | `Lid`, `Crank` | Lid turns at its hinge, crank turns around X |
+| Open jack-in-the-box | `Jack` | The clown and his spring |
+| Old tractor | `Wheel_FL`, `Wheel_FR`, `Wheel_RL`, `Wheel_RR` | Turn at the axle, so it can roll off |
 | Road tile | `Road`, `End` | Surface, and where the next tile starts |
 | Any | `Collider` and any ending | Turned into a convex collider. `Collider_Door_L` moves with `Door_L` |
 

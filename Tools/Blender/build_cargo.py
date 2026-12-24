@@ -5,13 +5,19 @@ Run build_truck.py first: the previews use the truck and trailer models.
 
 Outputs:
   Assets/Art/Models/Cargo_Duck.fbx, Cargo_Duck_Dented.fbx, Cargo_Milk.fbx,
-                    Cargo_MilkBottle.fbx
+                    Cargo_MilkBottle.fbx, Cargo_Gnome.fbx, Cargo_JackBox.fbx,
+                    Cargo_JackBox_Open.fbx, Cargo_Tractor.fbx
   Tools/Blender/previews/cargo_*.png
   Tools/Blender/build/cargo.blend (not in Git)
 
 FBX hierarchies (Unity names):
   Cargo_*     Body, Straps (hide them when the load comes loose), Collider_*
   Cargo_Duck* also Hat and Glasses, separate so they can fly off
+  Cargo_Gnome also Head and Arm_L/R (pivot at the neck and shoulders)
+  Cargo_JackBox* also Lid (pivot at the hinge) and Crank (turns around X)
+  Cargo_JackBox_Open  the popped box, to swap in: adds Jack (clown and spring,
+              pivot on the box floor) and stands far above the cab
+  Cargo_Tractor also Wheel_FL/FR/RL/RR (pivot at the axle)
   The root sits at the middle of the load's base: put it on the lowboy's
   CargoMount. Cargo_Duck_Dented has the same parts, to swap in after a hit.
 
@@ -400,8 +406,318 @@ def build_bottle(name):
     return root
 
 
+def tie_downs(st, points):
+    """Straps from the side rails to hooks on the load, for loads that a strap
+    over the top would hold shut or cut through. points: [(rail y, (x, y, z)), ...]"""
+    for rail_y, hook in points:
+        for s in (1, -1):
+            path = [Vector((s * RAIL_X, rail_y, -0.18)), Vector((s * RAIL_X, rail_y, RAIL_Z)),
+                    Vector((s * hook[0], hook[1], hook[2]))]
+            wide = Vector((0, 1, 0)) * 0.04
+            for p, q in zip(path, path[1:]):
+                n = (q - p).cross(wide).normalized() * 0.012
+                st.hull([e + k * wide + j * n for e in (p, q) for k in (-1, 1) for j in (0, 1)], "Strap")
+            w0, w1 = c.xr(s, RAIL_X - 0.005, RAIL_X + 0.05)
+            st.box((w0, rail_y - 0.07, -0.24), (w1, rail_y + 0.07, -0.12), "Metal")
+
+
+def sweep(b, points, radii, mat, segments=12):
+    """Round tube through points, with its own radius at each one."""
+    points = [Vector(p) for p in points]
+    up, rings = None, []
+    for i, (p, rad) in enumerate(zip(points, radii)):
+        t = (points[min(i + 1, len(points) - 1)] - points[max(i - 1, 0)]).normalized()
+        if up is None:
+            up = t.orthogonal()
+        up = (up - t * up.dot(t)).normalized()       # carry the frame along, so it never twists
+        side = t.cross(up)
+        rings.append([b.bm.verts.new(p + rad * (math.cos(a) * up + math.sin(a) * side))
+                      for a in (2 * math.pi * k / segments for k in range(segments))])
+    faces = [b.bm.faces.new(rings[0]), b.bm.faces.new(rings[-1])]
+    faces += [b.bm.faces.new((r0[k], r0[(k + 1) % segments], r1[(k + 1) % segments], r1[k]))
+              for r0, r1 in zip(rings, rings[1:]) for k in range(segments)]
+    b._tag(faces, mat, smooth=True)
+
+
+def smile(b, center, radius, width, drop, thick, mat):
+    """Curved smile on the front of a round face."""
+    pts = []
+    for i in range(9):
+        t = i / 4 - 1
+        x, z = width * t, -drop * (1 - 0.75 * t * t)
+        pts.append(Vector(center) + Vector((x, -math.sqrt(radius ** 2 - x * x - z * z), z)))
+    sweep(b, pts, [thick * (0.7 if i in (0, 8) else 1) for i in range(9)], mat, 6)
+
+
+def build_gnome(name):
+    """Fat garden gnome on a round of lawn. He waves, and never stops smiling."""
+    root = c.empty(name, size=1.0)
+    b = c.MeshBuilder()
+    b.lathe((0, 0, 0), "Z", [(0.98, 0, "Lawn"), (1.02, 0.05, "Lawn"), (0.98, 0.13, "Lawn"), (0, 0.15, "Lawn")],
+            24, cap_start="Lawn", sharp_angle=60)
+    for s in (1, -1):
+        ball(b, (s * 0.38, -0.42, 0.30), (0.34, 0.50, 0.25), "Boot", 14, 8)
+    deep = (1, 0.84, 1)
+    b.lathe((0, 0, 0), "Z", [(0.74, 0.12, "GnomeBlue"), (0.88, 0.28, "GnomeBlue"), (0.99, 0.55, "GnomeBlue"),
+                             (0.99, 0.80, "GnomeBlue"), (0.93, 1.05, "GnomeBlue"), (0.81, 1.28, "GnomeBlue"),
+                             (0.62, 1.48, "GnomeBlue"), (0.38, 1.60, "GnomeBlue"), (0, 1.64, "GnomeBlue")],
+            24, cap_start="GnomeBlue", scale=deep)
+    b.lathe((0, 0, 0), "Z", [(0.97, 0.62, "Black"), (1.03, 0.64, "Black"), (1.03, 0.82, "Black"), (0.96, 0.84, "Black")],
+            24, scale=deep)
+    for lo, hi, y, mat in ((0.0, 0.17, 0.90, "Gold"), (0.0, 0.10, 0.915, "Black")):   # buckle
+        b.box((-hi, -y, 0.73 - hi * 0.9), (hi, -0.80, 0.73 + hi * 0.9), mat, bevel=0.02)
+    body = b.to_object("Body", root)
+
+    neck = (0, 0, 1.52)
+    h = c.MeshBuilder()
+    beard = c.MeshBuilder()
+    for x, y, z, q in ((0, -0.36, 1.58, (0.56, 0.32, 0.34)), (0, -0.62, 1.28, (0.42, 0.28, 0.38)),
+                       (0, -0.80, 1.02, (0.22, 0.17, 0.24)), (0.44, -0.20, 1.72, (0.20, 0.26, 0.30)),
+                       (-0.44, -0.20, 1.72, (0.20, 0.26, 0.30))):
+        ball(beard, (x, y, z), q, "White", 16, 10)
+    h.merge(fuse(beard, "White", 0.04, 0.10))
+    ball(h, (0, -0.02, 1.86), (0.60, 0.57, 0.58), "Skin", 20, 12)
+    for s in (1, -1):
+        ball(h, (s * 0.60, 0.02, 1.84), (0.10, 0.13, 0.17), "Skin", 10, 6)
+        ball(h, (s * 0.23, -0.555, 1.97), (0.065, 0.04, 0.085), "Black", 10, 6)
+        ball(h, (s * 0.215, -0.592, 2.0), (0.02, 0.015, 0.025), "White", 6, 4)
+        ball(h, (s * 0.36, -0.49, 1.83), (0.12, 0.05, 0.085), "Blush", 10, 6)
+        sweep(h, [(s * 0.03, -0.70, 1.74), (s * 0.20, -0.72, 1.74), (s * 0.38, -0.64, 1.70), (s * 0.52, -0.50, 1.76)],
+              [0.09, 0.125, 0.09, 0.02], "White", 8)                                       # moustache
+    ball(h, (0, -0.68, 1.86), (0.16, 0.16, 0.15), "Blush", 12, 8)
+    # open smile, proud of the beard so the moustache sits on its top edge
+    ball(h, (0, -0.70, 1.60), (0.17, 0.11, 0.13), "Black", 16, 8)
+    ball(h, (0, -0.755, 1.535), (0.10, 0.07, 0.05), "Blush", 12, 6)
+    m = Matrix.Translation((0, 0.02, 2.14)) @ Matrix.Rotation(math.radians(-9), 4, "X")
+    torus(h, m, 0.55, 0.10, "GnomeRed", 24, 8)
+    sweep(h, [(0, 0.02, 2.12), (0, 0.03, 2.30), (0, 0.06, 2.55), (0.02, 0.10, 2.80), (0.09, 0.15, 3.02),
+              (0.22, 0.20, 3.17), (0.38, 0.23, 3.19), (0.50, 0.24, 3.08), (0.55, 0.24, 2.97)],
+          [0.57, 0.53, 0.43, 0.33, 0.24, 0.18, 0.13, 0.09, 0.05], "GnomeRed", 20)
+    h.to_object("Head", root, origin=neck)
+    for s, side, path in ((1, "L", [(0.66, 0, 1.34), (0.90, -0.05, 1.40), (1.02, -0.10, 1.56), (1.05, -0.12, 1.76)]),
+                          (-1, "R", [(-0.66, 0, 1.34), (-0.92, -0.16, 1.18), (-0.93, -0.48, 1.03), (-0.72, -0.76, 1.02)])):
+        a = c.MeshBuilder()
+        sweep(a, path, [0.20, 0.20, 0.18, 0.165], "GnomeBlue", 12)
+        end = Vector(path[-1])
+        d = (end - Vector(path[-2])).normalized()
+        sweep(a, [end - d * 0.02, end + d * 0.07], [0.19, 0.19], "White", 12)               # cuff
+        ball(a, end + d * 0.18, (0.15, 0.15, 0.16), "Boot", 12, 8)
+        ball(a, end + d * 0.14 + Vector((-s * 0.12, -0.04, 0.04)), (0.06, 0.06, 0.08), "Boot", 8, 6)
+        a.to_object(f"Arm_{side}", root, origin=path[0])
+    st = c.MeshBuilder()
+    tie_downs(st, [(-1.15, (0.78, -0.52, 0.73)), (1.15, (0.78, 0.52, 0.73))])
+    st.to_object("Straps", root)
+    c.convex_collider("Collider_Body", [(p, p) for q, z in ((1.0, 0), (1.0, 0.8), (0.60, 1.5))
+                                        for p in ((q * math.cos(a), q * 0.9 * math.sin(a), z)
+                                                  for a in (math.pi * i / 6 for i in range(12)))], root)
+    c.convex_collider("Collider_Head", slices((0, -0.02, 1.95), (0.62, 0.60, 0.50))
+                      + [((-0.10, 0.05, 2.75), (0.30, 0.25, 3.15))], root)
+    return root
+
+
+def star(r, inner=0.5, points=5):
+    return [((r if i % 2 == 0 else r * inner) * math.sin(math.pi * i / points),
+             (r if i % 2 == 0 else r * inner) * math.cos(math.pi * i / points)) for i in range(2 * points)]
+
+
+BOX_W, BOX_H = 0.98, 1.98          # half width and height of the toy box
+
+
+def build_jackbox(name):
+    """Toy box with a crank. The _Open one has popped: lid back, clown out."""
+    root = c.empty(name, size=1.0)
+    is_open = name.endswith("Open")
+    w, h, t = BOX_W, BOX_H, 0.09
+    b = c.MeshBuilder()
+    b.box((-w + 0.02, -w + 0.02, 0.05), (w - 0.02, w - 0.02, 0.05 + t), "Boot")
+    for i, mat in enumerate(("ToyRed", "ToyTeal", "ToyRed", "ToyTeal")):
+        m = Matrix.Rotation(math.radians(90 * i), 4, "Z")
+        slab(b, m, [(-w + 0.03, 0.05), (w - 0.03, 0.05), (w - 0.03, h - 0.02), (-w + 0.03, h - 0.02)],
+             -w + 0.03, -w + 0.03 + t, mat)
+        disc = [(0.60 * math.sin(2 * math.pi * k / 24), h / 2 + 0.60 * math.cos(2 * math.pi * k / 24))
+                for k in range(24)]
+        if i != 1:                                                       # the crank has that side
+            slab(b, m, disc, -w + 0.005, -w + 0.05, "CartonCream")
+            slab(b, m, [(x, z + h / 2) for x, z in star(0.50)], -w - 0.02, -w + 0.02, "ToyYellow")
+        for z in (0.09, h - 0.09):                                       # rounded trim
+            slab(b, m, [(-w, z - 0.09), (w, z - 0.09), (w, z + 0.09), (-w, z + 0.09)],
+                 -w - 0.02, -w + 0.10, "ToyYellow", bevel=0.03)
+        slab(b, m, [(-w - 0.02, 0.0), (-w + 0.14, 0.0), (-w + 0.14, h), (-w - 0.02, h)],
+             -w - 0.02, -w + 0.14, "ToyYellow", bevel=0.035)
+    b.to_object("Body", root)
+
+    hinge = Vector((0, w, h + 0.01))
+    lid = c.MeshBuilder()
+    lid.box((-w - 0.05, -w - 0.05, h + 0.01), (w + 0.05, w + 0.03, h + 0.14), "ToyYellow", bevel=0.05)
+    lid.box((-w + 0.12, -w + 0.12, h + 0.10), (w - 0.12, w - 0.14, h + 0.19), "ToyRed", bevel=0.04)
+    slab(lid, Matrix.Translation((0, 0, h)) @ Matrix.Rotation(math.radians(-90), 4, "X"),
+         star(0.55), -0.215, -0.17, "ToyYellow")
+    if is_open:
+        bmesh.ops.rotate(lid.bm, cent=hinge, matrix=Matrix.Rotation(math.radians(-112), 3, "X"), verts=lid.bm.verts)
+    lid.to_object("Lid", root, origin=hinge)
+
+    hub = Vector((w, 0, 1.0))
+    k = c.MeshBuilder()
+    k.cylinder(hub + Vector((0.01, 0, 0)), 0.26, 0.06, "X", "CartonCream", 18)
+    k.cylinder(hub + Vector((0.07, 0, 0)), 0.09, 0.14, "X", "Gold", 12)
+    k.hull([hub + Vector((x, y, z)) for x in (0.09, 0.14) for y, z in ((-0.06, -0.06), (0.06, -0.06), (-0.045, 0.52), (0.045, 0.52))],
+           "Gold", bevel=0.015)
+    ball(k, hub + Vector((0.165, 0, 0.50)), (0.10, 0.13, 0.13), "ToyRed", 14, 8)
+    k.to_object("Crank", root, origin=hub)
+
+    if is_open:
+        floor = Vector((0, 0, 0.14))
+        at = 2.72                                                        # where the clown sits on the spring
+        j = c.MeshBuilder()
+        turns, n = 7, 7 * 12
+        sweep(j, [(0.36 * math.cos(2 * math.pi * turns * i / n), 0.36 * math.sin(2 * math.pi * turns * i / n),
+                   floor.z + 0.04 + (at - floor.z) * i / n) for i in range(n + 1)], [0.04] * (n + 1), "Steel", 5)
+        clown(j, at)
+        # a lazy lean, more the higher up
+        j.warp(lambda v: v + Vector((0.10, -0.16, 0)) * max(0.0, v.z - 1.8) ** 1.5, lambda v: v.z > 1.8)
+        j.to_object("Jack", root, origin=floor)
+        c.convex_collider("Collider_Jack", slices((0.22, -0.36, at + 0.80), (0.70, 0.62, 0.90)), root)
+    st = c.MeshBuilder()
+    tie_downs(st, [(-1.35, (w - 0.02, -w + 0.04, h - 0.10)), (1.35, (w - 0.02, w - 0.04, h - 0.10))])
+    st.to_object("Straps", root)
+    c.convex_collider("Collider_Body", [((-w, -w, 0), (w, w, h + (0 if is_open else 0.14)))], root)
+    return root
+
+
+def clown(j, z0):
+    """Chubby jester from the waist up, standing at height z0."""
+    j.lathe((0, 0, z0), "Z", [(0.42, 0, "ToyTeal"), (0.50, 0.05, "ToyTeal"), (0.50, 0.22, "ToyTeal"),
+                              (0.40, 0.42, "ToyTeal"), (0.26, 0.52, "ToyTeal")], 20, cap_start="ToyTeal", cap_end="ToyTeal")
+    for z in (0.14, 0.32):
+        ball(j, (0, -0.49 + 0.18 * (z - 0.14), z0 + z), (0.065, 0.05, 0.065), "Gold", 10, 6)
+    for s in (1, -1):                                                    # arms thrown up
+        sweep(j, [(s * 0.36, 0, z0 + 0.32), (s * 0.60, -0.06, z0 + 0.36), (s * 0.74, -0.12, z0 + 0.56)],
+              [0.13, 0.12, 0.11], "ToyRed" if s > 0 else "ToyYellow", 10)
+        ball(j, (s * 0.78, -0.14, z0 + 0.70), (0.13, 0.12, 0.14), "White", 12, 8)
+    ruff = c.MeshBuilder()
+    ruff.lathe((0, 0, z0 + 0.52), "Z", [(0.10, 0.06, "CartonCream"), (0.62, 0.04, "CartonCream"),
+                                        (0.62, 0.0, "CartonCream"), (0.10, -0.04, "CartonCream")], 32)
+    for v in ruff.bm.verts:
+        if v.co.xy.length > 0.3:
+            v.co.z += 0.055 * math.sin(8 * math.atan2(v.co.y, v.co.x))
+    j.merge(ruff)
+    head = Vector((0, -0.02, z0 + 1.00))
+    ball(j, head, (0.52, 0.50, 0.49), "White", 20, 12)
+    ball(j, head + Vector((0, -0.53, -0.02)), (0.12, 0.12, 0.12), "ToyRed", 12, 8)
+    for s in (1, -1):
+        ball(j, head + Vector((s * 0.19, -0.465, 0.12)), (0.06, 0.035, 0.085), "Black", 10, 6)
+        ball(j, head + Vector((s * 0.18, -0.497, 0.15)), (0.018, 0.012, 0.025), "White", 6, 4)
+        ball(j, head + Vector((s * 0.31, -0.375, -0.09)), (0.10, 0.045, 0.075), "Blush", 10, 6)
+    smile(j, head, 0.515, 0.27, 0.27, 0.028, "ToyRed")
+    # jester cap: band, then three floppy horns with bells
+    torus(j, Matrix.Translation(head + Vector((0, 0.02, 0.27))) @ Matrix.Rotation(math.radians(-12), 4, "X"),
+          0.42, 0.075, "ToyYellow", 24, 6)
+    for (x, y, z), mat in (((0.62, 0.02, 0.36), "ToyRed"), ((-0.62, 0.02, 0.36), "ToyTeal"), ((0.0, 0.66, 0.36), "ToyYellow")):
+        tip = Vector((x, y, z))
+        out = Vector((x, y, 0)).normalized()
+        path = [out * 0.10 + Vector((0, 0.02, 0.24)), out * 0.17 + Vector((0, 0.02, 0.52)),
+                out * 0.36 + Vector((0, 0.02, 0.68)), out * 0.55 + Vector((0, 0.02, 0.62)), tip + Vector((0, 0, 0.06))]
+        sweep(j, [head + p for p in path], [0.34, 0.27, 0.19, 0.12, 0.05], mat, 12)
+        ball(j, head + tip + Vector((0, 0, 0.02)), (0.085, 0.085, 0.085), "Gold", 10, 6)
+
+
+def tractor_wheel(name, x, y, r, width, lugs, root):
+    """Fat tractor wheel: soft tyre, chunky lugs, cream dish. Pivot at the axle."""
+    s = 1 if x > 0 else -1
+    at, h, g = Vector((x, y, r)), width / 2, r - 0.05
+    b = c.MeshBuilder()
+    b.lathe(at, "X", [(0.10 * r, -h * 0.5, "Rust"), (0.58 * r, -h * 0.5, "CartonCream"), (0.62 * r, -h * 0.95, "Tire"),
+                      (0.80 * r, -h, "Tire"), (g - 0.03, -h * 0.85, "Tire"), (g, -h * 0.55, "Tire"),
+                      (g, h * 0.55, "Tire"), (g - 0.03, h * 0.85, "Tire"), (0.80 * r, h, "Tire"),
+                      (0.62 * r, h * 0.95, "CartonCream"), (0.56 * r, h * 0.55, "CartonCream"),
+                      (0.26 * r, h * 0.35, "Rust"), (0.24 * r, h * 0.80, "Rust"), (0.12 * r, h * 0.95, "Rust")],
+            24, cap_start="Rust", cap_end="Rust", flip=s < 0, sharp_angle=50)
+    for i in range(lugs):
+        for side in (1, -1):
+            a = 2 * math.pi * (i + (0.5 if side < 0 else 0)) / lugs
+            m = (Matrix.Translation(at) @ Matrix.Rotation(a, 4, "X") @ Matrix.Translation((side * h * 0.48, 0, r - 0.045))
+                 @ Matrix.Rotation(math.radians(side * 28), 4, "Z"))
+            b.block(m, (h * 0.98, 0.075, 0.09), "Tire")
+    for v in b.bm.verts:
+        v.co.z = max(v.co.z, 0.0)
+    b.to_object(name, root, origin=at)
+    pts = [(x + e * h, y + r * math.sin(a), r + r * math.cos(a)) for e in (-0.95, 0.95)
+           for a in (2 * math.pi * k / 16 for k in range(16))]
+    c.convex_collider(f"Collider_{name}", [(p, p) for p in pts], root)
+
+
+def rust_patch(u, v, size, seed):
+    return [(u + size * (1 + 0.28 * math.sin(2 * a + seed) + 0.16 * math.sin(3 * a + 2 * seed)) * math.cos(a),
+             v + size * 0.65 * (1 + 0.25 * math.sin(3 * a + seed)) * math.sin(a))
+            for a in (2 * math.pi * i / 12 for i in range(12))]
+
+
+def build_tractor(name):
+    """Chubby old farm tractor: round nose, big eyes for lamps, rust."""
+    root = c.empty(name, size=1.0)
+    b = c.MeshBuilder()
+    green = "TractorGreen"
+    # engine, gearbox and axles
+    b.box((-0.27, -1.30, 0.55), (0.27, 0.15, 0.95), "Metal", bevel=0.04)
+    b.box((-0.32, 0.05, 0.50), (0.32, 1.15, 1.08), "Metal", bevel=0.06)
+    b.cylinder((0, 0.72, 0.82), 0.13, 1.30, "X", "Metal", 12)
+    b.cylinder((0, -1.05, 0.46), 0.075, 1.10, "X", "Metal", 10)
+    b.box((-0.12, -1.15, 0.42), (0.12, -0.95, 0.60), "Metal")
+    b.box((-0.10, 1.10, 0.52), (0.10, 1.38, 0.62), "Metal", bevel=0.02)            # drawbar
+    # bonnet: a fat rounded loaf, blunt at the front
+    b.box((-0.43, -1.50, 0.88), (0.43, 0.10, 1.58), green, bevel=0.19)
+    slab(b, Matrix.Identity(4), [(-0.27, 0.98), (0.27, 0.98), (0.27, 1.40), (-0.27, 1.40)], -1.53, -1.42, "CartonCream", bevel=0.03)
+    for i in range(5):
+        x = -0.18 + 0.09 * i
+        b.box((x - 0.022, -1.55, 1.03), (x + 0.022, -1.50, 1.35), "Metal")
+    for s in (1, -1):                                                               # lamps like wide eyes
+        lamp = Vector((s * 0.52, -1.26, 1.36))
+        ball(b, lamp + Vector((0, 0.03, 0)), (0.19, 0.20, 0.19), green, 16, 8)
+        b.cylinder(lamp + Vector((0, -0.10, 0)), 0.20, 0.07, "Y", "CartonCream", 18)
+        ball(b, lamp + Vector((0, -0.125, 0)), (0.165, 0.055, 0.165), "White", 16, 6)
+        b.tube((s * 0.40, -1.18, 1.22), (s * 0.50, -1.18, 1.30), 0.04, "Metal", 6)
+    # cowl, wheel, seat
+    b.box((-0.40, 0.02, 1.05), (0.40, 0.26, 1.66), green, bevel=0.10)
+    b.tube((0, 0.20, 1.55), (0, 0.44, 1.78), 0.03, "Metal", 8)
+    m = Matrix.Translation((0, 0.45, 1.79)) @ Matrix.Rotation(math.radians(-46), 4, "X")
+    torus(b, m, 0.23, 0.032, "Black", 18, 6)
+    for a in range(3):
+        e = m @ Vector((0.22 * math.cos(2.094 * a), 0.22 * math.sin(2.094 * a), 0))
+        b.tube((0, 0.45, 1.79), e, 0.018, "Black", 5)
+    b.box((-0.45, 0.20, 1.02), (0.45, 0.62, 1.09), "Rust", bevel=0.02)               # footplate
+    b.tube((0, 0.92, 1.05), (0, 0.92, 1.30), 0.06, "Metal", 8)
+    b.box((-0.30, 0.68, 1.28), (0.30, 1.16, 1.42), "Boot", bevel=0.06)
+    b.box((-0.29, 1.06, 1.34), (0.29, 1.20, 1.76), "Boot", bevel=0.06)
+    # mudguards hug the back wheels
+    for s in (1, -1):
+        b.arch(0.72, 0.82, 0.90, 0.97, 12, 158, *c.xr(s, 0.48, 1.05), green, segments=10)
+        slab(b, Matrix.Rotation(math.radians(90 * s), 4, "Z"),
+             rust_patch(s * -0.62, 1.12, 0.17, 0.7), -0.445, -0.40, "Rust")
+        slab(b, Matrix.Rotation(math.radians(90 * s), 4, "Z"),
+             rust_patch(s * -0.95, 1.33, 0.09, 2.6), -0.445, -0.40, "Rust")
+        for a, wide in ((62, 0.17), (118, 0.11)):                                    # and on the mudguards
+            slab(b, Matrix.Translation((s * 0.77, 0.72, 0.82)) @ Matrix.Rotation(math.radians(-a), 4, "X"),
+                 rust_patch(0.0, 0.0, wide, a), -0.985, -0.94, "Rust")
+    # chimney with a flap
+    b.cylinder((0.20, -0.72, 1.90), 0.055, 0.75, "Z", "Rust", 10)
+    b.cylinder((0.20, -0.72, 1.86), 0.095, 0.38, "Z", "Metal", 12)
+    b.block(Matrix.Translation((0.20, -0.70, 2.31)) @ Matrix.Rotation(math.radians(28), 4, "X"), (0.13, 0.15, 0.02), "Rust")
+    b.to_object("Body", root)
+    for s, side in ((1, "L"), (-1, "R")):
+        tractor_wheel(f"Wheel_F{side}", s * 0.66, -1.05, 0.46, 0.32, 12, root)
+        tractor_wheel(f"Wheel_R{side}", s * 0.78, 0.72, 0.84, 0.50, 14, root)
+    st = c.MeshBuilder()
+    tie_downs(st, [(-1.95, (0.12, -1.28, 0.62)), (-0.35, (0.27, -0.35, 0.72)), (1.95, (0.10, 1.32, 0.58))])
+    st.to_object("Straps", root)
+    c.convex_collider("Collider_Body", [((-0.43, -1.50, 0.70), (0.43, 0.25, 1.58)), ((-0.32, 0, 0.50), (0.32, 1.35, 1.20))], root)
+    c.convex_collider("Collider_Seat", [((-0.45, 0.20, 1.05), (0.45, 1.20, 1.76))], root)
+    return root
+
+
 CARGO = [("Cargo_Duck", build_duck), ("Cargo_Duck_Dented", build_duck), ("Cargo_Milk", build_milk),
-         ("Cargo_MilkBottle", build_bottle)]
+         ("Cargo_MilkBottle", build_bottle), ("Cargo_Gnome", build_gnome),
+         ("Cargo_JackBox", build_jackbox), ("Cargo_JackBox_Open", build_jackbox),
+         ("Cargo_Tractor", build_tractor)]
 
 
 def check_size(root):
@@ -410,6 +726,8 @@ def check_size(root):
            for v in o.data.vertices]
     size = [max(p[i] for p in pts) - min(p[i] for p in pts) for i in range(3)]
     print(f"SIZE {root.name}: " + " x ".join(f"{s:.2f}" for s in size))
+    if root.name == "Cargo_JackBox_Open":     # popping up above the cab is the joke
+        size[2] = 0
     assert all(s <= m for s, m in zip(size, MAX_SIZE)), f"{root.name} is too big: {size}"
     assert abs(min(p.z for p in pts)) < 1e-3, f"{root.name} does not stand on its base"
 
@@ -452,10 +770,10 @@ def build_models():
         c.check_fbx(c.export_fbx(root, name + ".fbx"), exp)
 
 
-def preview_lineup():
-    """The models on their own, by day."""
+def preview_lineup(names, filename):
+    """Four models on their own, by day."""
     c.reset_scene()
-    for i, (name, _) in enumerate(CARGO):
+    for i, name in enumerate(names):
         root = import_fbx(name)
         root.location = (3.1 * (i - 1.5), 0, 0)
         root.rotation_euler.z += math.radians(62 if name == "Cargo_Milk" else 28)
@@ -465,7 +783,7 @@ def preview_lineup():
     cam.data.lens = 38
     cam.location = (0, -13.5, 3.6)
     c.look_at(cam, (0, 0, 1.45))
-    c.render("cargo_lineup.png")
+    c.render(filename)
 
 
 def preview_rig(name, night):
@@ -479,7 +797,7 @@ def preview_rig(name, night):
     if night:
         c.headlamps(cab)
         cam.location = (7.0, 1.0, 2.0)
-        c.look_at(cam, at + Vector((0, 0, 1.3)))
+        c.look_at(cam, at + Vector((0, 0, 2.0 if name.endswith("Open") else 1.3)))
     else:
         c.studio_mode()
         cam.location = (9.5, -6.5, 3.4)
@@ -489,10 +807,14 @@ def preview_rig(name, night):
 
 def main():
     build_models()
-    preview_lineup()
-    for name in ("Cargo_Duck", "Cargo_Milk"):
+    names = [name for name, _ in CARGO]
+    preview_lineup(names[:4], "cargo_lineup.png")
+    preview_lineup(names[4:], "cargo_lineup_2.png")
+    for name in ("Cargo_Duck", "Cargo_Milk", "Cargo_Gnome", "Cargo_Tractor"):
         for night in (False, True):
             preview_rig(name, night)
+    preview_rig("Cargo_JackBox", night=False)
+    preview_rig("Cargo_JackBox_Open", night=True)
     c.reset_scene()
     for i, (name, _) in enumerate(CARGO):
         import_fbx(name).location = (3.6 * i, 0, 0)

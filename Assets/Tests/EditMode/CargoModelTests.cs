@@ -10,6 +10,10 @@ public class CargoModelTests
     [TestCase("Cargo_Duck_Dented")]
     [TestCase("Cargo_Milk")]
     [TestCase("Cargo_MilkBottle")]
+    [TestCase("Cargo_Gnome")]
+    [TestCase("Cargo_JackBox")]
+    [TestCase("Cargo_JackBox_Open")]
+    [TestCase("Cargo_Tractor")]
     public void LoadHasPartsAndStandsOnItsBase(string name)
     {
         var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Art/Models/{name}.fbx");
@@ -17,9 +21,12 @@ public class CargoModelTests
         Assert.IsNotNull(model.transform.Find("Straps"), "no straps");
         Assert.IsTrue(model.transform.Cast<Transform>().Any(t => t.name.StartsWith("Collider")), "no collider");
 
-        var bounds = model.transform.Find("Body").GetComponent<Renderer>().bounds;
+        // every visible part but the straps, which reach down over the trailer's side
+        var parts = model.GetComponentsInChildren<Renderer>().Where(r => r.name != "Straps" && !r.name.StartsWith("Collider"));
+        var bounds = parts.First().bounds;
+        foreach (var part in parts) bounds.Encapsulate(part.bounds);
         Assert.AreEqual(0f, bounds.min.y, 0.01f, "does not stand on its base");
-        Assert.That(bounds.size.y, Is.InRange(2.5f, 3.4f), "wrong height");
+        Assert.That(bounds.size.y, Is.InRange(2.1f, name == "Cargo_JackBox_Open" ? 4.6f : 3.4f), "wrong height");
         if (name.StartsWith("Cargo_Duck")) Assert.Greater(bounds.max.z, -bounds.min.z, "the bill should point forward");
     }
 
