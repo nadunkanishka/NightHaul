@@ -32,6 +32,7 @@ They look for:
 - Two assets with the same GUID
 - Broken JSON or Python files
 - Leftover merge conflict markers
+- Broken links between the Markdown files, and to their pictures
 - Files that should be in Git LFS and are not
 
 Only files that Git tracks are checked, so run `git add` first.

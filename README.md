@@ -76,7 +76,22 @@ The nights go on until you get rich, escape, or stay with the forest forever. Th
   </tr>
 </table>
 
-<sub>The pictures come from an early version. The game is now being rebuilt, so the truck and road will look different.</sub>
+<sub>These pictures come from an early version. The game is now being rebuilt, so the truck and road will look different.</sub>
+
+## The new trucks
+
+The rebuild starts with the trucks: two seats when you haul alone, four when you bring friends.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/truck-semi-4seat.jpg" alt="The new blue semi with four seats"></td>
+    <td width="50%"><img src="docs/images/truck-dump-2seat.jpg" alt="The new blue dump truck with two seats"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The semi, with room for the whole crew</sub></td>
+    <td align="center"><sub>The dump truck, for one driver</sub></td>
+  </tr>
+</table>
 
 ## The road ahead
 
@@ -89,7 +104,7 @@ The nights go on until you get rich, escape, or stay with the forest forever. Th
 | `v0.5.0` | Full production | |
 | `v1.0.0` | Release | |
 
-See the [changelog](CHANGELOG.md) for what is new.
+See the [roadmap](docs/05-roadmap.md) for every step, and the [changelog](CHANGELOG.md) for what is new.
 
 ## For developers
 

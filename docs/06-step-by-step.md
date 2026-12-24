@@ -2,11 +2,36 @@
 
 [All guides](README.md)
 
+- [Add a script](#add-a-script)
 - [Add a new control](#add-a-new-control)
 - [Add a test](#add-a-test)
 - [Upgrade Unity](#upgrade-unity)
+- [Build a truck again](03-truck-models.md#build-a-truck-again)
+- [Make a release](08-git-and-releases.md#making-a-release)
+- [Set up the runner PC](09-pipeline.md#set-it-up)
+- [Add a decision](12-decisions.md#add-a-decision)
 
 Start each one on a new branch, as in [Git and releases](08-git-and-releases.md#make-a-change).
+
+## Add a script
+
+1. In Unity, right-click `Assets/Scripts` and create a C# script. Name it after what it does, such as `TruckHorn`.
+2. Put the class in the namespace `NightHaul`:
+
+   ```csharp
+   using UnityEngine;
+
+   namespace NightHaul
+   {
+       public class TruckHorn : MonoBehaviour
+       {
+       }
+   }
+   ```
+
+3. Comment why, not what. See [Comments in code](README.md#comments-in-code).
+4. [Add a test](#add-a-test) for its logic.
+5. Commit the script together with its `.meta` file.
 
 ## Add a new control
 
@@ -42,5 +67,7 @@ Unity turns these actions on when the game starts, so you do not need to enable 
 1. Install the new version in Unity Hub, on your PC and on the runner PC.
 2. On a new branch, open the project with it and let it convert.
 3. Change the `UNITY` path in `.github/workflows/ci.yml` and `.github/workflows/release.yml`.
-4. Replace the old version number in the main README and in these guides.
+4. Replace the old version number in the main README, in these guides and in the paths on the [Testing](07-testing.md) page.
 5. Run all tests, then open a pull request.
+
+Next: [Testing](07-testing.md)

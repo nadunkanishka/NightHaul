@@ -3,7 +3,7 @@
 [All guides](README.md)
 
 > [!NOTE]
-> **Planned, not built.** This page is the design for cargo, pay and nights.
+> **Planned, not built.** This page is the design for cargo, pay, nights and endings. The crew, the driving and the look are in [Game design](04-game-design.md).
 
 ## The idea
 
@@ -65,7 +65,7 @@ Every animal is a chubby toy: cute, simple and a little wrong in a dark forest. 
 - **Face.** Small black dot eyes set wide apart. A muzzle or beak is one simple shape. A sleeping animal has two short lines for eyes.
 - **Colour.** Two to four flat colours each, with large, clear patches. No fur or feather texture.
 - **Surface.** Matt, like soft vinyl. The duck's sunglasses, gold chain and swim ring are the exceptions: they shine. Its dents show as flat, bent panels.
-- **Smooth.** Round shapes with soft joints and no flat faces, like the rest of the game.
+- **Smooth.** Round shapes with soft joints and no flat faces. This is only for the animals. Everything else follows [the look of the game](04-game-design.md#how-it-looks).
 
 | Animal | Look |
 |--------|------|
@@ -107,3 +107,5 @@ The job board follows the level too. At level 1 it is mostly normal cargo with o
 | **The forest's driver** | The forest level passes the top before either of the others |
 
 How much money, how many loads and how fast the level rises are not decided. Playtests will set them.
+
+Next: [Decisions](12-decisions.md)
