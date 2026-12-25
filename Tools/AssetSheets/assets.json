@@ -16,6 +16,7 @@
     "3.09": {"task": "Trees and plants", "status": "Done"},
     "3.10": {"task": "Rocks, stumps and logs", "status": "Done"},
     "3.11": {"task": "Road tiles", "status": "Done"},
+    "3.12": {"task": "Roadside props", "status": "Done"},
     "3.13": {"task": "Bring the four trucks into Unity", "status": "In progress"},
     "3.14": {"task": "Bring the lowboy, egg and log trailers into Unity", "status": "In progress"},
     "3.15": {"task": "Check the driving models in Unity", "status": "Not started"},
@@ -77,6 +78,24 @@
     "Cargo_LogOak": {"title": "Log, oak", "about": "Oak log, one of 6 kinds. A full mixed load is saved in the same file.", "trailer": "Log", "tasks": ["14.01"]},
     "Cargo_LogDead": {"title": "Log, dead", "about": "Dead log, one of 6 kinds. A full mixed load is saved in the same file.", "trailer": "Log", "tasks": ["14.01"]},
     "Cargo_LogMossy": {"title": "Log, mossy", "about": "Mossy log, one of 6 kinds. A full mixed load is saved in the same file.", "trailer": "Log", "tasks": ["14.01"]},
-    "Cargo_LogPeeled": {"title": "Log, peeled", "about": "Peeled log, one of 6 kinds. A full mixed load is saved in the same file.", "trailer": "Log", "tasks": ["14.01"]}
+    "Cargo_LogPeeled": {"title": "Log, peeled", "about": "Peeled log, one of 6 kinds. A full mixed load is saved in the same file.", "trailer": "Log", "tasks": ["14.01"]},
+    "Prop_Guardrail_Straight": {"title": "Guardrail, straight", "about": "4 m of steel rail on two wooden posts. Pieces snap together end to end.", "tasks": ["3.12", "3.15"]},
+    "Prop_Guardrail_EndLeft": {"title": "Guardrail, left end", "about": "The first piece of a guardrail, seen from the road. The rail curls back, with stripes.", "tasks": ["3.12", "3.15"]},
+    "Prop_Guardrail_EndRight": {"title": "Guardrail, right end", "about": "The last piece of a guardrail, seen from the road. The rail curls back, with stripes.", "tasks": ["3.12", "3.15"]},
+    "Prop_Guardrail_Bent": {"title": "Guardrail, bent", "about": "A truck went into it and left some paint. It fits between two straight pieces.", "tasks": ["3.12", "3.15"]},
+    "Prop_Sign_BendLeft": {"title": "Sign, bend to the left", "about": "Warning sign. Stands before a bend.", "tasks": ["3.12", "3.15"]},
+    "Prop_Sign_BendRight": {"title": "Sign, bend to the right", "about": "Warning sign. Stands before a bend.", "tasks": ["3.12", "3.15"]},
+    "Prop_Sign_Hill": {"title": "Sign, steep hill", "about": "Warning sign. Stands at the top, before the road goes down.", "tasks": ["3.12", "3.15"]},
+    "Prop_Sign_Slippery": {"title": "Sign, slippery road", "about": "Warning sign. Stands before dirt or mud.", "tasks": ["3.12", "3.15"]},
+    "Prop_Sign_Deer": {"title": "Sign, deer", "about": "Warning sign. The deer stares at the driver, and its eyes shine.", "tasks": ["3.12", "3.15"]},
+    "Prop_Sign_Danger": {"title": "Sign, danger", "about": "Warning sign for anything else.", "tasks": ["3.12", "3.15"]},
+    "Prop_Sign_ChevronLeft": {"title": "Sign, arrow to the left", "about": "Stands in the outside of a bend to the left. Put a few in a row.", "tasks": ["3.12", "3.15"]},
+    "Prop_Sign_ChevronRight": {"title": "Sign, arrow to the right", "about": "Stands in the outside of a bend to the right. Put a few in a row.", "tasks": ["3.12", "3.15"]},
+    "Prop_ReflectorPost": {"title": "Reflector post", "about": "Red on the front, white on the back. Marks the edge of the road at night.", "tasks": ["3.12", "3.15"]},
+    "Prop_ReflectorPost_Leaning": {"title": "Reflector post, leaning", "about": "Something drove into it.", "tasks": ["3.12", "3.15"]},
+    "Prop_UtilityPole": {"title": "Utility pole", "about": "Wooden pole for three wires, 8.7 m high with its insulators.", "tasks": ["3.12", "3.15"]},
+    "Prop_UtilityPole_Transformer": {"title": "Utility pole with a transformer", "about": "Fits in the same row as the plain pole.", "tasks": ["3.12", "3.15"]},
+    "Prop_UtilityPole_Leaning": {"title": "Utility pole, leaning", "about": "The arm hangs, and one wire is down. For the end of a row, because no wires fit on it.", "tasks": ["3.12", "3.15"]},
+    "Prop_UtilityWires": {"title": "Wires between two poles", "about": "Three wires that hang from one pole to the next, 30 m further on flat ground.", "tasks": ["3.12", "3.15"]}
   }
 }

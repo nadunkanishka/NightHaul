@@ -7,7 +7,7 @@ The asset sheets show every model of the game, one page each. Use them to see wh
 | Sheet | What is in it | Pages |
 |-------|---------------|-------|
 | [Vehicles](asset-sheets/Vehicles.pdf) | The [trucks and the tractor](03-truck-models.md), and the [trailers](14-trailer-models.md) | 13 |
-| [Props](asset-sheets/Props.pdf) | The [cargo](15-cargo-models.md). Each version of a load has its own page | 19 |
+| [Props](asset-sheets/Props.pdf) | The [cargo](15-cargo-models.md), with a page for each version of a load, and the [roadside props](19-roadside-props.md) | 37 |
 | [Nature](asset-sheets/Nature.pdf) | The [trees, plants and rocks](13-nature-models.md) | 150 |
 | [Roads](asset-sheets/Roads.pdf) | The [road tiles](18-road-tiles.md) | 26 |
 
@@ -43,7 +43,13 @@ The bookmarks of each PDF list every asset by name.
    & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Roads/roads.py
    ```
 
-3. Open `Tools/AssetSheets/assets.json`. Update the status of the tasks from Notion, and the date in `tasks_read_on`. Add a new truck, trailer or load under `assets`, with its title, a short text and its tasks.
+   And for the roadside props, if `Tools/Blender/build/Roadside` is empty. That takes about 10 seconds:
+
+   ```
+   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Roadside/roadside.py
+   ```
+
+3. Open `Tools/AssetSheets/assets.json`. Update the status of the tasks from Notion, and the date in `tasks_read_on`. Add a new truck, trailer, load or roadside prop under `assets`, with its title, a short text and its tasks.
 4. Take the pictures. This takes a few minutes. To take only some, add the names of their Blender files at the end, such as `-- Truck_Dump_2Seat Cargo_Egg`.
 
    ```

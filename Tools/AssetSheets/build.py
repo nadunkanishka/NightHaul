@@ -15,9 +15,9 @@ import pymupdf
 HERE = os.path.dirname(os.path.abspath(__file__))
 PICTURES = os.path.join(HERE, "build")
 OUT = "docs/asset-sheets"
-SHEETS = {"Vehicles": ("Trucks", "Trailers"), "Props": ("Cargo",), "Nature": ("Nature",), "Roads": ("Roads",)}
-FOLDERS = {"Truck": "Trucks", "Tractor": "Trucks", "Trailer": "Trailers", "Cargo": "Cargo", "Road": "Roads"}
-SCRIPTS = {"Nature": "nature.py", "Roads": "roads.py"}  # these make the Blender files, which are not in Git. Their models have no prefab
+SHEETS = {"Vehicles": ("Trucks", "Trailers"), "Props": ("Cargo", "Roadside"), "Nature": ("Nature",), "Roads": ("Roads",)}
+FOLDERS = {"Truck": "Trucks", "Tractor": "Trucks", "Trailer": "Trailers", "Cargo": "Cargo", "Road": "Roads", "Prop": "Roadside"}
+SCRIPTS = {"Nature": "nature.py", "Roads": "roads.py", "Roadside": "roadside.py"}  # these make the Blender files, which are not in Git. Their models have no prefab
 NATURE = {
     "BirchTree": "Birch tree", "Bush": "Bush", "BushBerries": "Berry bush", "Cactus": "Cactus", "CactusFlower": "Flowering cactus",
     "CactusFlowers": "Flowering cactus", "CommonTree": "Common tree", "Corn": "Corn", "Flowers": "Flowers", "Grass": "Grass",
@@ -102,7 +102,7 @@ def status_rows(facts, folder, model, prefab, used):
 
 
 def fact_rows(facts, info):
-    parts = [re.sub(r"^SM_(Cargo_|Trailer_|Truck_|Semi_|Road_)?", "", p) for p in facts["parts"]]
+    parts = [re.sub(r"^SM_(Cargo_|Trailer_|Truck_|Semi_|Road_|Prop_)?", "", p) for p in facts["parts"]]
     rows = [
         ("Width x length x height", " x ".join(f"{x:.2f}" for x in facts["size"]) + " m"),
         ("Triangles / points", f"{facts['triangles']:,} / {facts['points']:,}"),
@@ -118,7 +118,8 @@ def fact_rows(facts, info):
 
 def file_rows(facts, folder, model, prefab, dates):
     if folder in SCRIPTS:
-        source, blend = model, f"Not in Git. Tools/Blender/{folder}/{SCRIPTS[folder]} makes it"
+        script = f"Tools/Blender/{folder}/{SCRIPTS[folder]}"
+        source, blend = model if os.path.exists(model) else script, f"Not in Git. {script} makes it"
     else:
         source = blend = f"Tools/Blender/{folder}/{facts['file']}"
     rows = [("Blender file", blend)] + [("Unity model", model)] * os.path.exists(model) + [("Unity prefab", prefab)] * os.path.exists(prefab)

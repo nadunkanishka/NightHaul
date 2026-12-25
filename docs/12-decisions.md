@@ -8,6 +8,8 @@ The big choices and why we made them, newest first. Read this before you change 
 |------|----------|-----|
 | 2026-12-25 | The old tractor is a vehicle, not a prop, and drives itself onto the lowboy | Loading it is part of the job, and one script drives it and the trucks. See [Driving](16-driving.md#load-the-tractor) |
 | 2026-12-25 | The ramps of the lowboy are 2.62 m long, not 1.85 m | At 32 degrees the tractor got stuck or tipped over backwards. Now they are 22 degrees steep, and folded up they are as high as the truck |
+| 2026-12-25 | Guardrails, signs and utility poles stop a truck. Reflector posts do not | A thin plastic post that stops a 9-tonne truck would feel wrong, like the [small plants](13-nature-models.md#use-one-in-a-scene) |
+| 2026-12-25 | The roadside props are made by a script that takes its paint and tools from the dump truck's file | They always match the trucks, and small text files are easy to compare. See [Roadside props](19-roadside-props.md) |
 | 2026-12-25 | The road is built from tiles that also fit turned around. This replaces the road painted on the Terrain | One model is a bend to the right and to the left, or a hill up and down, so there are half as many models. See [Road tiles](18-road-tiles.md) |
 | 2026-12-25 | Carpet road grips most, then gravel, dirt and mud. Gravel keeps the normal grip | The choice of road should matter. Driving was tuned with the normal grip, so the others are measured against it. See [Driving](16-driving.md#how-each-surface-drives) |
 | 2026-12-25 | Only the door mirrors work, only in the driver's view, and they take turns: one new picture each frame | Each mirror draws the world once more, which costs speed. The inside mirror would only show the back of the cab |

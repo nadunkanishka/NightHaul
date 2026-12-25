@@ -24,9 +24,10 @@
 | `Tools/Blender/export_vehicles.py` | [Exports](03-truck-models.md#export-the-trucks) the trucks, the tractor and the trailers to Unity |
 | `Tools/Blender/Trailers` | The eight [trailer models](14-trailer-models.md), as Blender files, and the script that checks them |
 | `Tools/Blender/Cargo` | The eight [cargo models](15-cargo-models.md), as Blender files, and the script that checks them |
-| `Tools/Blender/model_checks.py` | What the checks of the trailers and the cargo share |
+| `Tools/Blender/model_checks.py` | What the checks of the trailers, the cargo and the roadside props share |
 | `Tools/Blender/Nature` | The scripts that build the nature models |
 | `Tools/Blender/Roads` | The script that builds the [road tiles](18-road-tiles.md) |
+| `Tools/Blender/Roadside` | The script that builds the [roadside props](19-roadside-props.md) |
 | `Tools/AssetSheets` | The scripts that make the [asset sheets](17-asset-sheets.md) |
 | `.github/workflows` | The pipeline |
 | `docs` | These guides, the README pictures and the [asset sheets](17-asset-sheets.md) |
