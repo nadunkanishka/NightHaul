@@ -1,0 +1,45 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEngine;
+
+/// Checks that trucks and trailers share.
+static class VehicleModels
+{
+    /// Every part is in its place and has its own materials, and the hit boxes and wheels are right.
+    public static Dictionary<string, WheelCollider> Check(GameObject model, Bounds size, int leastHitBoxes, params string[] wheelNames)
+    {
+        foreach (var part in model.GetComponentsInChildren<Transform>())
+        {
+            Assert.Less((part.localScale - Vector3.one).magnitude, 0.001f, $"{part.name} is scaled");
+            var mesh = part.TryGetComponent(out MeshFilter look) ? look.sharedMesh : part.TryGetComponent(out MeshCollider box) ? box.sharedMesh : null;
+            if (!mesh) continue;
+            var (min, max) = (part.TransformPoint(mesh.bounds.min), part.TransformPoint(mesh.bounds.max));
+            Assert.IsTrue(size.Contains(min) && size.Contains(max), $"{part.name} is outside the model, from {min} to {max}");
+        }
+
+        foreach (var skin in model.GetComponentsInChildren<Renderer>())
+            foreach (var material in skin.sharedMaterials)
+                StringAssert.EndsWith(".mat", Path.GetFileName(AssetDatabase.GetAssetPath(material)), $"{skin.name} has a material of its own");
+
+        var hitBoxes = model.GetComponentsInChildren<MeshCollider>();
+        Assert.Greater(hitBoxes.Length, leastHitBoxes, "hit boxes");
+        foreach (var hitBox in hitBoxes)
+        {
+            Assert.IsTrue(hitBox.convex, $"{hitBox.name} is not convex");
+            Assert.LessOrEqual(hitBox.sharedMesh.GetIndexCount(0) / 3, 255, $"{hitBox.name} has too many triangles");
+            Assert.IsFalse(hitBox.TryGetComponent<Renderer>(out _), $"{hitBox.name} is visible");
+        }
+
+        var wheels = model.GetComponentsInChildren<WheelCollider>().ToDictionary(w => w.name);
+        CollectionAssert.AreEquivalent(wheelNames, wheels.Keys);
+        foreach (var wheel in wheels.Values)
+        {
+            Assert.AreEqual(0.51f, wheel.radius, 0.01f, $"{wheel.name} radius");
+            Assert.AreEqual(wheel.name.EndsWith("R"), wheel.transform.position.x > 0, $"{wheel.name} is on the wrong side");
+        }
+        return wheels;
+    }
+}

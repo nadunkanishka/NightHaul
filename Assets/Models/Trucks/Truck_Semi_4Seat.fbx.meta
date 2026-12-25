@@ -27,6 +27,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Trailer_Cream
+    second: {fileID: 2100000, guid: 452304e8630e0ab4ebb9cd6c1a042bb1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Trailer_Straw
+    second: {fileID: 2100000, guid: 8ac4fe013d2cd5a41bfa513a97af55f4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Trailer_Wood
+    second: {fileID: 2100000, guid: 29d4b3be3ad2dbe4cbc0d8152b7e3b46, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Truck_Dark
     second: {fileID: 2100000, guid: 54ab22ff70aac6f4aa7351ae5ad38028, type: 2}
   - first:

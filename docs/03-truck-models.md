@@ -70,8 +70,10 @@ Do this after every change to a truck file. It does not change the Blender files
 2. Run this in PowerShell, from the project folder:
 
    ```
-   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Trucks/export.py
+   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/export_vehicles.py
    ```
+
+   This exports the trucks and the [trailers](14-trailer-models.md). To export only some, add their names at the end, such as `-- Truck_Semi_2Seat Trailer_Log`.
 
 3. Open Unity, which imports them again, and [run the tests](07-testing.md).
 

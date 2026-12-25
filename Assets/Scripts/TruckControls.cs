@@ -8,7 +8,7 @@ namespace NightHaul
     public class TruckControls : MonoBehaviour
     {
         Truck truck;
-        InputAction drive, steer, handbrake;
+        InputAction drive, steer, handbrake, hitch;
 
         void Awake()
         {
@@ -17,6 +17,7 @@ namespace NightHaul
             drive = map.FindAction("Drive", true);
             steer = map.FindAction("Steer", true);
             handbrake = map.FindAction("Handbrake", true);
+            hitch = map.FindAction("Hitch", true);
         }
 
         void Update()
@@ -24,6 +25,7 @@ namespace NightHaul
             truck.Throttle = drive.ReadValue<float>();
             truck.Steer = steer.ReadValue<float>();
             truck.Handbrake = handbrake.IsPressed();
+            if (hitch.WasPressedThisFrame()) truck.ToggleTrailer();
         }
 
         void OnDisable()

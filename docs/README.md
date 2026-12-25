@@ -6,11 +6,11 @@ Everything needed to set up, understand, change, test and release the game. For 
 
 Night Haul is a Unity 6.6 project (6000.6.7f1, URP) written in C#. Every pull request is tested: the pipeline checks the project files and runs the Unity tests before anything reaches `dev`.
 
-The game is being rebuilt from the start of the driving prototype. The project setup, the tests and the pipeline are in place, eight trailer models and nine loads of cargo are ready in Blender, and four trucks and 150 nature models are in Unity. All four trucks drive on a flat test ground. There is no road yet. Guides 4, 5 and 11 describe the plan. The other guides cover only what exists.
+The game is being rebuilt from the start of the driving prototype. The project setup, the tests and the pipeline are in place, nine loads of cargo are ready in Blender, and four trucks, eight trailers and 150 nature models are in Unity. All four trucks drive on a flat test ground, and the semis pull the trailers. There is no road yet. Guides 4, 5 and 11 describe the plan. The other guides cover only what exists.
 
 ```mermaid
 flowchart LR
-    A["Blender models<br>Tools/Blender"] -- trucks and nature for now --> B["Unity project<br>Assets"]
+    A["Blender models<br>Tools/Blender"] -- all but the cargo for now --> B["Unity project<br>Assets"]
     C["C# scripts<br>Assets/Scripts"] --> B
     B --> D["Tests<br>Assets/Tests"]
     D --> E["Pull request<br>to dev"]
@@ -38,7 +38,7 @@ The version from before the rebuild is saved in Git as the tag `before-rebuild`.
 | 13 | [Nature models](13-nature-models.md) | See and use the trees, plants and rocks, and build them again |
 | 14 | [Trailer models](14-trailer-models.md) | See the eight trailers, how they open, and check or build one again |
 | 15 | [Cargo models](15-cargo-models.md) | See the nine loads, their moving parts, and check or build one again |
-| 16 | [Driving](16-driving.md) | Drive the trucks, and change how they drive |
+| 16 | [Driving](16-driving.md) | Drive the trucks, pull a trailer, and change how they drive |
 | 17 | [Asset sheets](17-asset-sheets.md) | See every model on its own page, with its status, and update the PDFs |
 
 New here? Read 1, 2 and 6 to work on the project, or 4, 11 and 5 to learn about the game.
@@ -54,7 +54,7 @@ New here? Read 1, 2 and 6 to work on the project, or 4, 11 and 5 to learn about 
 | Tools or versions someone must install | [Setup](01-setup.md) |
 | Folders, assemblies, packages or conventions | [Project structure](02-project-structure.md) |
 | A truck model | [Truck models](03-truck-models.md) |
-| How a truck drives, or its controls | [Driving](16-driving.md) |
+| How a truck or trailer drives, or the controls | [Driving](16-driving.md) |
 | A trailer model | [Trailer models](14-trailer-models.md) |
 | A cargo model | [Cargo models](15-cargo-models.md) |
 | A tree, plant or rock model | [Nature models](13-nature-models.md) |

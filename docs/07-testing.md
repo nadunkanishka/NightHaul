@@ -57,11 +57,20 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `HandbrakeStopsIt` | The handbrake stops each truck, even at full throttle |
 | `LoadStaysInTheBedOnACarefulDrive` | Six crates stay in the bed of each dump truck |
 | `SceneCanBeDriven` | In `DriveTest`, keys 1 to 4 choose a truck, and W and D drive it |
+| `ParkedTrailerStandsStill` | Each trailer stands level on its legs and wheels and does not creep |
+| `HitchesAndPulls` | Both semis back up to each of the eight trailers, hitch it, pull it, turn both ways and stop, and the pin stays in the hitch |
+| `FullLockDoesNotTipIt` | Full steering tips no empty trailer, slow or at top speed |
+| `ReversesAndFoldsWithoutTrouble` | Each trailer reverses, and folds up to 85 degrees without breaking loose |
+| `ParksOneTrailerAndTakesAnother` | A trailer is let go only when the truck stands still, stays where it is, and another can be hitched |
+| `HitchesOnlyInReach` | A trailer that is too far away or too crooked is not hitched |
+| `DumpTruckHasNoHitch` | A dump truck cannot take a trailer |
+| `SceneTrailerCanBeHitched` | In `DriveTest`, S and H fetch a trailer, W pulls it, and 1 puts both back |
 
 | EditMode test | Checks |
 |---------------|--------|
 | `All150ModelsAreHere` | No nature model is missing |
-| `ModelIsSetUp` | Each nature model has its material, distance versions, wind data and hit boxes, and stands on the ground. Each truck has its materials, hit boxes, wheels and seats, and every part is in its place |
-| `PrefabIsReadyToDrive` | Each truck prefab has its weight and scripts |
+| `ModelIsSetUp` | Each nature model has its material, distance versions, wind data and hit boxes, and stands on the ground. Each truck and trailer has its materials, hit boxes, wheels and seats, and every part is in its place |
+| `PrefabIsReadyToDrive`, `PrefabIsReadyToPull` | Each truck and trailer prefab has its weight and scripts |
+| `RampReachesTheGround`, `BoxDoorOpensBackwards` | The ramps, gates and doors of the trailers are on the right hinges |
 
 Next: [Git and releases](08-git-and-releases.md)

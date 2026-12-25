@@ -2,7 +2,7 @@
 
 [All guides](README.md)
 
-There are eight trailers, made in Blender in the same style as the [trucks](03-truck-models.md). Both semis can pull all of them. They are not in Unity yet, and nothing drives.
+There are eight trailers, made in Blender in the same style as the [trucks](03-truck-models.md). All eight are in Unity, and both semis can [pull them](16-driving.md#pull-a-trailer).
 
 | | Front | Back |
 |---|---|---|
@@ -72,6 +72,20 @@ Each livestock gate leads to one stall, and gate 1 is at the front. All three ar
 - The ones for the wheels are smaller than the tyres, so that only the wheel colliders touch the road.
 - Mud flaps, the leg crank and some other small parts have none.
 
+- The ones for the support legs end 4 cm above the feet. The import into Unity adds the missing part.
+
+## In Unity
+
+| Front | Back |
+|---|---|
+| <img src="images/unity-trailer-hitched.jpg" alt="The semi pulling the lowboy in Unity, seen from the front" width="340"> | <img src="images/unity-trailer-hitched-back.jpg" alt="The semi pulling the lowboy in Unity, from behind" width="340"> |
+
+The models are in `Assets/Models/Trailers`. They use the materials of the trucks, and three of their own: wood, straw and cream. `TruckImport.cs` adds the hit boxes, the wheel colliders and the feet each time Unity imports a trailer.
+
+After a change, [export them](03-truck-models.md#export-the-trucks) with the same command as the trucks.
+
+The ramps, doors and gates are on their hinges, but no control opens them yet. The side panels and straps do not come off yet. There are no simpler versions for far away yet.
+
 ## Check the trailers
 
 Run this after every change to a trailer. It takes less than a minute and saves nothing.
@@ -101,6 +115,6 @@ One script, `build_trailer.py`, makes all eight trailers. It takes its paint, wh
 4. Open the **Scripting** tab and choose `build_trailer.py`.
 5. Make your change. To build another trailer, change the name in the `KIND` line near the top.
 6. Add `build()` as the last line, then click **Run Script**. It takes a few seconds.
-7. Save, then [check the trailer](#check-the-trailers).
+7. Save, then [check the trailer](#check-the-trailers) and [export it to Unity](03-truck-models.md#export-the-trucks).
 
 If you change a part that all trailers share, build all eight again, so that every file has the same script.

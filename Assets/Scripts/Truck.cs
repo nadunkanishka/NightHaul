@@ -31,30 +31,33 @@ namespace NightHaul
         public Rigidbody Body { get; private set; }
         /// Forward speed in m/s, negative in reverse.
         public float Speed => Vector3.Dot(Body.linearVelocity, transform.forward);
+        public bool IsStanding => Body.linearVelocity.magnitude < 0.5f;
+        /// Where a trailer goes. A dump truck has none.
+        public Transform Hitch { get; private set; }
+        /// The trailer it pulls, or null.
+        public Trailer Trailer { get; internal set; }
+        /// The trailer that can be hitched right now, or null.
+        public Trailer TrailerInReach => FindObjectsByType<Trailer>().FirstOrDefault(t => t.CanHitch(this));
         /// 1 is the lowest gear.
         public int Gear { get; private set; } = 1;
 
-        (WheelCollider collider, Transform look, Quaternion turn, bool front)[] wheels;
+        Wheel[] wheels;
         float wheelbase, pedal, steerAngle, shifting;
 
         void Awake()
         {
             Body = GetComponent<Rigidbody>();
-            var looks = GetComponentsInChildren<MeshFilter>();
-            wheels = GetComponentsInChildren<WheelCollider>().Select(w =>
-            {
-                var look = looks.First(l => l.name.EndsWith(w.name)).transform;
-                return (w, look, look.localRotation, w.name.StartsWith("Wheel_F"));
-            }).ToArray();
-            wheelbase = wheels.Where(w => w.front).Average(w => w.collider.transform.localPosition.z)
-                - wheels.Where(w => !w.front).Average(w => w.collider.transform.localPosition.z);
+            Hitch = GetComponentsInChildren<Transform>().FirstOrDefault(p => p.name == "Semi_Hitch");
+            wheels = Wheel.FindAll(this, Body.mass / 6);
+            wheelbase = wheels.Where(w => w.Front).Average(w => w.Collider.transform.localPosition.z)
+                - wheels.Where(w => !w.Front).Average(w => w.Collider.transform.localPosition.z);
+        }
 
-            // Springs follow the weight, so every truck stands level: 1.5 bounces a second, half damped
-            var load = Body.mass / wheels.Length;
-            const float rate = 1.5f * 2 * Mathf.PI;
-            foreach (var wheel in wheels)
-                wheel.collider.suspensionSpring = new JointSpring { spring = load * rate * rate, damper = load * rate, targetPosition = 0.5f };
-            wheels[0].collider.ConfigureVehicleSubsteps(5, 12, 15); // for the whole truck. The default shakes at low speed
+        /// Hitches the trailer in reach, or unhitches the one it pulls.
+        public void ToggleTrailer()
+        {
+            if (Trailer) Trailer.Unhitch();
+            else TrailerInReach?.Hitch(this);
         }
 
         void FixedUpdate() => Drive();
@@ -67,24 +70,27 @@ namespace NightHaul
             pedal = Mathf.MoveTowards(pedal, Throttle, PedalRate * step);
             ChangeGear(speed, step);
 
+            var handbrake = Handbrake || Trailer && Trailer.Busy;
             var braking = Throttle * speed < 0 && Mathf.Abs(speed) > 0.5f;
             var standing = Throttle == 0 && Mathf.Abs(speed) < 0.3f;
             if (braking) pedal = 0;
             // The engine limits the wheels, not the truck, so they cannot race when they slip
-            var wheelSpeed = wheels.Where(w => !w.front).Average(w => w.collider.rpm * w.collider.radius) * 2 * Mathf.PI / 60;
+            var wheelSpeed = wheels.Where(w => !w.Front).Average(w => w.Collider.rpm * w.Collider.radius) * 2 * Mathf.PI / 60;
             var atLimit = pedal > 0 ? wheelSpeed > topSpeed / 3.6f : wheelSpeed < -ReverseSpeed / 3.6f;
-            var pull = braking || atLimit || shifting > 0 || Handbrake ? 0 : pedal * power * 1000 / GearSpeed(Gear);
-            var slow = Body.mass * (braking ? BrakeStrength * Mathf.Abs(Throttle) : standing ? BrakeStrength : Throttle == 0 ? CoastStrength : 0);
+            var pull = braking || atLimit || shifting > 0 || handbrake ? 0 : pedal * power * 1000 / GearSpeed(Gear);
+            var slow = braking ? BrakeStrength * Mathf.Abs(Throttle) : standing ? BrakeStrength : Throttle == 0 ? CoastStrength : 0;
+            if (Trailer) Trailer.Braking = handbrake ? BrakeStrength : slow;
 
             var limit = Mathf.Min(MaxSteer, Mathf.Atan(wheelbase * CorneringLimit / Mathf.Max(speed * speed, 0.01f)) * Mathf.Rad2Deg);
             steerAngle = Mathf.MoveTowards(steerAngle, Steer * limit, SteerRate * step);
 
-            foreach (var (wheel, _, _, front) in wheels)
+            foreach (var w in wheels)
             {
-                if (front) wheel.steerAngle = steerAngle;
+                var wheel = w.Collider;
+                if (w.Front) wheel.steerAngle = steerAngle;
                 else wheel.motorTorque = pull * wheel.radius / 4;
-                var hold = Handbrake && !front ? Body.mass * BrakeStrength / 4 : 0;
-                wheel.brakeTorque = Mathf.Max(slow / wheels.Length, hold) * wheel.radius;
+                var hold = handbrake && !w.Front ? Body.mass * BrakeStrength / 4 : 0;
+                wheel.brakeTorque = Mathf.Max(Body.mass * slow / wheels.Length, hold) * wheel.radius;
             }
         }
 
@@ -105,11 +111,7 @@ namespace NightHaul
 
         void Update()
         {
-            foreach (var (wheel, look, turn, _) in wheels)
-            {
-                wheel.GetWorldPose(out var place, out var spin);
-                look.SetPositionAndRotation(place, spin * turn);
-            }
+            foreach (var wheel in wheels) wheel.Show();
         }
     }
 }
