@@ -5,14 +5,14 @@ using UnityEngine;
 
 namespace NightHaul
 {
-    /// Sets up every truck and trailer in Assets/Models: the materials, the hit boxes and the wheel colliders.
+    /// Sets up every truck and trailer in Assets/Models: the materials, the hit boxes, the wheel colliders and the glass of the mirrors.
     class TruckImport : AssetPostprocessor
     {
         static readonly string[] Folders = { "Assets/Models/Trucks/", "Assets/Models/Trailers/" };
         const float Travel = 0.3f; // how far a wheel can move up and down, in metres
 
         // Raise this after changing this file. Otherwise Unity keeps the models it has already imported.
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         bool IsVehicle => Folders.Any(assetPath.StartsWith);
 
@@ -44,6 +44,18 @@ namespace NightHaul
                 wheel.mass = 80;
             }
             AddFeet(model);
+            foreach (var mirror in model.GetComponentsInChildren<MeshFilter>().Where(p => p.name.Contains("_Mirror_"))) FitPicture(mirror);
+        }
+
+        /// Lays a picture over the glass of a mirror, turned around left to right, as a mirror shows it.
+        static void FitPicture(MeshFilter mirror)
+        {
+            var mesh = mirror.sharedMesh;
+            var glass = System.Array.FindIndex(mirror.GetComponent<Renderer>().sharedMaterials, m => m && m.name == "M_Truck_Mirror");
+            var places = mesh.vertices.Select(mirror.transform.TransformPoint).ToArray();
+            var box = new Bounds(places[mesh.GetIndices(glass)[0]], Vector3.zero);
+            foreach (var i in mesh.GetIndices(glass)) box.Encapsulate(places[i]);
+            mesh.uv = places.Select(p => new Vector2((box.max.x - p.x) / box.size.x, (p.y - box.min.y) / box.size.y)).ToArray();
         }
 
         /// The hit boxes of a trailer's support legs end 4 cm above the feet, so a parked trailer would sink into the ground.

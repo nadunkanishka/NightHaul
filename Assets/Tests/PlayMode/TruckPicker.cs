@@ -47,5 +47,5 @@ public class TruckPicker : MonoBehaviour
         : current.TrailerInReach ? "H HITCH" : current.Hitch ? "Back up to a trailer" : "";
 
     void OnGUI() => GUI.Label(new Rect(12, 8, 900, 24),
-        $"1-4 choose truck   WASD drive   Space handbrake{recoverHelp}   {current.name}   {Mathf.Abs(current.Speed) * 3.6f:0} km/h   gear {current.Gear}   {HitchHelp}");
+        $"1-4 choose truck   WASD drive   Space handbrake   V view{recoverHelp}   {current.name}   {Mathf.Abs(current.Speed) * 3.6f:0} km/h   gear {current.Gear}   {HitchHelp}");
 }

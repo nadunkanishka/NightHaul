@@ -21,6 +21,21 @@ public class TruckModelTests
         Assert.AreEqual(name.Contains("4Seat") ? 4 : 2, model.GetComponentsInChildren<Transform>().Count(p => p.name.Contains("_Seat_")), "seats");
     }
 
+    /// The picture on the glass is turned around left to right: its right edge is on the left of the truck.
+    [Test, Combinatorial]
+    public void MirrorTurnsThePictureAround([ValueSource(nameof(Trucks))] string name, [Values("L", "R")] string side)
+    {
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{Folder}{name}.fbx");
+        var look = model.GetComponentsInChildren<MeshFilter>().Single(p => p.name.EndsWith("_Mirror_" + side));
+        var part = System.Array.FindIndex(look.GetComponent<Renderer>().sharedMaterials, m => m.name == "M_Truck_Mirror");
+        var mesh = look.sharedMesh;
+        var corners = mesh.GetIndices(part).Select(i => (place: look.transform.TransformPoint(mesh.vertices[i]), uv: mesh.uv[i])).ToArray();
+        Assert.AreEqual(1, corners.OrderBy(c => c.place.x).First().uv.x, 0.01f, "left edge");
+        Assert.AreEqual(0, corners.OrderBy(c => c.place.x).Last().uv.x, 0.01f, "right edge");
+        Assert.AreEqual(0, corners.OrderBy(c => c.place.y).First().uv.y, 0.01f, "bottom");
+        Assert.AreEqual(1, corners.OrderBy(c => c.place.y).Last().uv.y, 0.01f, "top");
+    }
+
     [TestCaseSource(nameof(Trucks))]
     public void PrefabIsReadyToDrive(string name)
     {
