@@ -44,7 +44,8 @@ Nothing is pushed straight to `main` or `dev`. Every change goes through a pull 
    Tools\pr.cmd
    ```
 
-8. Wait until **every** check is green, then merge.
+8. Wait until **every** check is green, SonarCloud included. Open a red one, fix what it found and push again.
+9. Merge.
 
 > [!WARNING]
 > GitHub does not block a merge when a check is red. `main` and `dev` have no protection rules. Look before you merge.
