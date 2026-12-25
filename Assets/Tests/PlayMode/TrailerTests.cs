@@ -179,10 +179,10 @@ public class TrailerTests : DrivingTest
 
     /// In the test scene: S and H fetch the trailer behind the truck, W pulls it, and 1 puts both back.
     [UnityTest]
-    public IEnumerator SceneTrailerCanBeHitched()
+    public IEnumerator SceneTrailerCanBeHitched([Values("DriveTest", "LoopTest")] string scene)
     {
         Physics.simulationMode = SimulationMode.FixedUpdate;
-        yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/DriveTest.unity", new LoadSceneParameters(LoadSceneMode.Single));
+        yield return EditorSceneManager.LoadSceneAsyncInPlayMode($"Assets/Scenes/{scene}.unity", new LoadSceneParameters(LoadSceneMode.Single));
         yield return null;
         using var keyboard = new TestKeyboard();
         Assert.AreEqual(8, Object.FindObjectsByType<Trailer>().Length);
@@ -191,6 +191,7 @@ public class TrailerTests : DrivingTest
 
         keyboard.Hold(Key.S);
         var target = Object.FindObjectsByType<Trailer>().OrderBy(t => Vector3.Distance(t.Pin.position, truck.Hitch.position)).First();
+        var parked = target.transform.position;
         for (var time = 0f; time < 20 && Vector3.Distance(target.Pin.position, truck.Hitch.position) > truck.Speed * truck.Speed / 10 + 0.1f; time += Time.deltaTime) yield return null;
         keyboard.Hold(Key.Space);
         yield return new WaitForSeconds(1);
@@ -200,13 +201,13 @@ public class TrailerTests : DrivingTest
         var from = target.transform.position;
         keyboard.Hold(Key.W);
         yield return new WaitForSeconds(4);
-        Assert.Greater(target.transform.position.z - from.z, 5, "the trailer did not follow");
+        Assert.Greater(Vector3.Dot(target.transform.position - from, target.transform.forward), 5, "the trailer did not follow");
 
         keyboard.Hold(Key.Digit1);
         yield return new WaitForSeconds(1);
         Assert.IsNull(truck.Trailer);
         Assert.Less(Vector3.Distance(truck.transform.position, start), 0.2f, "the truck is not back");
-        Assert.Less(Vector3.Distance(target.transform.position, new Vector3(from.x, 0, -18)), 0.3f, "the trailer is not back");
+        Assert.Less(Vector3.Distance(target.transform.position, parked), 0.3f, "the trailer is not back");
         Assert.Greater(Mathf.Min(truck.transform.up.y, target.transform.up.y), 0.999f, "one of them leans");
     }
 }
