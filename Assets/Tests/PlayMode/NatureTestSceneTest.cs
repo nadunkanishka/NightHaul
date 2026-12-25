@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
+using NightHaul;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,7 +16,7 @@ public class NatureTestSceneTest
     {
         yield return EditorSceneManager.LoadSceneAsyncInPlayMode("Assets/Scenes/NatureTest.unity", new LoadSceneParameters(LoadSceneMode.Single));
         Assert.AreEqual(150, Object.FindObjectsByType<LODGroup>().Length, "models in the scene");
-        var truck = Object.FindAnyObjectByType<TestTruck>();
+        var truck = Object.FindAnyObjectByType<Truck>();
         using var keyboard = new TestKeyboard();
         keyboard.Hold(Key.W);
         yield return new WaitForSeconds(4);
