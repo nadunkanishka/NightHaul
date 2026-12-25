@@ -3,7 +3,7 @@
 blender -b --factory-startup -P Tools/AssetSheets/render.py                                  every asset
 blender -b --factory-startup -P Tools/AssetSheets/render.py -- Truck_Dump_2Seat Cargo_Egg    only these Blender files
 
-The nature and road files must be in Tools/Blender/build. Tools/Blender/Nature/nature.py and Tools/Blender/Roads/roads.py make them.
+The nature, road and roadside files must be in Tools/Blender/build. nature.py, roads.py and roadside.py in Tools/Blender make them.
 """
 import glob
 import json
@@ -16,7 +16,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLENDER = os.path.join(HERE, "..", "Blender")
 OUT = os.path.join(HERE, "build")
-FOLDERS = ("Trucks", "Trailers", "Cargo", os.path.join("build", "Nature"), os.path.join("build", "Roads"))
+FOLDERS = ("Trucks", "Trailers", "Cargo", os.path.join("build", "Nature"), os.path.join("build", "Roads"), os.path.join("build", "Roadside"))
 SIDES = {"front": -1, "back": 1}  # the front of every model points along -Y
 
 
@@ -125,6 +125,8 @@ def record(name, path, objects, studio):
     parts = versions[:1] or [o for o in meshes if o.name.startswith("SM_")]
     points = [o.matrix_world @ v.co for o in parts for v in o.data.vertices]
     low, high = (Vector([pick(p[i] for p in points) for i in range(3)]) for pick in (min, max))
+    if name.startswith("Prop_"):
+        low.z = 0  # posts go on below the ground
     take_pictures(name, parts, points, low, (low + high) / 2, studio)
     materials = {s.material for o in parts for s in o.material_slots if s.material}
     facts = {
