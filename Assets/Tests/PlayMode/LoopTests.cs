@@ -159,14 +159,15 @@ public class LoopTests : DrivingTest
     }
 
     [UnityTest]
-    public IEnumerator ComesBackBesideAParkedTrailerNotInsideIt()
+    public IEnumerator ComesBackBesideAParkedTrailerNotInsideIt([ValueSource(nameof(Trailers))] string name)
     {
         yield return Open("Truck_Semi_2Seat", null, 60);
-        var parked = Object.FindObjectsByType<Trailer>().First();
+        var parked = Object.FindObjectsByType<Trailer>().Single(t => t.name == "Trailer_" + name);
+        // The truck leaves first: two bodies in one place throw each other far away
+        Truck.Body.Place(new Pose(road.At(60).position + Vector3.right * 8, Quaternion.Euler(0, 0, 90)));
         parked.Body.Place(road.At(60));
         Physics.SyncTransforms();
         Physics.Simulate(Time.fixedDeltaTime);
-        Truck.Body.Place(new Pose(road.At(60).position + Vector3.right * 8, Quaternion.Euler(0, 0, 90)));
         Run(2);
         Truck.Recover();
         Run(3);
