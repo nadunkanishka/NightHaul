@@ -48,7 +48,7 @@ The crew shares one pot of money and votes on upgrades, such as tyres, lights an
 
 <img src="images/cargo-on-lowboy.jpg" alt="The blue semi pulling a giant yellow duck" width="100%">
 
-Every model follows one style, nature included. The [truck models](03-truck-models.md) set it, and the [trailer](14-trailer-models.md), [nature](13-nature-models.md) and most [cargo models](15-cargo-models.md) follow it.
+Every model follows one style, nature included. The [truck models](03-truck-models.md) set it, and the [trailer](14-trailer-models.md), [nature](13-nature-models.md) [roadside props](19-roadside-props.md) and most [cargo models](15-cargo-models.md) follow it.
 
 - Chunky shapes that look properly built, with clean panels and small rounded edges.
 - Nature is a little sharper than soft, round shapes, so that it fits the trucks.
