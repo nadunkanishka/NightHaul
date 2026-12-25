@@ -78,9 +78,9 @@ The nights go on until you get rich, escape, or stay with the forest forever. Th
 
 <sub>These pictures come from an early version. The game is now being rebuilt, so the truck and road will look different.</sub>
 
-## The new trucks and trailers
+## The new trucks, trailers and cargo
 
-The rebuild starts with the trucks: two seats when you haul alone, four when you bring friends. Behind them comes one of eight trailers, each made for its own kind of trouble.
+The rebuild starts with the trucks: two seats when you haul alone, four when you bring friends. Behind them comes one of eight trailers, each made for its own kind of trouble. The cargo is built too, duck included.
 
 <table>
   <tr>
@@ -98,6 +98,14 @@ The rebuild starts with the trucks: two seats when you haul alone, four when you
   <tr>
     <td align="center"><sub>The lowboy, for anything giant</sub></td>
     <td align="center"><sub>The livestock trailer, with a gate for each animal</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/cargo-on-lowboy.jpg" alt="The blue semi pulling a giant yellow duck"></td>
+    <td width="50%"><img src="docs/images/cargo-livestock.jpg" alt="A shaggy cow and a shaggy orange bull with long horns"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The duck. Do not ask</sub></td>
+    <td align="center"><sub>Livestock, before anything scares them</sub></td>
   </tr>
 </table>
 

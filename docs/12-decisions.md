@@ -6,6 +6,9 @@ The big choices and why we made them, newest first. Read this before you change 
 
 | Date | Decision | Why |
 |------|----------|-----|
+| 2026-12-25 | The duck, the gnome, the jack-in-the-box and the livestock do not follow the look of the trucks. This replaces the rule that all animals are smooth toys | The strange loads must stand out, and the livestock looks better as shaggy highland cattle. See [how the strange loads look](11-cargo-design.md#how-the-strange-loads-look) |
+| 2026-12-25 | The cow and the bull get their colours from one small picture, not from plain colours like every other model | Their hair fades smoothly from light to dark, and plain colours cannot do that |
+| 2026-12-25 | The duck wears no hat, glasses, chain or swim ring | A plain bath duck is easier to recognise |
 | 2026-12-25 | The livestock trailer has three gates on its side, one for each stall, and none at the rear | It carries three animals, and one gate for all of them makes no sense. The crew opens each gate and loads each animal on its own |
 | 2026-12-25 | There are eight trailers, one Blender file each, and one script builds them all with the truck's own paint and wheels | They always match the trucks, and a change to a shared part is made once. See [Trailer models](14-trailer-models.md) |
 | 2026-12-25 | The nature models are made by scripts, and their Blender files are not in Git | The scripts make the same files again in a few minutes, and small text files are easy to compare |

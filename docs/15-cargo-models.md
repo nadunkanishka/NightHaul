@@ -1,0 +1,107 @@
+# 15. Cargo models
+
+[All guides](README.md)
+
+There are nine loads, made in Blender. Each one fits its [trailer](14-trailer-models.md), and both semis can turn with it. They are not in Unity yet. The tenth load, the fuel, has no model of its own, because it is inside the tank trailer.
+
+<img src="images/cargo-on-lowboy.jpg" alt="The blue semi pulling the giant duck on the lowboy" width="100%">
+
+| | Front | Back |
+|---|---|---|
+| **Duck** | <img src="images/cargo-duck.jpg" alt="Giant yellow bath duck with orange feet" width="340"> | <img src="images/cargo-duck-back.jpg" alt="The duck from behind, with its short tail" width="340"> |
+| **Eggs**, white and brown, whole and cracked | <img src="images/cargo-eggs.jpg" alt="White and brown eggs, two of them cracked with the yolk beside them" width="340"> | <img src="images/cargo-eggs-back.jpg" alt="The same eggs from behind" width="340"> |
+| **Milk**, with a bottle behind the carton | <img src="images/cargo-milk.jpg" alt="Giant milk carton with black patches" width="340"> | <img src="images/cargo-milk-back.jpg" alt="The milk bottle in front of the carton" width="340"> |
+| **Logs**: pine, birch, oak, dead, mossy and peeled | <img src="images/cargo-logs.jpg" alt="Six different logs side by side" width="340"> | <img src="images/cargo-logs-back.jpg" alt="The six logs from the other end" width="340"> |
+| **Logs**, a full load | <img src="images/cargo-log-stack.jpg" alt="A stack of mixed logs" width="340"> | <img src="images/cargo-log-stack-back.jpg" alt="The stack from the other end" width="340"> |
+| **Crate** | <img src="images/cargo-crate.jpg" alt="Wooden crate with metal corners" width="340"> | <img src="images/cargo-crate-back.jpg" alt="The crate from behind" width="340"> |
+| **Crates**, 16 for a full load | <img src="images/cargo-crate-stack.jpg" alt="A stack of 16 crates" width="340"> | <img src="images/cargo-crate-stack-back.jpg" alt="The stack from behind" width="340"> |
+| **Old tractor** | <img src="images/cargo-tractor.jpg" alt="Old green tractor with rust patches" width="340"> | <img src="images/cargo-tractor-back.jpg" alt="The tractor from behind, with its big rear wheels" width="340"> |
+| **Cow** | <img src="images/cargo-cow.jpg" alt="Shaggy white cow with black patches" width="340"> | <img src="images/cargo-cow-back.jpg" alt="The cow from behind, with its tail" width="340"> |
+| **Bull** | <img src="images/cargo-bull.jpg" alt="Shaggy orange bull with long horns" width="340"> | <img src="images/cargo-bull-back.jpg" alt="The bull from behind, with its tail" width="340"> |
+| **Garden gnome** | <img src="images/cargo-gnome.jpg" alt="Giant gnome with a blue hat over its eyes and a white beard" width="340"> | <img src="images/cargo-gnome-back.jpg" alt="The gnome from behind" width="340"> |
+| **Jack-in-the-box**, closed | <img src="images/cargo-jack-closed.jpg" alt="Red box with a yellow lid and a crank" width="340"> | <img src="images/cargo-jack-closed-back.jpg" alt="The closed box from behind" width="340"> |
+| **Jack-in-the-box**, open | <img src="images/cargo-jack-open.jpg" alt="A jester on a spring above the open box" width="340"> | <img src="images/cargo-jack-open-back.jpg" alt="The open box from behind, with its lid" width="340"> |
+
+What each load does on the road is in the [cargo design](11-cargo-design.md#cargo-in-the-first-release).
+
+## Files and sizes
+
+The files are in `Tools/Blender/Cargo`. Sizes are in metres.
+
+| File | Load | Width | Length | Height | Triangles | Trailer |
+|------|------|-------|--------|--------|-----------|---------|
+| `Cargo_Duck.blend` | `Duck` | 2.47 | 3.57 | 3.18 | 38,104 | Lowboy |
+| `Cargo_Egg.blend` | `EggWhite`, `EggBrown` | 1.05 | 1.45 | 1.05 | 3,248 | Egg |
+| | `EggWhiteCracked`, `EggBrownCracked` | | | | 6,768 | |
+| `Cargo_Milk.blend` | `MilkCarton` | 1.74 | 1.73 | 3.40 | 13,948 | Lowboy |
+| | `MilkBottle` | 1.21 | 1.21 | 2.47 | 8,320 | Lowboy |
+| `Cargo_Log.blend` | `LogPine`, `LogBirch`, `LogOak`, `LogDead`, `LogMossy`, `LogPeeled` | 0.40 to 0.66 | 7.8 to 8.0 | 0.38 to 0.61 | 1,660 to 5,568 | Log |
+| `Cargo_Crate.blend` | `Crate` | 1.02 | 1.24 | 0.98 | 7,548 | Box |
+| `Cargo_Tractor.blend` | `Tractor` | 2.20 | 3.20 | 2.18 | 36,936 | Lowboy |
+| `Cargo_Livestock.blend` | `Cow` | 1.40 | 2.45 | 1.63 | 51,110 | Livestock |
+| | `Bull` | 1.56 | 2.45 | 1.73 | 51,430 | Livestock |
+| `Cargo_Gnome.blend` | `Gnome` | 2.36 | 2.40 | 3.09 | 39,590 | Lowboy |
+| `Cargo_Jack.blend` | `JackClosed` | 2.03 | 1.71 | 1.71 | 60,784 | Lowboy |
+| | `JackOpen` | 2.08 | 2.36 | 3.59 | 115,486 | Lowboy |
+
+> [!IMPORTANT]
+> The jack-in-the-box and the animals are heavy. They need simpler versions for a distance when they go into Unity.
+
+## What is in a file
+
+| Name | What it is |
+|------|------------|
+| `Cargo_...` | The parent of each load. It is where the load touches the trailer, so it goes on the trailer's `Mount_...` point |
+| `SM_Cargo_...` | The parts you see |
+| `COL_Cargo_...` | Hit boxes, in the hidden `Hitboxes` collection |
+| `Stack` | Only for the logs and the crates: a full load, ready to put on the trailer's `Mount_Load` |
+| `Studio` collection | Cameras, lights and a floor for pictures. Not part of the load |
+
+In Blender the front of a load points along -Y.
+
+## Parts that move or change
+
+Each part turns around its own origin.
+
+| Load | Parts |
+|------|-------|
+| Duck | One part. The shape key `Dented` pushes dents into it: 0 is new, 1 is fully dented |
+| Cracked eggs | Two halves of shell and a yolk |
+| Tractor | Four wheels |
+| Cow, bull | Head, tail and four legs |
+| Gnome | Head and two arms |
+| Jack-in-the-box | Lid and crank. The open one also has a spring, a body and a head |
+
+The cow and the bull share one material and one small colour picture, `T_Cargo_Livestock`, which is saved inside the file. Every other load uses plain colours. When you bring the animals into Unity, take the picture along.
+
+## Check the cargo
+
+Run this after every change to a load. It saves nothing.
+
+```
+& "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Cargo/check.py
+```
+
+To check only some, add `--` and their paths at the end. Each file must say `PASS`. The check looks for:
+
+- Holes, missing materials and parts that hang loose or that should be separate
+- Hit boxes that are not convex, that are too heavy or that do not follow the shape
+- A load that does not fit its trailer, is wider than it, or hangs in the air
+- A load that touches either semi when the trailer turns up to 89 degrees, level or tilted 4 degrees
+- Dents that are too deep or that move the duck's eyes
+
+It does not move the legs, heads or tails, and it does not walk the animals through the trailer gates.
+
+## Build a load again
+
+One script, `build_cargo.py`, makes every load. It takes its paint and tools from the truck script `build_truck.py`. Each file has a copy of both.
+
+1. Open a cargo file in Blender 5.2, and save it under a new name so the old one stays.
+2. In the Outliner, right-click the `Cargo_...` collection and choose **Delete Hierarchy**.
+3. Choose **File > Clean Up > Purge Unused Data**. Without this, the new parts get names that end in `.001`.
+4. Open the **Scripting** tab and choose `build_cargo.py`.
+5. Make your change. To build another load, change the name in the `KIND` line near the top.
+6. Add `build()` as the last line, then click **Run Script**. The animals take the longest.
+7. Save, then [check the cargo](#check-the-cargo).
+
+If you change a part that several loads share, build all nine again, so that every file has the same script.

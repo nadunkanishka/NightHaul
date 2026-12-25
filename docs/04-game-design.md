@@ -46,13 +46,15 @@ The crew shares one pot of money and votes on upgrades, such as tyres, lights an
 
 ## How it looks
 
-Every model follows one style, nature included. The [truck models](03-truck-models.md) set it, and the [trailer models](14-trailer-models.md) and [nature models](13-nature-models.md) follow it.
+<img src="images/cargo-on-lowboy.jpg" alt="The blue semi pulling a giant yellow duck" width="100%">
+
+Every model follows one style, nature included. The [truck models](03-truck-models.md) set it, and the [trailer](14-trailer-models.md), [nature](13-nature-models.md) and most [cargo models](15-cargo-models.md) follow it.
 
 - Chunky shapes that look properly built, with clean panels and small rounded edges.
 - Nature is a little sharper than soft, round shapes, so that it fits the trucks.
 - Muted colours, fog and night light.
 - Hit boxes that fit closely.
-- The animals are the exception: they are [round, chubby toys](11-cargo-design.md#how-the-animals-look).
+- Some loads are the exception, so that they stand out: the duck, the gnome and the jack-in-the-box are smooth toys, and the cow and the bull have shaggy coats. See [how the strange loads look](11-cargo-design.md#how-the-strange-loads-look).
 
 ## Not decided yet
 

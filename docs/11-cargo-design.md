@@ -27,7 +27,7 @@ Early nights carry one cargo type. Later nights can mix them.
 
 ## Cargo in the first release
 
-Each cargo has one quirk, so each one is its own driving puzzle. The [trailers](14-trailer-models.md) are ready in Blender, but the cargo is not.
+Each cargo has one quirk, so each one is its own driving puzzle. The [trailers](14-trailer-models.md) and the [cargo](15-cargo-models.md) are ready in Blender, but not in the game.
 
 | Cargo | Kind | Trailer | Quirk | Delivered to |
 |-------|------|---------|-------|--------------|
@@ -57,23 +57,18 @@ Each cargo has one quirk, so each one is its own driving puzzle. The [trailers](
 | Bathtub | Full, and spills |
 | Snow globe | Shaking it makes it snow around the truck |
 
-## How the animals look
+## How the strange loads look
 
-Every animal is a chubby toy: cute, simple and a little wrong in a dark forest. This covers the livestock and the giant duck, and later the snail and the teddy bear.
+Most cargo follows [the look of the game](04-game-design.md#how-it-looks). These loads do not, on purpose. The [cargo models](15-cargo-models.md) show how they came out.
 
-- **Shape.** Big round head, fat body, short stubby legs. Few parts, all rounded.
-- **Face.** Small black dot eyes set wide apart. A muzzle or beak is one simple shape. A sleeping animal has two short lines for eyes.
-- **Colour.** Two to four flat colours each, with large, clear patches. No fur or feather texture.
-- **Surface.** Matt, like soft vinyl. The duck's sunglasses, gold chain and swim ring are the exceptions: they shine. Its dents show as flat, bent panels.
-- **Smooth.** Round shapes with soft joints and no flat faces. This is only for the animals. Everything else follows [the look of the game](04-game-design.md#how-it-looks).
+| | |
+|---|---|
+| **Livestock.** Highland cattle with one thick coat of hair in chunky locks. It hangs over the eyes and almost to the ground. The bull is golden on top and dark red at the feet, with long horns. The cow is white with black patches and a pink muzzle | <img src="images/cargo-livestock.jpg" alt="Shaggy cow and shaggy orange bull" width="380"> |
+| **Giant duck.** A plain yellow bath toy: round head, fat body, black eyes, orange beak and feet. No clothes. Its dents show as pushed-in panels | <img src="images/cargo-duck.jpg" alt="Giant yellow bath duck" width="380"> |
+| **Giant gnome.** A huge blue hat pulled down over the eyes, a big nose, a big pale beard and short arms. No eyes and no legs show, so nobody can tell where it is looking | <img src="images/cargo-gnome.jpg" alt="Giant gnome with a blue hat over its eyes" width="380"> |
+| **Giant jack-in-the-box.** Smooth, matt and in calm colours, built up in raised layers. A jester waits inside | <img src="images/cargo-jack-open.jpg" alt="Open jack-in-the-box with a jester on a spring" width="380"> |
 
-| Animal | Look |
-|--------|------|
-| Livestock: cow | White with black patches, wide pink muzzle, short horns, a tuft of hair |
-| Livestock: bull | Orange-brown, cream muzzle and chest patch, long dark horns |
-| Giant duck | Yellow bath toy with a round head and body and a plump orange beak. Blue bucket hat, black sunglasses over its eyes, gold chain. Sits in a blue swim ring, so no feet show |
-| Snail (later) | Fat body, dot eyes on short stalks, one big round shell |
-| Teddy bear (later) | Tall rounded body, tiny ears, stubby arms, sleepy line eyes |
+Later, the snail gets a fat body, eyes on short stalks and one big round shell. The teddy bear gets a tall, rounded body, tiny ears, stubby arms and sleepy eyes. Both are smooth toys, like the duck.
 
 The look changes nothing about a cargo's quirk, pay or trailer.
 
