@@ -70,7 +70,7 @@ Do this after every change to a truck file. It does not change the Blender files
 2. Run this in PowerShell, from the project folder:
 
    ```
-   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Trucks/export.py -- Assets/Models/Trucks (Get-ChildItem Tools/Blender/Trucks/*.blend).FullName
+   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Trucks/export.py
    ```
 
 3. Open Unity, which imports them again, and [run the tests](07-testing.md).
