@@ -7,6 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ### Added
 
+- Checks for the four truck models. The pipeline now checks the trucks, trailers and cargo in Blender on every pull request, and a bad model stops it.
 - 26 road tiles that snap together: carpet road (asphalt), gravel, dirt and mud, with straights, two bends, hills, and tiles that go from one surface to another. The ruts are real, and puddles shine in the headlights.
 - The old tractor can be driven. It has a new, more detailed model with gauges, mirrors, lights and levers. Press 5 in the `DriveTest` or `LoopTest` scene.
 - The ramps of the lowboy open and close with G. Drive the tractor up them and park it on the low deck.
@@ -16,6 +17,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ### Changed
 
+- In the `NatureTest` scene you drive the real dump truck, with the driver's view, in place of a truck made of grey boxes.
 - Trucks, trailers and loads get simpler as they get farther away, so the game stays fast. The lamps stay complete.
 - The ramps of the lowboy are longer and less steep.
 - The `LoopTest` road is built from the new tiles. The loop has a new shape, 1.3 km long, and goes over all four surfaces.

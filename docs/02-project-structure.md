@@ -13,7 +13,7 @@
 | `Assets/Models/Roads` | The 26 [road tiles](18-road-tiles.md), their materials and pictures |
 | `Assets/Models/Roadside` | The 18 [roadside props](19-roadside-props.md), and the materials that only they use |
 | `Assets/Prefabs/Trucks`, `Assets/Prefabs/Trailers`, `Assets/Prefabs/Cargo` | The four trucks, the eight trailers and the tractor, ready to [drive](16-driving.md), and the other [loads](15-cargo-models.md#in-unity) with their weights |
-| `Assets/Scenes` | `SampleScene`, Unity's default scene, `DriveTest`, a flat ground with the trucks, the tractor and the trailers, `LoopTest`, the [test road](16-driving.md#the-test-road), and `NatureTest`, where you can drive past every nature model |
+| `Assets/Scenes` | `SampleScene`, Unity's default scene, `DriveTest`, a flat ground with the trucks, the tractor and the trailers, `LoopTest`, the [test road](16-driving.md#the-test-road), and `NatureTest`, where you can drive a dump truck past every nature model |
 | `Assets/Scripts` | Game code: the [driving](16-driving.md), and in `Editor` the import setup for the models and the script that builds the test road |
 | `Assets/Tests` | EditMode and PlayMode tests |
 | `Assets/Settings` | URP render settings |

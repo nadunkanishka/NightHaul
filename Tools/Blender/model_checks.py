@@ -1,4 +1,4 @@
-"""What the checks of the trailers and the cargo share."""
+"""What the checks of the trucks, the trailers and the cargo share."""
 import glob
 import os
 import re
@@ -6,16 +6,87 @@ import sys
 
 import bmesh
 import bpy
+import numpy as np
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
 TRUCKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Trucks")
 MAX_TRIANGLES = 255  # Unity's limit for a convex mesh collider
+MAX_LOOSE = 0.03  # metres. The bolts of the wheels are this far from the rim on purpose, and nobody sees it
 
 
 def tree(obj, matrix=None):
     obj.data.calc_loop_triangles()
     matrix = matrix or obj.matrix_world
     return BVHTree.FromPolygons([matrix @ v.co for v in obj.data.vertices], [t.vertices[:] for t in obj.data.loop_triangles])
+
+
+def check_part(obj, fail):
+    """Checks one part or hit box on its own."""
+    if re.search(r"\.\d+$", obj.name):
+        fail(f"{obj.name}: the old model was still in the file when this one was built")
+    if (obj.scale - Vector((1, 1, 1))).length > 1e-6:
+        fail(f"{obj.name}: scale is not 1")
+    if obj.name.startswith("COL_"):
+        return
+    if not obj.data.uv_layers or not obj.data.materials or None in list(obj.data.materials):
+        fail(f"{obj.name}: no UV map or material")
+    if any(piece.closed and piece.volume < 0 for piece in pieces(obj)):
+        fail(f"{obj.name}: a piece of it is inside out")
+
+
+class Piece:
+    """A bit of a part whose faces hang together, such as one bolt."""
+
+    def __init__(self, part, verts):
+        number = {v: i for i, v in enumerate(verts)}
+        faces = {f for v in verts for f in v.link_faces}
+        self.part, self.points = part, [v.co.copy() for v in verts]
+        self.low, self.high = (Vector([pick(p[i] for p in self.points) for i in range(3)]) for pick in (min, max))
+        self.tree = BVHTree.FromPolygons(self.points, [[number[v] for v in f.verts] for f in faces])
+        self.closed = all(len(e.link_faces) == 2 for f in faces for e in f.edges)
+        self.volume = sum(f.calc_center_median().dot(f.normal) * f.calc_area() for f in faces) / 3
+
+    def touches(self, other):
+        if any(a > b + MAX_LOOSE for a, b in (*zip(self.low, other.high), *zip(other.low, self.high))):
+            return False
+        near = lambda a, b: any(b.tree.find_nearest(p, MAX_LOOSE)[0] for p in a.points)
+        return bool(self.tree.overlap(other.tree)) or near(self, other) or near(other, self)
+
+
+def pieces(obj):
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bm.transform(obj.matrix_world)
+    bmesh.ops.triangulate(bm, faces=bm.faces)
+    bm.normal_update()
+    found, seen = [], set()
+    for start in bm.verts:
+        if start in seen:
+            continue
+        group = [start]
+        seen.add(start)
+        for v in group:  # grows while it runs
+            new = [w for e in v.link_edges for w in [e.other_vert(v)] if w not in seen]
+            group += new
+            seen.update(new)
+        found.append(Piece(obj.name, group))
+    bm.free()
+    return found
+
+
+def check_loose(parts, fail):
+    """Every piece must touch the model, directly or through other pieces."""
+    loose = [piece for o in parts for piece in pieces(o)]
+    held = [max(loose, key=lambda p: (p.high - p.low).length)]
+    loose.remove(held[0])
+    for piece in held:  # grows while it runs
+        new = [other for other in loose if piece.touches(other)]
+        held += new
+        loose = [other for other in loose if other not in new]
+    for piece in loose:
+        middle = ", ".join(f"{x:.2f}" for x in (piece.low + piece.high) / 2)
+        fail(f"{piece.part}: a piece of it hangs loose, at {middle}")
 
 
 def hit_box_planes(boxes, fail):
@@ -41,6 +112,13 @@ def hit_box_planes(boxes, fail):
 def outside(planes, point):
     """How far a point is outside the nearest hit box. Below 0 it is inside one."""
     return min(max(n.dot(point) - d for n, d in faces) for faces in planes)
+
+
+def largest_gap(planes, points):
+    """How far the point that is furthest outside all hit boxes sticks out. The same as outside() for each point, but fast."""
+    points = np.array(points)
+    gaps = [(points @ np.array([n for n, _ in faces]).T - np.array([d for _, d in faces])).max(axis=1) for faces in planes]
+    return np.min(gaps, axis=0).max()
 
 
 def add_semi(seats):

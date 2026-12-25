@@ -95,6 +95,24 @@ Do this after every change to a truck file. It does not change the Blender files
 
 A new material in Blender needs a material with the same name in `Assets/Models/Trucks`. Without it, the test `ModelIsSetUp` fails.
 
+## Check the trucks
+
+Run this after every change to a truck. It takes about 20 seconds and saves nothing.
+
+```
+& "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Trucks/check.py
+```
+
+To check only some, add `--` and their paths at the end. Each file must say `PASS`. The check looks for:
+
+- A piece that hangs loose, more than 3 cm from the rest of the truck. It names the part and the place
+- Pieces that are inside out, and parts without a material or a UV map
+- Parts that the game needs and cannot find, such as a wheel, a seat, a mirror or the hitch point
+- Wheels that are not on the ground, are on the wrong side, or hit the cab when they steer 35 degrees
+- Hit boxes with a hole, that are not convex, that are too heavy, that do not follow the shape, or that do not move with the dump bed
+
+It does not tip the dump bed. The [pipeline](09-pipeline.md) runs the same check on every pull request, so a bad truck cannot be merged unseen.
+
 ## Build a truck again
 
 One script, `build_truck.py`, makes all four trucks. Each file has a copy inside it. Two switches near the top choose the version:
@@ -110,7 +128,7 @@ One script, `build_truck.py`, makes all four trucks. Each file has a copy inside
 4. Open the **Scripting** tab and choose `build_truck.py`.
 5. Make your change. To switch the version, change the `True` or `False` in the `SEMI` and `CREW` lines.
 6. Add `build()` as the last line, then click **Run Script**. It takes a few seconds.
-7. Check the truck and its hit boxes, then save.
+7. Save it, and [check it](#check-the-trucks).
 8. [Export it to Unity](#export-the-trucks).
 
 Next: [Game design](04-game-design.md)
