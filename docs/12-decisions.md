@@ -6,9 +6,11 @@ The big choices and why we made them, newest first. Read this before you change 
 
 | Date | Decision | Why |
 |------|----------|-----|
+| 2026-12-25 | The road is built from tiles that also fit turned around. This replaces the road painted on the Terrain | One model is a bend to the right and to the left, or a hill up and down, so there are half as many models. See [Road tiles](18-road-tiles.md) |
+| 2026-12-25 | Carpet road grips most, then gravel, dirt and mud. Gravel keeps the normal grip | The choice of road should matter. Driving was tuned with the normal grip, so the others are measured against it. See [Driving](16-driving.md#how-each-surface-drives) |
 | 2026-12-25 | Only the door mirrors work, only in the driver's view, and they take turns: one new picture each frame | Each mirror draws the world once more, which costs speed. The inside mirror would only show the back of the cab |
 | 2026-12-25 | The mirrors see more than a flat mirror would, and do not change when you move your head | Real truck mirrors are curved for the same reason: you see the trailer and the road beside it |
-| 2026-12-25 | The test road is painted on a Unity Terrain, and a script builds it | The real road tiles come in step 3. Until then, a few numbers in one file change the bends, the hill or the mud. See [Driving](16-driving.md#the-test-road) |
+| 2026-12-25 | The test road is painted on a Unity Terrain, and a script builds it | Replaced on 2026-12-25 by the road tiles. Until then, a few numbers in one file change the bends, the hill or the mud. See [Driving](16-driving.md#the-test-road) |
 | 2026-12-25 | Mud is a painted layer of the Terrain, and the wheels read it | Anyone can paint more mud in Unity, with no extra objects |
 | 2026-12-25 | Getting back on the road costs nothing, and the trailer stays hitched | It keeps test driving quick. A price can come with jobs and pay |
 | 2026-12-25 | All eight trailers came into Unity in step 2, not only the lowboy, egg and log | They share their wheels, legs and hitch, so the other five were little extra work |

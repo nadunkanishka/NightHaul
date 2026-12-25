@@ -12,7 +12,7 @@ using UnityEngine.TestTools;
 /// Drives around the loop of the LoopTest scene.
 public class LoopTests : DrivingTest
 {
-    const int Hill = 300, Mud = 526; // points of the road: halfway up the hill, and in the middle of the mud
+    const int Hill = 180, Mud = 570; // points of the road: halfway up the hill, and in the middle of the mud
 
     static readonly string[] Trailers = { "Box", "Egg", "Flatbed", "HighSide", "Livestock", "Log", "Lowboy", "Tank" };
 
@@ -130,7 +130,7 @@ public class LoopTests : DrivingTest
             Run(10, -1, until: () => Truck.Speed < 0.5f);
             return (speed, brakes: Vector3.Distance(from, Truck.transform.position));
         }).ToArray();
-        Debug.Log($"DATA gravel and mud: {results[0]} {results[1]}");
+        Debug.Log($"DATA carpet and mud: {results[0]} {results[1]}");
         Assert.Less(results[1].speed, results[0].speed * 0.85f, "km/h after 3 seconds");
         Assert.Greater(results[1].brakes, results[0].brakes * 1.15f, "metres to stop");
     }

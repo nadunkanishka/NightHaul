@@ -6,7 +6,7 @@ Everything needed to set up, understand, change, test and release the game. For 
 
 Night Haul is a Unity 6.6 project (6000.6.7f1, URP) written in C#. Every pull request is tested: the pipeline checks the project files and runs the Unity tests before anything reaches `dev`.
 
-The game is being rebuilt from the start of the driving prototype. The project setup, the tests and the pipeline are in place, nine loads of cargo are ready in Blender, and four trucks, eight trailers and 150 nature models are in Unity. All four trucks drive, and the semis pull the trailers, on a flat ground and around a looping test road. You can drive from the cab, with working door mirrors. Guides 4, 5 and 11 describe the plan. The other guides cover only what exists.
+The game is being rebuilt from the start of the driving prototype. The project setup, the tests and the pipeline are in place, nine loads of cargo are ready in Blender, and four trucks, eight trailers, 150 nature models and 26 road tiles are in Unity. All four trucks drive, and the semis pull the trailers, on a flat ground and around a looping test road. You can drive from the cab, with working door mirrors. Guides 4, 5 and 11 describe the plan. The other guides cover only what exists.
 
 ```mermaid
 flowchart LR
@@ -40,6 +40,7 @@ The version from before the rebuild is saved in Git as the tag `before-rebuild`.
 | 15 | [Cargo models](15-cargo-models.md) | See the nine loads, their moving parts, and check or build one again |
 | 16 | [Driving](16-driving.md) | Drive the trucks, pull a trailer, and change the driving or the test road |
 | 17 | [Asset sheets](17-asset-sheets.md) | See every model on its own page, with its status, and update the PDFs |
+| 18 | [Road tiles](18-road-tiles.md) | See the road tiles, build a road from them, and make them again |
 
 New here? Read 1, 2 and 6 to work on the project, or 4, 11 and 5 to learn about the game.
 
@@ -58,6 +59,7 @@ New here? Read 1, 2 and 6 to work on the project, or 4, 11 and 5 to learn about 
 | A trailer model | [Trailer models](14-trailer-models.md) |
 | A cargo model | [Cargo models](15-cargo-models.md) |
 | A tree, plant or rock model | [Nature models](13-nature-models.md) |
+| A road tile | [Road tiles](18-road-tiles.md) |
 | Any model, or the scene it is in | [Asset sheets](17-asset-sheets.md#update-the-sheets) |
 | The plan for the crew, the driving or the look | [Game design](04-game-design.md) |
 | A step or phase of the plan | [Roadmap](05-roadmap.md) |

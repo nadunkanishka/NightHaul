@@ -13,7 +13,7 @@ namespace NightHaul
         readonly Transform look;
         readonly Quaternion turn;
         readonly float load, grip;
-        float mud;
+        float share = 1; // of the normal grip
 
         public bool Front => Collider.name.StartsWith("Wheel_F");
 
@@ -37,15 +37,17 @@ namespace NightHaul
             return wheels;
         }
 
-        /// Brakes with a force in newtons. Mud under the wheel slows it too, and takes away its grip.
+        /// Brakes with a force in newtons. The ground under the wheel sets its grip, and mud slows it too.
         public void Brake(float force)
         {
-            var now = Collider.GetGroundHit(out var hit) && hit.collider.TryGetComponent(out Mud ground) ? ground.At(hit.point) : 0;
-            if (now != mud)
+            var (dry, mud) = (1f, 0f);
+            if (Collider.GetGroundHit(out var hit) && hit.collider.TryGetComponent(out Ground ground)) (dry, mud) = (ground.Grip(hit.point), ground.Mud(hit.point));
+            var now = dry * Mathf.Lerp(1, MudGrip, mud);
+            if (now != share)
             {
-                mud = now;
+                share = now;
                 var (forward, sideways) = (Collider.forwardFriction, Collider.sidewaysFriction);
-                forward.stiffness = sideways.stiffness = grip * Mathf.Lerp(1, MudGrip, mud);
+                forward.stiffness = sideways.stiffness = grip * share;
                 (Collider.forwardFriction, Collider.sidewaysFriction) = (forward, sideways);
             }
             Collider.brakeTorque = force * Collider.radius;

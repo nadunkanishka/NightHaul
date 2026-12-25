@@ -41,19 +41,31 @@ To move the eyes, or to change how fast the mouse turns, change the numbers at t
 
 ## The test road
 
-<img src="images/unity-loop.jpg" alt="The whole test road from above: a loop with a yard at its side and a dark patch of mud" width="100%">
+<img src="images/unity-loop.jpg" alt="The whole test road from above: a loop of carpet, gravel, dirt and mud, with a yard at its side" width="100%">
 
-A loop of 1.25 km in the `LoopTest` scene, in daylight. A careful lap at up to 50 km/h takes about 1 minute 45 seconds, with or without a trailer.
+A loop of 1.3 km in the `LoopTest` scene, in daylight. A careful lap at up to 50 km/h takes a little under 2 minutes, with or without a trailer.
 
 - **The yard** is where you start. The trucks face the road, with the trailers in a row behind them. Turn left on the road to drive the loop in the usual direction.
-- **The hill** is 12 m high and climbs up to 11 percent. Its top is in a bend.
-- **The mud** is 35 m long, just before the last bends.
+- **The surfaces** come in this order: carpet, gravel, dirt, mud, a little gravel, and carpet again. The [road tiles](18-road-tiles.md) show each one.
+- **The hill** is 12 m high and climbs up to 10 percent, on gravel. Its top is in a bend.
+- **The mud** is 40 m long, near the end of the loop, with 20 m at each side where it begins and ends.
 
 | Up the hill | Into the mud |
 |---|---|
-| <img src="images/unity-loop-hill.jpg" alt="The semi pulling the tank trailer up the hill" width="340"> | <img src="images/unity-loop-mud.jpg" alt="The semi pulling the tank trailer towards the dark mud" width="340"> |
+| <img src="images/unity-loop-hill.jpg" alt="The semi driving up the gravel hill" width="340"> | <img src="images/unity-loop-mud.jpg" alt="The semi in the ruts and puddles of the mud" width="340"> |
 
-In mud a wheel has 45 percent of its normal grip, and the mud holds it back. Stopping there takes about 30 percent further.
+### How each surface drives
+
+| Surface | Grip | 0 to 30 km/h | Stop from 50 km/h | Slides in a sharp turn at 50 km/h |
+|---|---|---|---|---|
+| Carpet | 140 percent | 4.3 s | 23 m | 0.2 degrees |
+| Gravel, and grass | 100 percent | 4.3 s | 24 m | 1.2 degrees |
+| Dirt | 60 percent | 6.0 s | 26 m | 3.4 degrees |
+| Mud | 45 percent, and it holds the wheels back | 23 s | 30 m | 4.8 degrees |
+
+Measured on flat ground with the 2-seat semi, without a trailer. On dirt and in mud its rear wheels spin when you press the pedal fully. On carpet and gravel the brakes are the limit, not the tyres, so stopping there takes about the same.
+
+To change the grip, edit `Grip` in `Assets/Scripts/Editor/RoadImport.cs`, raise the number in `GetVersion`, and change the same values in `Assets/Tests/EditMode/RoadModelTests.cs`. For mud, change `MudGrip` and `MudDrag` in `Assets/Scripts/Wheel.cs`.
 
 ### After a rollover
 
@@ -65,8 +77,8 @@ Hold R for 2 seconds. The truck comes back upright on the nearest piece of road 
 
 ### Change the test road
 
-1. For more mud, select `Terrain` in the scene and paint with the layer `Mud`. The wheels feel it at once.
-2. For the bends, the hill or the yard, change the numbers at the top of `Assets/Scripts/Editor/LoopTestBuilder.cs`.
+1. For mud beside the road, select `Terrain` in the scene and paint with the layer `Mud`. The wheels feel it at once.
+2. For the road, change the list `Tiles` at the top of `Assets/Scripts/Editor/LoopTestBuilder.cs`. It names the [road tiles](18-road-tiles.md) in driving order. The last tile must end where the first one starts, or Unity's Console says how far off it is. For the yard, change the numbers below the list.
 3. In the menu, click **Night Haul > Build LoopTest scene**. This makes the whole scene again from `DriveTest`, so what you changed or painted by hand in `LoopTest` is lost.
 4. [Run the PlayMode tests](07-testing.md). They drive every trailer around the loop.
 
@@ -94,7 +106,7 @@ When you reverse, steer the other way: to send the back of the trailer to the le
 | `Trailer` | The hitch, the support legs and the brakes of a trailer |
 | `Wheel` | A wheel collider and the wheel you see. Trucks and trailers share it |
 | `Road` | The middle line of the road. The truck uses it to come back after a rollover |
-| `Mud` | On a Terrain, tells the wheels where mud is painted |
+| `Ground` | Tells the wheels how well the ground grips and how muddy it is, on a road tile or where mud is painted on a Terrain |
 | `ChaseCamera` | Follows a truck from behind, further away when it pulls a trailer |
 | `DriverView` | On the camera. Changes between the chase camera and the driver's seat, and looks around |
 | `DoorMirror` | A camera at a door mirror, and its picture on the glass |

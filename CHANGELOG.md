@@ -5,6 +5,15 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Added
+
+- 26 road tiles that snap together: carpet road (asphalt), gravel, dirt and mud, with straights, two bends, hills, and tiles that go from one surface to another. The ruts are real, and puddles shine in the headlights.
+- Each road surface has its own grip: carpet the most, then gravel, dirt and mud. On dirt the semi spins its wheels and slides a little in bends.
+
+### Changed
+
+- The `LoopTest` road is built from the new tiles. The loop has a new shape, 1.3 km long, and goes over all four surfaces.
+
 ## [0.0.5] - 2026-12-25
 
 ### Added
