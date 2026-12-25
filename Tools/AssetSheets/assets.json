@@ -6,7 +6,7 @@
     "2.03": {"task": "Build a looping test road with a hill and mud", "status": "Done"},
     "2.04": {"task": "Hitch, park and swap trailers", "status": "Done"},
     "2.07": {"task": "Make the dump truck drive", "status": "Done"},
-    "3.01": {"task": "Truck cab", "status": "In progress"},
+    "3.01": {"task": "Truck cab", "status": "Done"},
     "3.02": {"task": "Cab inside: wheel, seats, dashboard and mirrors", "status": "Done"},
     "3.04": {"task": "Lowboy trailer", "status": "Done"},
     "3.05": {"task": "Egg trailer and eggs", "status": "Done"},

@@ -36,9 +36,9 @@ Drag the `.fbx` file from `Assets/Models/Nature` into the scene. Everything is a
 
 1. Open `Assets/Scenes/NatureTest.unity`. All 150 models stand along a straight road.
 2. Press **Play**.
-3. Drive with **WASD** or the arrow keys, and brake with **Space**. **L** switches between day and night.
+3. Drive the dump truck with **WASD** or the arrow keys. **Space** is the handbrake, **V** sits you in the cab, and **L** switches between day and night.
 
-The grey truck has the size and bumper height of the dump truck. It is only for testing. The name of the last part it hit is at the top of the screen.
+The name of the last part it hit is at the top of the screen. The headlights are only for this scene.
 
 ## Speed
 

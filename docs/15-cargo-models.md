@@ -126,7 +126,7 @@ Run this after every change to a load. It saves nothing.
 & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Cargo/check.py
 ```
 
-To check only some, add `--` and their paths at the end. Each file must say `PASS`. The check looks for:
+To check only some, add `--` and their paths at the end. Each file must say `PASS`. The [pipeline](09-pipeline.md) runs it on every pull request too. The check looks for:
 
 - Holes, missing materials and parts that hang loose or that should be separate
 - Hit boxes that are not convex, that are too heavy or that do not follow the shape

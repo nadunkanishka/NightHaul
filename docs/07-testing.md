@@ -41,15 +41,19 @@ They look for:
 
 Only files that Git tracks are checked, so run `git add` first.
 
-The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo-models.md#check-the-cargo) have their own checks, which need Blender. The pipeline does not run them.
+## Check the Blender models
+
+The [trucks](03-truck-models.md#check-the-trucks), the [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo-models.md#check-the-cargo) have their own checks, which need Blender. The pipeline runs all three on every pull request.
+
+The [nature models](13-nature-models.md#build-them-again), the [road tiles](18-road-tiles.md) and the [roadside props](19-roadside-props.md) are checked when their scripts make them. Their Blender files are not in Git, so the pipeline cannot check those.
 
 ## What the tests cover
 
 | PlayMode test | Checks |
 |---------------|--------|
 | `FirstSceneOpensWithACamera` | The first scene in the build list opens and has a camera |
-| `DriveInto` | A test truck drives at each nature model and roadside prop at 36 km/h. Solid ones stop it, and soft plants, reflector posts and wires do not slow it |
-| `SceneHasEveryModelAndCanBeDriven` | `NatureTest` has all 150 models, and the W key drives the truck |
+| `DriveInto` | A dump truck drives at each nature model and roadside prop at 36 km/h. Solid ones stop it, and soft plants, reflector posts and wires do not slow it |
+| `SceneHasEveryModelAndCanBeDriven` | `NatureTest` has all 150 models, and the W key drives the dump truck |
 | `StandsLevelAndStill` | Each truck stands level at the right height and does not creep |
 | `SpeedsUpSlowlyThenStops` | Each truck takes 8 to 20 seconds to 50 km/h, reaches 80 km/h, drives straight and stops |
 | `BrakesFirstThenReverses` | Holding S brakes, then reverses at 12 km/h |
