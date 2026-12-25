@@ -2,7 +2,7 @@
 
 [All guides](README.md)
 
-All four [trucks](03-truck-models.md) drive in Unity, on a flat ground and around a looping test road. The semis can pull all eight [trailers](14-trailer-models.md). You can drive from behind the truck or from the cab.
+All four [trucks](03-truck-models.md) drive in Unity, on a flat ground and around a looping test road. The semis can pull all eight [trailers](14-trailer-models.md), and the [tractor](03-truck-models.md#the-tractor) can drive onto the lowboy. You can drive from behind the truck or from the cab.
 
 <img src="images/unity-drive-test.jpg" alt="The dump truck seen from behind on a flat grey test ground, with crates in its bed" width="100%">
 
@@ -10,7 +10,7 @@ All four [trucks](03-truck-models.md) drive in Unity, on a flat ground and aroun
 
 1. Open `Assets/Scenes/LoopTest.unity` for the test road, or `DriveTest.unity` for the flat ground.
 2. Click **Play**, then click in the Game view.
-3. Press 1 to 4 to choose a truck. This also puts it back at its start, with the trailer it pulls, so use it to start again.
+3. Press 1 to 4 to choose a truck, or 5 for the tractor. This also puts it back at its start, with the trailer it pulls, so use it to start again.
 
 | Key | Gamepad | Does |
 |-----|---------|------|
@@ -19,11 +19,12 @@ All four [trucks](03-truck-models.md) drive in Unity, on a flat ground and aroun
 | A and D, left and right arrows | Left stick | Steer |
 | Space | A | Handbrake |
 | H | X | Hitch or unhitch a trailer |
+| G | B | Open or close the ramps of the lowboy |
 | V | Right stick, pressed | Change between the view from behind and the driver's view |
 | Mouse | Right stick | Look around in the driver's view |
 | R, held for 2 seconds | Y, held for 2 seconds | Put the truck and its trailer back on the road. Only where there is a road |
 
-Keys 1 to 4 work only in these two scenes. The two dump trucks have loose crates in the bed.
+Keys 1 to 5 work only in these two scenes. The two dump trucks have loose crates in the bed.
 
 ## The driver's view
 
@@ -45,7 +46,7 @@ To move the eyes, or to change how fast the mouse turns, change the numbers at t
 
 A loop of 1.3 km in the `LoopTest` scene, in daylight. A careful lap at up to 50 km/h takes a little under 2 minutes, with or without a trailer.
 
-- **The yard** is where you start. The trucks face the road, with the trailers in a row behind them. Turn left on the road to drive the loop in the usual direction.
+- **The yard** is where you start. The trucks face the road, with the trailers in a row behind them. The tractor stands behind the lowboy. Turn left on the road to drive the loop in the usual direction.
 - **The surfaces** come in this order: carpet, gravel, dirt, mud, a little gravel, and carpet again. The [road tiles](18-road-tiles.md) show each one.
 - **The hill** is 12 m high and climbs up to 10 percent, on gravel. Its top is in a bend.
 - **The mud** is 40 m long, near the end of the loop, with 20 m at each side where it begins and ends.
@@ -97,22 +98,41 @@ Trucks 1 and 2 are the semis. The trailers stand in a row behind them.
 
 When you reverse, steer the other way: to send the back of the trailer to the left, steer right.
 
+## Load the tractor
+
+| Up the ramps | On the low deck |
+|---|---|
+| <img src="images/unity-tractor-ramps.jpg" alt="The tractor from behind, driving up the two ramps of the lowboy" width="340"> | <img src="images/unity-tractor-loaded.jpg" alt="The tractor on the low deck of the lowboy, with the ramps up behind it" width="340"> |
+
+The tractor starts behind the lowboy, facing its ramps.
+
+1. Press 5 for the tractor, and drive close to the lowboy. Stop when the text at the top says **G open the ramps**.
+2. Press G and wait until the ramps are down. They do not open when something is in their way.
+3. Drive straight up the ramps, over the rear deck and down into the low deck. Slow down before the front step.
+4. Press G again to close the ramps. You can reach them from the deck.
+
+To unload, open the ramps and reverse out.
+
+A semi can open the ramps of the trailer it pulls too, when it stands still. It does not drive off until they are up again.
+
+Nothing holds the tractor on the deck yet, except its brakes.
+
 ## The parts
 
 | Script | Does |
 |--------|------|
 | `Truck` | The driving. It needs `Throttle`, `Steer` and `Handbrake`, and does not care who sets them |
 | `TruckControls` | Sets those three from the keyboard or gamepad. Switched off, it leaves the truck parked |
-| `Trailer` | The hitch, the support legs and the brakes of a trailer |
+| `Trailer` | The hitch, the support legs, the ramps and the brakes of a trailer |
 | `Wheel` | A wheel collider and the wheel you see. Trucks and trailers share it |
 | `Road` | The middle line of the road. The truck uses it to come back after a rollover |
 | `Ground` | Tells the wheels how well the ground grips and how muddy it is, on a road tile or where mud is painted on a Terrain |
 | `ChaseCamera` | Follows a truck from behind, further away when it pulls a trailer |
 | `DriverView` | On the camera. Changes between the chase camera and the driver's seat, and looks around |
 | `DoorMirror` | A camera at a door mirror, and its picture on the glass |
-| `TruckPicker` | Keys 1 to 4 in the test scenes. It is with the tests, not in the game |
+| `TruckPicker` | Keys 1 to 5 in the test scenes. It is with the tests, not in the game |
 
-The trucks are in `Assets/Prefabs/Trucks`, and the trailers in `Assets/Prefabs/Trailers`. Each prefab is the model with its weight, its balance point and the scripts.
+The trucks and the tractor are in `Assets/Prefabs/Trucks`, and the trailers in `Assets/Prefabs/Trailers`. Each prefab is the model with its weight, its balance point and the scripts.
 
 ## How it drives
 
@@ -122,6 +142,7 @@ The trucks are in `Assets/Prefabs/Trucks`, and the trailers in `Assets/Prefabs/T
 - The faster it goes, the less the front wheels turn. Full steering at top speed would tip it over.
 - With no pedal pressed it rolls out slowly. Once it stands, it holds itself.
 - The springs follow the weight of the truck, so a heavier truck does not sag.
+- On a steep climb it does not change up. The pause in power would let it roll back.
 
 Measured on flat ground, with an empty bed:
 
@@ -131,6 +152,8 @@ Measured on flat ground, with an empty bed:
 | Semi, 4 seats | 8,100 kg | 10.3 s | 19.9 s | 60 m |
 | Dump truck, 2 seats | 9,000 kg | 11.1 s | 21.7 s | 51 m |
 | Dump truck, 4 seats | 9,600 kg | 11.7 s | 23.0 s | 51 m |
+
+The tractor uses the same script, with four wheels: the front two steer and the rear two drive. It weighs 2,500 kg, reaches 25 km/h in 4.7 seconds, and its top speed is 30 km/h. Its tyres grip 30 percent more than those of the trucks, and keep their grip when they spin. Without that it gets stuck on the ramps.
 
 With an empty trailer, the 2-seat semi takes 13 to 15 seconds to 50 km/h, and the 4-seat one 14 to 15.
 

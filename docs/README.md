@@ -6,7 +6,7 @@ Everything needed to set up, understand, change, test and release the game. For 
 
 Night Haul is a Unity 6.6 project (6000.6.7f1, URP) written in C#. Every pull request is tested: the pipeline checks the project files and runs the Unity tests before anything reaches `dev`.
 
-The game is being rebuilt from the start of the driving prototype. The project setup, the tests and the pipeline are in place, nine loads of cargo are ready in Blender, and four trucks, eight trailers, 150 nature models and 26 road tiles are in Unity. All four trucks drive, and the semis pull the trailers, on a flat ground and around a looping test road. You can drive from the cab, with working door mirrors. Guides 4, 5 and 11 describe the plan. The other guides cover only what exists.
+The game is being rebuilt from the start of the driving prototype. The project setup, the tests and the pipeline are in place, eight loads of cargo are ready in Blender, and four trucks, a tractor, eight trailers, 150 nature models and 26 road tiles are in Unity. All four trucks drive, the semis pull the trailers, and the tractor drives onto the lowboy, on a flat ground and around a looping test road. You can drive from the cab, with working door mirrors. Guides 4, 5 and 11 describe the plan. The other guides cover only what exists.
 
 ```mermaid
 flowchart LR
@@ -25,7 +25,7 @@ The version from before the rebuild is saved in Git as the tag `before-rebuild`.
 |---|-------|------------|
 | 1 | [Setup](01-setup.md) | Install everything and check that it works |
 | 2 | [Project structure](02-project-structure.md) | Find your way around the folders, code and conventions |
-| 3 | [Truck models](03-truck-models.md) | See the four trucks, their parts and hit boxes, and build one again |
+| 3 | [Truck models](03-truck-models.md) | See the four trucks and the tractor, their parts and hit boxes, and build one again |
 | 4 | [Game design](04-game-design.md) | See the plan for the crew, the driving and the look |
 | 5 | [Roadmap](05-roadmap.md) | See every step from the empty project to the release |
 | 6 | [Step-by-step guides](06-step-by-step.md) | Add a script, a control or a test, or upgrade Unity |
@@ -37,8 +37,8 @@ The version from before the rebuild is saved in Git as the tag `before-rebuild`.
 | 12 | [Decisions](12-decisions.md) | Learn why things are the way they are |
 | 13 | [Nature models](13-nature-models.md) | See and use the trees, plants and rocks, and build them again |
 | 14 | [Trailer models](14-trailer-models.md) | See the eight trailers, how they open, and check or build one again |
-| 15 | [Cargo models](15-cargo-models.md) | See the nine loads, their moving parts, and check or build one again |
-| 16 | [Driving](16-driving.md) | Drive the trucks, pull a trailer, and change the driving or the test road |
+| 15 | [Cargo models](15-cargo-models.md) | See the eight loads, their moving parts, and check or build one again |
+| 16 | [Driving](16-driving.md) | Drive the trucks, pull a trailer, load the tractor, and change the driving or the test road |
 | 17 | [Asset sheets](17-asset-sheets.md) | See every model on its own page, with its status, and update the PDFs |
 | 18 | [Road tiles](18-road-tiles.md) | See the road tiles, build a road from them, and make them again |
 
@@ -54,7 +54,7 @@ New here? Read 1, 2 and 6 to work on the project, or 4, 11 and 5 to learn about 
 | What the game is | The [main README](../README.md). It is only for the game itself |
 | Tools or versions someone must install | [Setup](01-setup.md) |
 | Folders, assemblies, packages or conventions | [Project structure](02-project-structure.md) |
-| A truck model | [Truck models](03-truck-models.md) |
+| A truck model, or the tractor | [Truck models](03-truck-models.md) |
 | How a truck or trailer drives, the controls or the test road | [Driving](16-driving.md) |
 | A trailer model | [Trailer models](14-trailer-models.md) |
 | A cargo model | [Cargo models](15-cargo-models.md) |

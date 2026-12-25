@@ -6,8 +6,8 @@ The asset sheets show every model of the game, one page each. Use them to see wh
 
 | Sheet | What is in it | Pages |
 |-------|---------------|-------|
-| [Vehicles](asset-sheets/Vehicles.pdf) | The [trucks](03-truck-models.md) and the [trailers](14-trailer-models.md) | 12 |
-| [Props](asset-sheets/Props.pdf) | The [cargo](15-cargo-models.md). Each version of a load has its own page | 20 |
+| [Vehicles](asset-sheets/Vehicles.pdf) | The [trucks and the tractor](03-truck-models.md), and the [trailers](14-trailer-models.md) | 13 |
+| [Props](asset-sheets/Props.pdf) | The [cargo](15-cargo-models.md). Each version of a load has its own page | 19 |
 | [Nature](asset-sheets/Nature.pdf) | The [trees, plants and rocks](13-nature-models.md) | 150 |
 | [Roads](asset-sheets/Roads.pdf) | The [road tiles](18-road-tiles.md) | 26 |
 
