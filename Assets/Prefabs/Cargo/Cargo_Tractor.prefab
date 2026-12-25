@@ -86,7 +86,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 8024330f57216ca4c8010efab1bb047d, type: 3}
       propertyPath: m_Name
-      value: Tractor
+      value: Cargo_Tractor
       objectReference: {fileID: 0}
     - target: {fileID: 7804463477716236711, guid: 8024330f57216ca4c8010efab1bb047d, type: 3}
       propertyPath: m_ForwardFriction.m_Stiffness
@@ -130,7 +130,7 @@ Rigidbody:
   m_Mass: 2500
   m_LinearDamping: 0
   m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0.75, z: -1.2}
+  m_CenterOfMass: {x: 0, y: 0.75, z: -0.12}
   m_InertiaTensor: {x: 1, y: 1, z: 1}
   m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
   m_IncludeLayers:

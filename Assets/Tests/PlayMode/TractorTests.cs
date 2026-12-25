@@ -11,6 +11,7 @@ using UnityEngine.TestTools;
 
 public class TractorTests : DrivingTest
 {
+    const float FrontAxle = 1.08f; // from the origin of the tractor
     const float DeckMiddle = -4.3f; // of the lowboy's low deck, from its pin
     // From touching the front step to all wheels clear of the slope behind them
     static NUnit.Framework.Constraints.RangeConstraint OnTheDeck => Is.InRange(-4.5f, -3.7f);
@@ -18,20 +19,20 @@ public class TractorTests : DrivingTest
     /// Parks the lowboy with its tail towards the tractor, this many metres from the hinges of its ramps to the front axle.
     Trailer ParkInFront(float gap)
     {
-        var trailer = Add("Trailers/Trailer_Lowboy", Site + Vector3.forward * (gap + 9.16f), 0).GetComponent<Trailer>();
+        var trailer = Add("Trailers/Trailer_Lowboy", Site + Vector3.forward * (gap + FrontAxle + 9.16f), 0).GetComponent<Trailer>();
         Run(2);
         return trailer;
     }
 
     /// Where the middle of the tractor is on the trailer: sideways, up and along.
-    Vector3 PlaceOn(Trailer trailer) => trailer.transform.InverseTransformPoint(Truck.transform.TransformPoint(0, 0, -1.15f));
+    Vector3 PlaceOn(Trailer trailer) => trailer.transform.InverseTransformPoint(Truck.transform.TransformPoint(0, 0, -0.07f));
 
     /// The ramps come down, the tractor drives up them into the low deck, stands still there, and backs out again.
     /// Also with half the pedal, and after a stop halfway up.
     [Test]
     public void DrivesOntoTheLowboyAndOffAgain([Values(1, 0.5f)] float pedal, [Values] bool stopOnRamp)
     {
-        Place("Tractor");
+        Place("Cargo_Tractor", "Cargo");
         var trailer = ParkInFront(5);
         Truck.RampsInReach.ToggleRamps();
         Run(3);
@@ -70,7 +71,7 @@ public class TractorTests : DrivingTest
     [Test]
     public void DrivesTurnsAndStops()
     {
-        Place("Tractor");
+        Place("Cargo_Tractor", "Cargo");
         Assert.AreEqual(Site.y, Truck.transform.position.y, 0.06f, "ride height");
         Assert.Greater(Truck.transform.up.y, 0.999f, "it leans");
         var before = Truck.transform.position;
@@ -99,7 +100,7 @@ public class TractorTests : DrivingTest
     [Test]
     public void RampsWaitForWhatIsInTheirWay()
     {
-        Place("Tractor");
+        Place("Cargo_Tractor", "Cargo");
         var trailer = ParkInFront(1.2f); // the ramps would come down on its hood
         trailer.ToggleRamps();
         Assert.IsFalse(trailer.RampsDown, "they came down on the tractor");

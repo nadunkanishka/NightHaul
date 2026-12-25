@@ -1,10 +1,10 @@
-"""Writes one FBX per truck and trailer into Assets/Models: blender -b --factory-startup -P export_vehicles.py [-- names...]"""
+"""Writes one FBX per truck and trailer, and the tractor from the cargo, into Assets/Models: blender -b --factory-startup -P export_vehicles.py [-- names...]"""
 import bpy, glob, os, sys
 from bpy_extras.io_utils import axis_conversion
 from mathutils import Matrix
 here = os.path.dirname(os.path.abspath(__file__))
 models = os.path.abspath(f'{here}/../../Assets/Models')
-files = {os.path.basename(p)[:-6]: p for kind in ('Trucks', 'Trailers') for p in sorted(glob.glob(f'{here}/{kind}/*.blend'))}
+files = {os.path.basename(p)[:-6]: p for kind in ('Trucks/*', 'Trailers/*', 'Cargo/Cargo_Tractor') for p in sorted(glob.glob(f'{here}/{kind}.blend'))}
 names = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 if set(names) - set(files): sys.exit(f'No such model: {sorted(set(names) - set(files))}')
 

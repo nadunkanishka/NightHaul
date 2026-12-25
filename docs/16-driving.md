@@ -2,7 +2,7 @@
 
 [All guides](README.md)
 
-All four [trucks](03-truck-models.md) drive in Unity, on a flat ground and around a looping test road. The semis can pull all eight [trailers](14-trailer-models.md), and the [tractor](03-truck-models.md#the-tractor) can drive onto the lowboy. You can drive from behind the truck or from the cab.
+All four [trucks](03-truck-models.md) drive in Unity, on a flat ground and around a looping test road. The semis can pull all eight [trailers](14-trailer-models.md), and the [tractor](15-cargo-models.md#the-tractor) can drive onto the lowboy. You can drive from behind the truck or from the cab.
 
 <img src="images/unity-drive-test.jpg" alt="The dump truck seen from behind on a flat grey test ground, with crates in its bed" width="100%">
 
@@ -134,7 +134,7 @@ Nothing holds the tractor on the deck yet, except its brakes.
 | `DoorMirror` | A camera at a door mirror, and its picture on the glass |
 | `TruckPicker` | Keys 1 to 5 in the test scenes. It is with the tests, not in the game |
 
-The trucks and the tractor are in `Assets/Prefabs/Trucks`, and the trailers in `Assets/Prefabs/Trailers`. Each prefab is the model with its weight, its balance point and the scripts.
+The trucks are in `Assets/Prefabs/Trucks`, the trailers in `Assets/Prefabs/Trailers` and the tractor in `Assets/Prefabs/Cargo`. Each prefab is the model with its weight, its balance point and the scripts.
 
 ## How it drives
 

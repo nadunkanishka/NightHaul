@@ -55,7 +55,7 @@ public class DriverViewTests
             yield return new WaitForSeconds(0.2f);
             var truck = picker.Trucks[i].transform;
             var eyes = truck.InverseTransformPoint(view.transform.position);
-            var tractor = truck.name == "Tractor"; // its seat is in the middle and lower
+            var tractor = truck.name == "Cargo_Tractor"; // its seat is in the middle and lower
             Assert.That(eyes.x, tractor ? Is.InRange(-0.05f, 0.05f) : Is.InRange(-0.6f, -0.3f), $"{truck.name}: not on the driver's seat");
             Assert.That(eyes.y, tractor ? Is.InRange(1.8f, 2.1f) : Is.InRange(2.1f, 2.5f), $"{truck.name}: eye height");
             Assert.Less(Vector3.Angle(truck.forward, view.transform.forward), 1, $"{truck.name}: not facing forward");

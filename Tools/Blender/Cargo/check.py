@@ -25,6 +25,7 @@ EXPECTED = {
     "Milk": {"Cargo_MilkCarton", "Cargo_MilkBottle"},
     "Log": {"Cargo_Log" + k for k in ("Pine", "Birch", "Oak", "Dead", "Mossy", "Peeled")},
     "Crate": {"Cargo_Crate"},
+    "Tractor": {"Cargo_Tractor"},
     "Livestock": {"Cargo_Cow", "Cargo_Bull"},
     "Gnome": {"Cargo_Gnome"},
     "Jack": {"Cargo_JackClosed", "Cargo_JackOpen"},
@@ -32,6 +33,7 @@ EXPECTED = {
 TRAILER = {"Egg": "Egg", "Log": "Log", "Crate": "Box", "Livestock": "Livestock"}  # the others go on the lowboy
 STACKED = {"Log", "Crate"}  # these files hold a full load in their Stack collection
 MOVING = {  # parts the game moves by themselves
+    "Cargo_Tractor": {"Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR", "SteeringWheel"},
     "Cargo_Cow": {"Head", "Tail", "Leg_FL", "Leg_FR", "Leg_BL", "Leg_BR"},
     "Cargo_Bull": {"Head", "Tail", "Leg_FL", "Leg_FR", "Leg_BL", "Leg_BR"},
     "Cargo_Gnome": {"Head", "Arm_L", "Arm_R"},
@@ -65,9 +67,10 @@ def check_boxes(name, parts, boxes, fail):
     if not boxes:
         return fail(f"{name}: no hit boxes")
 
-    # the puddle of egg white round a yolk is thin and stops nothing
-    gap = max(outside(planes, p) for o in parts if not o.name.endswith("_Yolk") for p in points(o))
-    if gap > 0.10:
+    # the puddle of egg white round a yolk is thin and stops nothing, and wheel colliders carry the wheels
+    gap = max(outside(planes, p) for o in parts if not o.name.endswith("_Yolk") and "_Wheel_" not in o.name for p in points(o))
+    # the mirrors of the tractor have none, nor the rear edge of its fenders, so that it does not scrape on a ramp
+    if gap > (0.30 if name == "Cargo_Tractor" else 0.10):
         fail(f"{name}: {gap:.2f} m of it is outside the hit boxes")
     trees = [tree(o) for o in parts]
     for o in boxes:
@@ -226,7 +229,7 @@ def check(fail):
     whole = {n for n in EXPECTED[kind] if "Cracked" not in n}
     for only in [{n} for n in sorted(whole)] if kind == "Jack" else [whole]:  # the closed and the open box take turns
         check_fit(kind, only, fail)
-    check_scripts({"build_cargo.py", "build_truck.py"}, fail)
+    check_scripts({"build_tractor.py" if kind == "Tractor" else "build_cargo.py", "build_truck.py"}, fail)
 
 
 run(check, HERE)
