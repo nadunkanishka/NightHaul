@@ -7,13 +7,153 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Cargo_Black
+    second: {fileID: 2100000, guid: 550029f115a148ab827525cb84230c84, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_CowPatch
+    second: {fileID: 2100000, guid: b40c2715d57b44f0b1d3c007272c9ff1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_DuckOrange
+    second: {fileID: 2100000, guid: 0ab95c5680b8458aaebb2c5dddee2fd3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_DuckWing
+    second: {fileID: 2100000, guid: 4421e233d33247878d7892350516cbbf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_DuckYellow
+    second: {fileID: 2100000, guid: 595ea279d7334e1d89c2584fac1180ea, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_EggInside
+    second: {fileID: 2100000, guid: 078e96c1fb1344eab024dd7ef31f3175, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_EggShellBrown
+    second: {fileID: 2100000, guid: c085d74b0a954d60af0829d2d14719ca, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_EggShellWhite
+    second: {fileID: 2100000, guid: 4ca78f17e357491c875f0fb5c5c09996, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_EggWhite
+    second: {fileID: 2100000, guid: 07ec25eb75704197af26d1f217101a38, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Cargo_FadedGreen
     second: {fileID: 2100000, guid: 7442af5961b343c4bbe188be11b803e4, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogBirch
+    second: {fileID: 2100000, guid: f68b98aa30a94d4d877c90671d7d96fd, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogBirchMark
+    second: {fileID: 2100000, guid: ab58f747f13c41f68a71f03867d65567, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogBirchPeel
+    second: {fileID: 2100000, guid: 2626b19cc91946109a292b3d78e1963a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogDead
+    second: {fileID: 2100000, guid: 69206e324e3a42438c28db33f6fdd27b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogDeadDark
+    second: {fileID: 2100000, guid: c2f176cec00e4909a5e2cba9e751220b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogDeadWood
+    second: {fileID: 2100000, guid: 5ed8cf22726a4f6fb1544533a7f3c276, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogMoss
+    second: {fileID: 2100000, guid: d99a224955474cf0b729d8a2b541bf69, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogOak
+    second: {fileID: 2100000, guid: 3d00cfecd5b449db9f05eb0badb82441, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogOakDark
+    second: {fileID: 2100000, guid: c1d8b5b202424cbc9f2d8c94f934beb1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogPeeled
+    second: {fileID: 2100000, guid: 01fcf42845584259b7f848e0bd07f05f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogPine
+    second: {fileID: 2100000, guid: 8c338a9641a54a9b9754a774e3a9e264, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogPineDark
+    second: {fileID: 2100000, guid: 4934a10036284109b8fd318436e9bb3c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogRing
+    second: {fileID: 2100000, guid: 2ee277b2d9df4b0584b98548f6329d51, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogWillow
+    second: {fileID: 2100000, guid: 0ebbf1a75e1740cda2ba633aa93bbe7d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogWillowDark
+    second: {fileID: 2100000, guid: 6ef2fa963c2f4261af94c9425b6a563a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_LogWood
+    second: {fileID: 2100000, guid: 9c261c9dd51b41049d39a96a3fa0cdf0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_MilkBlue
+    second: {fileID: 2100000, guid: 01943efc70bb480d83a92102e212aebe, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Cargo_Rust
     second: {fileID: 2100000, guid: e460cbcbe1814d9c965cc81819ffeb81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_White
+    second: {fileID: 2100000, guid: 0390c1ff7b6d41adbbfca6e9d3269628, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_Yolk
+    second: {fileID: 2100000, guid: 6bd38242eaa24fe69c886275492781e7, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -158,7 +298,7 @@ ModelImporter:
     preBakeTriangleCollisionMesh: 0
     importPhysicalCameras: 1
     importVisibility: 1
-    importBlendShapes: 0
+    importBlendShapes: 1
     importCameras: 0
     importLights: 0
     nodeNameCollisionStrategy: 1
