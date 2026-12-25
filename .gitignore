@@ -58,3 +58,6 @@ desktop.ini
 # Blender build output (rebuilt by Tools/Blender scripts)
 /Tools/Blender/build/
 __pycache__/
+
+# Pictures and facts for the asset sheets (rebuilt by Tools/AssetSheets/render.py)
+/Tools/AssetSheets/build/
