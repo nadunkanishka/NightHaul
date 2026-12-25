@@ -2,7 +2,7 @@
 
 [All guides](README.md)
 
-All four [trucks](03-truck-models.md) drive in Unity, on a flat ground and around a looping test road. The semis can pull all eight [trailers](14-trailer-models.md). There is no driver's view yet.
+All four [trucks](03-truck-models.md) drive in Unity, on a flat ground and around a looping test road. The semis can pull all eight [trailers](14-trailer-models.md). You can drive from behind the truck or from the cab.
 
 <img src="images/unity-drive-test.jpg" alt="The dump truck seen from behind on a flat grey test ground, with crates in its bed" width="100%">
 
@@ -19,9 +19,25 @@ All four [trucks](03-truck-models.md) drive in Unity, on a flat ground and aroun
 | A and D, left and right arrows | Left stick | Steer |
 | Space | A | Handbrake |
 | H | X | Hitch or unhitch a trailer |
+| V | Right stick, pressed | Change between the view from behind and the driver's view |
+| Mouse | Right stick | Look around in the driver's view |
 | R, held for 2 seconds | Y, held for 2 seconds | Put the truck and its trailer back on the road. Only where there is a road |
 
 Keys 1 to 4 work only in these two scenes. The two dump trucks have loose crates in the bed.
+
+## The driver's view
+
+<img src="images/unity-cab.jpg" alt="The view from the driver's seat: the steering wheel, the gauges, the blue hood and the road" width="100%">
+
+Press V to sit in the driver's seat, and V again to go back outside. In the cab the mouse pointer is hidden and turns your head: up to 130 degrees to each side, and 60 degrees up and down. To get the pointer back in Unity, press Escape.
+
+| Left mirror | Right mirror, in a bend |
+|---|---|
+| <img src="images/unity-cab-mirror-left.jpg" alt="The left door mirror, with the side of the trailer and the road behind" width="340"> | <img src="images/unity-cab-mirror-right.jpg" alt="The right door mirror, with the trailer swinging into view" width="340"> |
+
+Both door mirrors work, but only in this view. The one inside the cab does not. The steering wheel and the gauges do not move yet.
+
+To move the eyes, or to change how fast the mouse turns, change the numbers at the top of `Assets/Scripts/DriverView.cs`. For what the mirrors show, change those in `DoorMirror.cs`.
 
 ## The test road
 
@@ -80,6 +96,8 @@ When you reverse, steer the other way: to send the back of the trailer to the le
 | `Road` | The middle line of the road. The truck uses it to come back after a rollover |
 | `Mud` | On a Terrain, tells the wheels where mud is painted |
 | `ChaseCamera` | Follows a truck from behind, further away when it pulls a trailer |
+| `DriverView` | On the camera. Changes between the chase camera and the driver's seat, and looks around |
+| `DoorMirror` | A camera at a door mirror, and its picture on the glass |
 | `TruckPicker` | Keys 1 to 4 in the test scenes. It is with the tests, not in the game |
 
 The trucks are in `Assets/Prefabs/Trucks`, and the trailers in `Assets/Prefabs/Trailers`. Each prefab is the model with its weight, its balance point and the scripts.
