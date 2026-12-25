@@ -37,7 +37,7 @@ static class VehicleModels
         CollectionAssert.AreEquivalent(wheelNames, wheels.Keys);
         foreach (var wheel in wheels.Values)
         {
-            Assert.AreEqual(0.51f, wheel.radius, 0.01f, $"{wheel.name} radius");
+            Assert.AreEqual(wheel.transform.position.y - wheel.suspensionDistance / 2, wheel.radius, 0.01f, $"{wheel.name} does not stand on the ground");
             Assert.AreEqual(wheel.name.EndsWith("R"), wheel.transform.position.x > 0, $"{wheel.name} is on the wrong side");
         }
         return wheels;

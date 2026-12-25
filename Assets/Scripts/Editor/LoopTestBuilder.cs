@@ -7,7 +7,7 @@ using UnityEngine;
 
 namespace NightHaul
 {
-    /// Builds the LoopTest scene: the trucks and trailers of DriveTest in a yard, beside a loop of road tiles that goes over a hill and through mud.
+    /// Builds the LoopTest scene: the trucks, the tractor and the trailers of DriveTest in a yard, beside a loop of road tiles that goes over a hill and through mud.
     /// It makes the whole scene again, so changes made by hand in Unity are lost.
     static class LoopTestBuilder
     {
@@ -24,7 +24,7 @@ namespace NightHaul
         const float TileTop = 0.15f;                                  // metres from the ground up to the middle of a tile
         const float EdgeFrom = 4.2f, EdgeTo = 5.2f;                   // metres from the middle, where the ground comes up to the edge of a tile
         const float YardTurn = 90, YardX = -40;                       // where the middle of DriveTest goes
-        static readonly Rect Yard = new(-74, -30, 68, 60);
+        static readonly Rect Yard = new(-85, -30, 79, 60);
         static readonly Vector3 Corner = new(-130, -10, -358);        // of the terrain
         const float Size = 560, Height = 60;
         const int Cells = 512;

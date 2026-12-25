@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NightHaul
 {
-    /// Drives a truck with six wheel colliders: two that steer in front, four driven ones behind.
+    /// Drives a truck or the tractor: two wheel colliders that steer in front, and driven ones behind, four on a truck and two on the tractor.
     /// Whoever drives sets Throttle, Steer and Handbrake.
     [RequireComponent(typeof(Rigidbody))]
     public class Truck : MonoBehaviour
@@ -21,6 +21,7 @@ namespace NightHaul
         const float CorneringLimit = 4.5f;   // m/s². At speed the wheels turn only as far as this needs. Much more tips a truck over
         const float BrakeStrength = 5;       // m/s²
         const float CoastStrength = 0.25f;   // m/s²
+        const float SteepClimb = 0.25f;      // metres up for each metre driven, 14 degrees. No shift up: without power it would roll back down a ramp
 
         /// 1 is full ahead, -1 is brake first and then reverse.
         public float Throttle { get; set; }
@@ -38,17 +39,21 @@ namespace NightHaul
         public Trailer Trailer { get; internal set; }
         /// The trailer that can be hitched right now, or null.
         public Trailer TrailerInReach => FindObjectsByType<Trailer>().FirstOrDefault(t => t.CanHitch(this));
+        /// The trailer whose ramps can be opened or closed from here, or null.
+        public Trailer RampsInReach => FindObjectsByType<Trailer>().FirstOrDefault(t => t.RampsReachable(this));
         /// 1 is the lowest gear.
         public int Gear { get; private set; } = 1;
 
         Wheel[] wheels;
+        int driven;
         float wheelbase, pedal, steerAngle, shifting;
 
         void Awake()
         {
             Body = GetComponent<Rigidbody>();
             Hitch = GetComponentsInChildren<Transform>().FirstOrDefault(p => p.name == "Semi_Hitch");
-            wheels = Wheel.FindAll(this, Body.mass / 6);
+            wheels = Wheel.FindAll(this, Body.mass / GetComponentsInChildren<WheelCollider>().Length);
+            driven = wheels.Count(w => !w.Front);
             wheelbase = wheels.Where(w => w.Front).Average(w => w.Collider.transform.localPosition.z)
                 - wheels.Where(w => !w.Front).Average(w => w.Collider.transform.localPosition.z);
         }
@@ -115,8 +120,8 @@ namespace NightHaul
             {
                 var wheel = w.Collider;
                 if (w.Front) wheel.steerAngle = steerAngle;
-                else wheel.motorTorque = pull * wheel.radius / 4;
-                var hold = handbrake && !w.Front ? Body.mass * BrakeStrength / 4 : 0;
+                else wheel.motorTorque = pull * wheel.radius / driven;
+                var hold = handbrake && !w.Front ? Body.mass * BrakeStrength / driven : 0;
                 w.Brake(Mathf.Max(Body.mass * slow / wheels.Length, hold));
             }
         }
@@ -129,7 +134,7 @@ namespace NightHaul
             if (shifting > 0) return;
             var next = Gear;
             // The gap between the two keeps it from hunting between gears
-            if (Gear < Gears.Length && speed > GearSpeed(Gear) * 0.95f) next++;
+            if (Gear < Gears.Length && speed > GearSpeed(Gear) * 0.95f && transform.forward.y < SteepClimb) next++;
             else if (Gear > 1 && speed < GearSpeed(Gear - 1) * 0.7f) next--;
             if (next == Gear) return;
             Gear = next;
