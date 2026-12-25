@@ -12,7 +12,7 @@ namespace NightHaul
         const float Travel = 0.3f; // how far a wheel can move up and down, in metres
 
         // Raise this after changing this file. Otherwise Unity keeps the models it has already imported.
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 6;
 
         bool IsOurs => Folders.Any(assetPath.StartsWith);
 
@@ -21,7 +21,8 @@ namespace NightHaul
             if (!IsOurs) return;
             var importer = (ModelImporter)assetImporter;
             importer.animationType = ModelImporterAnimationType.None;
-            importer.importAnimation = importer.importCameras = importer.importLights = importer.importBlendShapes = false;
+            importer.importAnimation = importer.importCameras = importer.importLights = false;
+            importer.importBlendShapes = true; // the dents of the duck
             importer.importTangents = ModelImporterTangents.None; // no normal map uses them
             foreach (var path in Folders.SelectMany(f => Directory.GetFiles(f, "M_*.mat"))) // trailers and loads use the paint of the trucks too
             {
@@ -34,6 +35,7 @@ namespace NightHaul
         {
             if (!IsOurs) return;
             HitBoxes.Add(model);
+            foreach (var look in model.GetComponentsInChildren<MeshFilter>().Where(p => p.sharedMesh.blendShapeCount > 0)) LetBend(look);
             foreach (var look in model.GetComponentsInChildren<MeshFilter>().Where(p => p.name.Contains("_Wheel_")))
             {
                 var wheel = new GameObject(look.name.Substring(look.name.IndexOf("Wheel_"))).AddComponent<WheelCollider>();
@@ -45,6 +47,17 @@ namespace NightHaul
             }
             AddFeet(model);
             foreach (var mirror in model.GetComponentsInChildren<MeshFilter>().Where(p => p.name.Contains("_Mirror_"))) FitPicture(mirror);
+        }
+
+        /// Without a rig, Unity shows a model with a plain renderer, which cannot use its blend shapes.
+        static void LetBend(MeshFilter look)
+        {
+            var (part, mesh) = (look.gameObject, look.sharedMesh);
+            var materials = look.GetComponent<MeshRenderer>().sharedMaterials;
+            Object.DestroyImmediate(look.GetComponent<MeshRenderer>());
+            Object.DestroyImmediate(look);
+            var skin = part.AddComponent<SkinnedMeshRenderer>();
+            (skin.sharedMesh, skin.sharedMaterials, skin.localBounds) = (mesh, materials, mesh.bounds);
         }
 
         /// Lays a picture over the glass of a mirror, turned around left to right, as a mirror shows it.

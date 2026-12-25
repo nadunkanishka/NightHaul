@@ -73,7 +73,7 @@ Do this after every change to a truck file. It does not change the Blender files
    & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/export_vehicles.py
    ```
 
-   This exports the trucks, the [trailers](14-trailer-models.md) and the [tractor](15-cargo-models.md#the-tractor). To export only some, add their names at the end, such as `-- Truck_Semi_2Seat Trailer_Log`.
+   This exports the trucks, the [trailers](14-trailer-models.md) and the [cargo that is in Unity](15-cargo-models.md#in-unity). To export only some, add their names at the end, such as `-- Truck_Semi_2Seat Trailer_Log`.
 
 3. Open Unity, which imports them again, and [run the tests](07-testing.md).
 

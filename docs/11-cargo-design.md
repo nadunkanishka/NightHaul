@@ -27,7 +27,7 @@ Early nights carry one cargo type. Later nights can mix them.
 
 ## Cargo in the first release
 
-Each cargo has one quirk, so each one is its own driving puzzle. The [trailers](14-trailer-models.md) and the [cargo](15-cargo-models.md) are ready in Blender, but not in the game.
+Each cargo has one quirk, so each one is its own driving puzzle. The [trailers](14-trailer-models.md) and the [cargo](15-cargo-models.md) are ready in Blender, and [half of the loads](15-cargo-models.md#in-unity) are in Unity too. None has its quirk yet.
 
 | Cargo | Kind | Trailer | Quirk | Delivered to |
 |-------|------|---------|-------|--------------|
