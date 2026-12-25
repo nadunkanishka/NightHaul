@@ -4,7 +4,7 @@ using NightHaul;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// Keys 1 to 4 choose which truck to drive in DriveTest, and put it back at its start, with the trailer it pulls. For trying out trucks; it is not in the game.
+/// Keys 1 to 5 choose which truck to drive in DriveTest, or the tractor, and put it back at its start, with the trailer it pulls. For trying out trucks; it is not in the game.
 public class TruckPicker : MonoBehaviour
 {
     public TruckControls[] Trucks;
@@ -46,6 +46,8 @@ public class TruckPicker : MonoBehaviour
     string HitchHelp => current.Trailer ? current.Trailer.Busy ? "Wait..." : current.IsStanding ? "H unhitch" : ""
         : current.TrailerInReach ? "H HITCH" : current.Hitch ? "Back up to a trailer" : "";
 
+    string RampHelp => current.RampsInReach is not { } trailer ? "" : !trailer.RampsFree ? "The ramps are blocked" : trailer.RampsDown ? "G close the ramps" : "G open the ramps";
+
     void OnGUI() => GUI.Label(new Rect(12, 8, 900, 24),
-        $"1-4 choose truck   WASD drive   Space handbrake   V view{recoverHelp}   {current.name}   {Mathf.Abs(current.Speed) * 3.6f:0} km/h   gear {current.Gear}   {HitchHelp}");
+        $"1-{Trucks.Length} choose vehicle   WASD drive   Space handbrake   V view{recoverHelp}   {current.name}   {Mathf.Abs(current.Speed) * 3.6f:0} km/h   gear {current.Gear}   {HitchHelp}   {RampHelp}");
 }

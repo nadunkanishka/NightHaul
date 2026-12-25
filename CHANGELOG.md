@@ -8,11 +8,14 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 ### Added
 
 - 26 road tiles that snap together: carpet road (asphalt), gravel, dirt and mud, with straights, two bends, hills, and tiles that go from one surface to another. The ruts are real, and puddles shine in the headlights.
+- The old tractor can be driven. It has a new, more detailed model with gauges, mirrors, lights and levers. Press 5 in the `DriveTest` or `LoopTest` scene.
+- The ramps of the lowboy open and close with G. Drive the tractor up them and park it on the low deck.
 - Each road surface has its own grip: carpet the most, then gravel, dirt and mud. On dirt the semi spins its wheels and slides a little in bends.
 - 18 roadside props in the look of the trucks: guardrails that snap together, eight signs, reflector posts, and utility poles with wires. They stand along the `LoopTest` road. The posts let a truck through, and the rest is solid.
 
 ### Changed
 
+- The ramps of the lowboy are longer and less steep.
 - The `LoopTest` road is built from the new tiles. The loop has a new shape, 1.3 km long, and goes over all four surfaces.
 
 ## [0.0.5] - 2026-12-25

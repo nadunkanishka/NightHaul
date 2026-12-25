@@ -23,7 +23,7 @@ The files are in `Tools/Blender/Trailers`. Sizes are in metres.
 
 | File | Length | Height | Triangles | Parts that move or come off |
 |------|--------|--------|-----------|-----------------------------|
-| `Trailer_Lowboy.blend` | 10.11 | 2.86 | 79,736 | 2 ramps |
+| `Trailer_Lowboy.blend` | 10.11 | 3.63 | 80,600 | 2 ramps |
 | `Trailer_Egg.blend` | 8.59 | 1.98 | 79,060 | |
 | `Trailer_Log.blend` | 9.09 | 3.23 | 71,128 | 4 straps |
 | `Trailer_Box.blend` | 8.60 | 3.79 | 76,524 | 2 doors |
@@ -58,7 +58,7 @@ Turn each part around its own origin, which is on its hinge.
 
 | Part | How it opens |
 |------|--------------|
-| `Ramp_L`, `Ramp_R` on the lowboy | Around X, to about -122 degrees. The end is then on the ground |
+| `Ramp_L`, `Ramp_R` on the lowboy | Around X, to -112 degrees. The end is then on the ground, and the ramp is 22 degrees steep |
 | `Door_L`, `Door_R` on the box | Around Z, `Door_L` to negative angles and `Door_R` to positive ones |
 | `Gate_1` to `3` on the livestock trailer | Around Y, to -117 degrees |
 | `GateRamp_1` to `3` on the livestock trailer | Around Y, to 180 degrees. Each one hangs on its gate, so open the gate first |
@@ -84,7 +84,7 @@ The models are in `Assets/Models/Trailers`. They use the materials of the trucks
 
 After a change, [export them](03-truck-models.md#export-the-trucks) with the same command as the trucks.
 
-The ramps, doors and gates are on their hinges, but no control opens them yet. The side panels and straps do not come off yet. There are no simpler versions for far away yet.
+The [ramps of the lowboy open](16-driving.md#load-the-tractor) with a key. The doors and gates are on their hinges, but no control opens them yet. The side panels and straps do not come off yet. There are no simpler versions for far away yet.
 
 ## Check the trailers
 

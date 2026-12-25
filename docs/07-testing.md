@@ -57,7 +57,12 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `EachSurfaceGripsDifferently` | From carpet to gravel, dirt and mud, a semi needs further to stop and slides more in a bend |
 | `HandbrakeStopsIt` | The handbrake stops each truck, even at full throttle |
 | `LoadStaysInTheBedOnACarefulDrive` | Six crates stay in the bed of each dump truck |
-| `SceneCanBeDriven` | In `DriveTest`, keys 1 to 4 choose a truck, and W and D drive it |
+| `SceneCanBeDriven` | In `DriveTest`, keys 1 to 5 choose a truck or the tractor, and W and D drive it |
+| `DrivesTurnsAndStops` | The tractor stands still, reaches 30 km/h, turns without tipping, stops and reverses |
+| `DrivesOntoTheLowboyAndOffAgain` | The tractor drives up the ramps into the low deck, stands still there, and backs out. Also with half the pedal, and after a stop halfway up |
+| `RampsWaitForWhatIsInTheirWay` | The ramps do not come down on the tractor |
+| `SemiWaitsUntilTheRampsAreUp` | A semi opens the ramps of its trailer, and does not drive off with them down |
+| `SceneTractorCanBeLoaded` | In `DriveTest` and in the yard of `LoopTest`, 5, G and W put the tractor on the lowboy |
 | `ParkedTrailerStandsStill` | Each trailer stands level on its legs and wheels and does not creep |
 | `HitchesAndPulls` | Both semis back up to each of the eight trailers, hitch it, pull it, turn both ways and stop, and the pin stays in the hitch |
 | `FullLockDoesNotTipIt` | Full steering tips no empty trailer, slow or at top speed, on gravel or on carpet road |
@@ -74,7 +79,7 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `ComesBackAfterARollover` | From its side or its roof, a semi and its trailer come back upright on the road, still hitched, and drive on |
 | `ComesBackBesideAParkedTrailerNotInsideIt` | A truck does not come back in a place where something stands |
 | `HoldingRBringsItBack` | Holding R for 2 seconds works, and a short press does nothing |
-| `VSitsInTheDriversSeat` | V puts the camera in the driver's seat of each truck, and V again brings back the chase camera and switches the mirrors off |
+| `VSitsInTheDriversSeat` | V puts the camera in the driver's seat of each truck and the tractor, and V again brings back the chase camera and switches the mirrors off |
 | `MouseLooksAround` | The mouse turns the view the right way and stops at the limits |
 | `MirrorsShowWhatIsBehind` | A box behind one side of the truck shows in the mirror of that side only |
 
@@ -85,8 +90,9 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `TileIsSetUp` | Each road tile has its material, distance versions, ground to drive on, grip and mud, and its `End` is in the right place |
 | `All18PropsAreHere` | No roadside prop is missing |
 | `PropIsSetUp` | Each roadside prop has its materials, distance versions and hit boxes, and its `End` is in the right place |
-| `MirrorTurnsThePictureAround` | The door mirrors of each truck show left and right the way a real mirror does |
+| `MirrorTurnsThePictureAround` | The mirrors of each truck and the tractor show left and right the way a real mirror does |
 | `ModelIsSetUp` | Each nature model has its material, distance versions, wind data and hit boxes, and stands on the ground. Each truck and trailer has its materials, hit boxes, wheels and seats, and every part is in its place |
+| `TractorIsSetUp` | The same for the tractor |
 | `PrefabIsReadyToDrive`, `PrefabIsReadyToPull` | Each truck and trailer prefab has its weight and scripts |
 | `RampReachesTheGround`, `BoxDoorOpensBackwards` | The ramps, gates and doors of the trailers are on the right hinges |
 

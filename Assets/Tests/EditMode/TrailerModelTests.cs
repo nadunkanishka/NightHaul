@@ -47,7 +47,7 @@ public class TrailerModelTests
     {
         var made = Object.Instantiate(Load(trailer));
         var ramp = Part(made, part);
-        if (trailer == "Lowboy") ramp.localRotation = Quaternion.Euler(-122, 0, 0);
+        if (trailer == "Lowboy") ramp.localRotation = Quaternion.Euler(-112, 0, 0);
         else
         {
             ramp.localRotation = Quaternion.Euler(0, 0, -117);

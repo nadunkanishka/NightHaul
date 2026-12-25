@@ -8,7 +8,7 @@ namespace NightHaul
     public class TruckControls : MonoBehaviour
     {
         Truck truck;
-        InputAction drive, steer, handbrake, hitch, recover;
+        InputAction drive, steer, handbrake, hitch, ramps, recover;
 
         void Awake()
         {
@@ -18,6 +18,7 @@ namespace NightHaul
             steer = map.FindAction("Steer", true);
             handbrake = map.FindAction("Handbrake", true);
             hitch = map.FindAction("Hitch", true);
+            ramps = map.FindAction("Ramps", true);
             recover = map.FindAction("Recover", true);
         }
 
@@ -27,6 +28,7 @@ namespace NightHaul
             truck.Steer = steer.ReadValue<float>();
             truck.Handbrake = handbrake.IsPressed();
             if (hitch.WasPressedThisFrame()) truck.ToggleTrailer();
+            if (ramps.WasPressedThisFrame()) truck.RampsInReach?.ToggleRamps();
             if (recover.WasPerformedThisFrame()) truck.Recover(); // the action waits until the key is held for 2 seconds
         }
 
