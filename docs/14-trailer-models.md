@@ -4,14 +4,18 @@
 
 There are eight trailers, made in Blender in the same style as the [trucks](03-truck-models.md). Both semis can pull all of them. They are not in Unity yet, and nothing drives.
 
-| | |
-|---|---|
-| **Lowboy**, for tall and heavy loads<br><img src="images/trailer-lowboy.jpg" alt="Trailer with a low wooden deck and two ramps at the rear" width="380"> | **Egg**, with 8 straw nests<br><img src="images/trailer-egg.jpg" alt="Trailer with low sides and eight straw nests" width="380"> |
-| **Log**, with posts and straps<br><img src="images/trailer-log.jpg" alt="Open trailer with four pairs of posts" width="380"> | **Box**, closed, with two rear doors<br><img src="images/trailer-box.jpg" alt="Closed blue box trailer" width="380"> |
-| **Tank**, for fuel<br><img src="images/trailer-tank.jpg" alt="Silver tank trailer with a red stripe" width="380"> | **Livestock**, with a gate for each animal<br><img src="images/trailer-livestock.jpg" alt="Livestock trailer with one side gate folded down as a ramp" width="380"> |
-| **Flatbed**, an open deck<br><img src="images/trailer-flatbed.jpg" alt="Trailer with a flat wooden deck" width="380"> | **High-sided**, with panels that can break off<br><img src="images/trailer-highside.jpg" alt="Trailer with high wooden sides" width="380"> |
+| | Front | Back |
+|---|---|---|
+| **Lowboy**, for tall and heavy loads | <img src="images/trailer-lowboy.jpg" alt="Trailer with a low wooden deck and two ramps at the rear" width="340"> | <img src="images/trailer-lowboy-back.jpg" alt="The lowboy from behind, with both ramps up" width="340"> |
+| **Egg**, with 8 straw nests | <img src="images/trailer-egg.jpg" alt="Trailer with low sides and eight straw nests" width="340"> | <img src="images/trailer-egg-back.jpg" alt="The egg trailer from behind" width="340"> |
+| **Log**, with posts and straps | <img src="images/trailer-log.jpg" alt="Open trailer with four pairs of posts" width="340"> | <img src="images/trailer-log-back.jpg" alt="The log trailer from behind" width="340"> |
+| **Box**, closed, with two rear doors | <img src="images/trailer-box.jpg" alt="Closed blue box trailer" width="340"> | <img src="images/trailer-box-back.jpg" alt="The box trailer from behind, with its two doors shut" width="340"> |
+| **Tank**, for fuel | <img src="images/trailer-tank.jpg" alt="Silver tank trailer with a red stripe" width="340"> | <img src="images/trailer-tank-back.jpg" alt="The tank trailer from behind, with its ladder" width="340"> |
+| **Livestock**, with a gate for each animal | <img src="images/trailer-livestock.jpg" alt="Livestock trailer with one side gate folded down as a ramp" width="340"> | <img src="images/trailer-livestock-back.jpg" alt="The livestock trailer from behind, with all gates shut" width="340"> |
+| **Flatbed**, an open deck | <img src="images/trailer-flatbed.jpg" alt="Trailer with a flat wooden deck" width="340"> | <img src="images/trailer-flatbed-back.jpg" alt="The flatbed from behind" width="340"> |
+| **High-sided**, with panels that can break off | <img src="images/trailer-highside.jpg" alt="Trailer with high wooden sides" width="340"> | <img src="images/trailer-highside-back.jpg" alt="The high-sided trailer from behind" width="340"> |
 
-The [cargo design](11-cargo-design.md#cargo-in-the-first-release) says which load goes on which trailer. No cargo of the first release uses the flatbed or the high-sided trailer yet.
+The [cargo design](11-cargo-design.md#cargo-in-the-first-release) says which load goes on which trailer, and the loads are in [Cargo models](15-cargo-models.md). No cargo of the first release uses the flatbed or the high-sided trailer yet.
 
 ## Files and sizes
 

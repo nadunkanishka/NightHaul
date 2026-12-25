@@ -8,6 +8,10 @@
 2. Open the **EditMode** or **PlayMode** tab.
 3. Click **Run All**.
 
+A green tick means the test passed. Click a red one to read why it failed.
+
+<img src="images/unity-tests-edit.jpg" alt="Unity's Test Runner on the EditMode tab, with 151 tests passed and none failed" width="100%">
+
 ## Run them from PowerShell
 
 Close the project in Unity first. Only one Unity can have it open.
@@ -37,7 +41,7 @@ They look for:
 
 Only files that Git tracks are checked, so run `git add` first.
 
-The trailer models have [their own check](14-trailer-models.md#check-the-trailers), which needs Blender. The pipeline does not run it.
+The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo-models.md#check-the-cargo) have their own checks, which need Blender. The pipeline does not run them.
 
 ## What the tests cover
 

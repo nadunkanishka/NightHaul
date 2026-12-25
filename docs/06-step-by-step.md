@@ -9,6 +9,8 @@
 - [Build a truck again](03-truck-models.md#build-a-truck-again)
 - [Build a trailer again](14-trailer-models.md#build-a-trailer-again)
 - [Check the trailers](14-trailer-models.md#check-the-trailers)
+- [Build a load of cargo again](15-cargo-models.md#build-a-load-again)
+- [Check the cargo](15-cargo-models.md#check-the-cargo)
 - [Build the nature models again](13-nature-models.md#build-them-again)
 - [Make a release](08-git-and-releases.md#making-a-release)
 - [Set up the runner PC](09-pipeline.md#set-it-up)
@@ -41,6 +43,9 @@ Start each one on a new branch, as in [Git and releases](08-git-and-releases.md#
 1. In Unity, double-click `Assets/InputSystem_Actions.inputactions`.
 2. Select the `Player` map and add an action, such as `Horn`.
 3. Add a keyboard and a gamepad binding, then click **Save Asset**.
+
+   <img src="images/unity-input-actions.jpg" alt="Unity's Input Actions window, with the Player map and its actions" width="100%">
+
 4. In your script, get the action in `Awake`:
 
    ```csharp

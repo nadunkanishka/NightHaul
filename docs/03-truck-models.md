@@ -4,10 +4,14 @@
 
 There are four trucks, made in Blender. They are not in Unity yet, and nothing drives.
 
-| | 2 seats, for single player | 4 seats, for multiplayer |
+| | Front | Back |
 |---|---|---|
-| **Dump truck** | <img src="images/truck-dump-2seat.jpg" alt="Blue dump truck with one door on each side" width="380"> | <img src="images/truck-dump-4seat.jpg" alt="Blue dump truck with two doors on each side" width="380"> |
-| **Semi**, pulls the [trailers](14-trailer-models.md) | <img src="images/truck-semi-2seat.jpg" alt="Blue semi with one door on each side" width="380"> | <img src="images/truck-semi-4seat.jpg" alt="Blue semi with two doors on each side" width="380"> |
+| **Dump truck**, 2 seats, for single player | <img src="images/truck-dump-2seat.jpg" alt="Blue dump truck with one door on each side" width="340"> | <img src="images/truck-dump-2seat-back.jpg" alt="The dump truck from behind, with its tailgate" width="340"> |
+| **Dump truck**, 4 seats, for multiplayer | <img src="images/truck-dump-4seat.jpg" alt="Blue dump truck with two doors on each side" width="340"> | <img src="images/truck-dump-4seat-back.jpg" alt="The longer dump truck from behind" width="340"> |
+| **Semi**, 2 seats, for single player | <img src="images/truck-semi-2seat.jpg" alt="Blue semi with one door on each side" width="340"> | <img src="images/truck-semi-2seat-back.jpg" alt="The semi from behind, with the plate that holds a trailer" width="340"> |
+| **Semi**, 4 seats, for multiplayer | <img src="images/truck-semi-4seat.jpg" alt="Blue semi with two doors on each side" width="340"> | <img src="images/truck-semi-4seat-back.jpg" alt="The longer semi from behind" width="340"> |
+
+The semi pulls the [trailers](14-trailer-models.md).
 
 ## Files and sizes
 

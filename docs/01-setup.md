@@ -10,7 +10,7 @@
 | [Git](https://git-scm.com/) and [Git LFS](https://git-lfs.com/) | Any recent version | Everything |
 | [Unity Hub](https://unity.com/download) and Unity | 6000.6.7f1 exactly | Everything |
 | [Visual Studio](https://visualstudio.microsoft.com/) with the **Game development with Unity** workload, or another C# editor | Any recent version | Writing code |
-| [Blender](https://www.blender.org/download/) | 5.2 | Only to open or change the [truck](03-truck-models.md) and [trailer models](14-trailer-models.md), or build the [nature models](13-nature-models.md) again |
+| [Blender](https://www.blender.org/download/) | 5.2 | Only to open or change the [truck](03-truck-models.md), [trailer](14-trailer-models.md) and [cargo models](15-cargo-models.md), or build the [nature models](13-nature-models.md) again |
 | [Python](https://www.python.org/downloads/) | 3 | Only to run the project checks yourself |
 | [GitHub CLI](https://cli.github.com/) | Any recent version | Opening pull requests, and the runner PC |
 
@@ -39,6 +39,8 @@ There is nothing to play yet. `Assets/Scenes/SampleScene` is Unity's empty defau
 
 ## Check that it works
 
-Run the PlayMode tests: **Window > General > Test Runner**, open the **PlayMode** tab, click **Run All**. All of them should pass. More in [Testing](07-testing.md).
+Run the PlayMode tests: **Window > General > Test Runner**, open the **PlayMode** tab, click **Run All**. All of them should pass, with a green tick each. More in [Testing](07-testing.md).
+
+<img src="images/unity-tests-play.jpg" alt="Unity's Test Runner on the PlayMode tab, with a green tick and no failed tests" width="100%">
 
 Next: [Project structure](02-project-structure.md)

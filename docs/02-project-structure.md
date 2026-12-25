@@ -17,6 +17,8 @@
 | `Tools` | `check_project.py`, the project checks that need no Unity, and `pr.cmd`, which opens a pull request |
 | `Tools/Blender/Trucks` | The four [truck models](03-truck-models.md), as Blender files |
 | `Tools/Blender/Trailers` | The eight [trailer models](14-trailer-models.md), as Blender files, and the script that checks them |
+| `Tools/Blender/Cargo` | The nine [cargo models](15-cargo-models.md), as Blender files, and the script that checks them |
+| `Tools/Blender/model_checks.py` | What the checks of the trailers and the cargo share |
 | `Tools/Blender/Nature` | The scripts that build the nature models |
 | `.github/workflows` | The pipeline |
 | `docs` | These guides and the README pictures |

@@ -6,11 +6,11 @@ Everything needed to set up, understand, change, test and release the game. For 
 
 Night Haul is a Unity 6.6 project (6000.6.7f1, URP) written in C#. Every pull request is tested: the pipeline checks the project files and runs the Unity tests before anything reaches `dev`.
 
-The game is being rebuilt from the start of the driving prototype. The project setup, the tests and the pipeline are in place, four truck models and eight trailer models are ready in Blender, and 150 nature models are in Unity. There is no road or cargo yet, and the only thing to drive is a grey test truck. Guides 4, 5 and 11 describe the plan. The other guides cover only what exists.
+The game is being rebuilt from the start of the driving prototype. The project setup, the tests and the pipeline are in place, four truck models, eight trailer models and nine loads of cargo are ready in Blender, and 150 nature models are in Unity. There is no road yet, and the only thing to drive is a grey test truck. Guides 4, 5 and 11 describe the plan. The other guides cover only what exists.
 
 ```mermaid
 flowchart LR
-    A["Blender models<br>Tools/Blender"] -- nature only, no trucks or trailers yet --> B["Unity project<br>Assets"]
+    A["Blender models<br>Tools/Blender"] -- nature only for now --> B["Unity project<br>Assets"]
     C["C# scripts<br>Assets/Scripts"] --> B
     B --> D["Tests<br>Assets/Tests"]
     D --> E["Pull request<br>to dev"]
@@ -37,6 +37,7 @@ The version from before the rebuild is saved in Git as the tag `before-rebuild`.
 | 12 | [Decisions](12-decisions.md) | Learn why things are the way they are |
 | 13 | [Nature models](13-nature-models.md) | See and use the trees, plants and rocks, and build them again |
 | 14 | [Trailer models](14-trailer-models.md) | See the eight trailers, how they open, and check or build one again |
+| 15 | [Cargo models](15-cargo-models.md) | See the nine loads, their moving parts, and check or build one again |
 
 New here? Read 1, 2 and 6 to work on the project, or 4, 11 and 5 to learn about the game.
 
@@ -52,6 +53,7 @@ New here? Read 1, 2 and 6 to work on the project, or 4, 11 and 5 to learn about 
 | Folders, assemblies, packages or conventions | [Project structure](02-project-structure.md) |
 | A truck model | [Truck models](03-truck-models.md) |
 | A trailer model | [Trailer models](14-trailer-models.md) |
+| A cargo model | [Cargo models](15-cargo-models.md) |
 | A tree, plant or rock model | [Nature models](13-nature-models.md) |
 | The plan for the crew, the driving or the look | [Game design](04-game-design.md) |
 | A step or phase of the plan | [Roadmap](05-roadmap.md) |
@@ -68,6 +70,7 @@ New here? Read 1, 2 and 6 to work on the project, or 4, 11 and 5 to learn about 
 - Describe only what exists. Mark anything else as planned.
 - Write each fact in one place, and link to it from the others.
 - Use short sentences and plain words. Use numbered steps for anything done in order.
+- Show each model from two sides, at an angle: one picture of the front and one of the back.
 - Run every command before you write it down.
 - Give a new part of the game its own guide, and add it to both tables on this page. Use the next free number.
 
