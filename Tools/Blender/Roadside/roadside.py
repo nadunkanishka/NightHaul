@@ -1,4 +1,4 @@
-"""Makes the roadside props, one Blender file each, and checks them.
+"""Makes the roadside props, one Blender file and one Unity file each, and checks them.
 
 blender -b --factory-startup --python-exit-code 1 -P Tools/Blender/Roadside/roadside.py                          every prop
 blender -b --factory-startup --python-exit-code 1 -P Tools/Blender/Roadside/roadside.py -- Prop_Sign_Deer        only these
@@ -13,6 +13,7 @@ import sys
 from collections import Counter
 
 import bpy
+from bpy_extras.io_utils import axis_conversion
 from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -20,6 +21,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from model_checks import TRUCKS, hit_box_planes, outside  # noqa: E402
 
 FILES = os.path.abspath(f"{HERE}/../build/Roadside")
+MODELS = os.path.abspath(f"{HERE}/../../../Assets/Models/Roadside")
 
 RAIL = [(0, 0.42), (0, 0.46), (0.08, 0.50), (0.08, 0.56), (0.015, 0.60), (0.015, 0.66), (0.08, 0.70), (0.08, 0.76), (0, 0.80), (0, 0.84)]  # how far the rail stands out at each height
 STEEL = 0.03  # how thick the rail is
@@ -499,17 +501,32 @@ def check(name, versions, boxes):
     print("Q made", name, *triangles, f"{len(boxes)} hit boxes")
 
 
+def export(name):
+    """Turns the points themselves, so that every part arrives in Unity with no rotation and a scale of 1."""
+    turn = axis_conversion(to_forward="-Z", to_up="Y").to_4x4()
+    for o in bpy.context.view_layer.objects:
+        o.hide_viewport = False  # hidden parts are not exported
+        o.select_set(True)
+        o.matrix_basis = o.matrix_basis @ turn.inverted()
+        if o.type == "MESH":
+            o.data.transform(turn)
+    bpy.ops.export_scene.fbx(filepath=f"{MODELS}/{name}.fbx", use_selection=True, object_types={"MESH", "EMPTY"}, axis_forward="-Z", axis_up="Y",
+                             apply_scale_options="FBX_SCALE_UNITS", mesh_smooth_type="OFF", bake_anim=False, path_mode="STRIP")
+
+
 def main():
     global T
     names = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else list(PROPS)
     if set(names) - set(PROPS):
         sys.exit(f"No such prop: {', '.join(sorted(set(names) - set(PROPS)))}")
     os.makedirs(FILES, exist_ok=True)
+    os.makedirs(MODELS, exist_ok=True)
     for name in names:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         T = load_tools()
         check(name, *make(name))
         bpy.ops.wm.save_as_mainfile(filepath=f"{FILES}/{name}.blend", compress=True)
+        export(name)
 
 
 main()
