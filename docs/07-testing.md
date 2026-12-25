@@ -48,7 +48,7 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | PlayMode test | Checks |
 |---------------|--------|
 | `FirstSceneOpensWithACamera` | The first scene in the build list opens and has a camera |
-| `DriveInto` | A test truck drives at each nature model at 36 km/h. Solid ones stop it, and soft plants do not slow it |
+| `DriveInto` | A test truck drives at each nature model and roadside prop at 36 km/h. Solid ones stop it, and soft plants, reflector posts and wires do not slow it |
 | `SceneHasEveryModelAndCanBeDriven` | `NatureTest` has all 150 models, and the W key drives the truck |
 | `StandsLevelAndStill` | Each truck stands level at the right height and does not creep |
 | `SpeedsUpSlowlyThenStops` | Each truck takes 8 to 20 seconds to 50 km/h, reaches 80 km/h, drives straight and stops |
@@ -73,6 +73,7 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `SceneTrailerCanBeHitched` | In `DriveTest` and in the yard of `LoopTest`, S and H fetch a trailer, W pulls it, and 1 puts both back |
 | `PullsATrailerAroundTheLoop` | Both semis pull each of the eight trailers around the whole test road in 90 to 150 seconds. They stay on the road and upright, and the trailer stays hitched |
 | `DumpTruckDrivesAroundTheLoop` | The same for both dump trucks, without a trailer |
+| `PropsStandBesideTheRoad` | In `LoopTest`, all 18 roadside props are there, stand on the ground and leave the road free. The guardrail and the wires have no gaps |
 | `StartsAgainOnTheHillAndInTheMud` | A semi with the lowboy stops on the hill and in the mud, does not roll away, and gets going again |
 | `MudIsSlowerAndSlippery` | In mud a truck speeds up slower and needs further to stop |
 | `ComesBackAfterARollover` | From its side or its roof, a semi and its trailer come back upright on the road, still hitched, and drive on |
@@ -87,6 +88,8 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `All150ModelsAreHere` | No nature model is missing |
 | `All26TilesAreHere` | No road tile is missing |
 | `TileIsSetUp` | Each road tile has its material, distance versions, ground to drive on, grip and mud, and its `End` is in the right place |
+| `All18PropsAreHere` | No roadside prop is missing |
+| `PropIsSetUp` | Each roadside prop has its materials, distance versions and hit boxes, and its `End` is in the right place |
 | `MirrorTurnsThePictureAround` | The mirrors of each truck and the tractor show left and right the way a real mirror does |
 | `ModelIsSetUp` | Each nature model has its material, distance versions, wind data and hit boxes, and stands on the ground. Each truck and trailer has its materials, hit boxes, wheels and seats, and every part is in its place |
 | `TractorIsSetUp` | The same for the tractor |
