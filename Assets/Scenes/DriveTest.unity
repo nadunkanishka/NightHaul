@@ -1382,7 +1382,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8191198769737818517, guid: 8a72a0e5efb120848af783a909159cc6, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -40
+      value: -41.08
       objectReference: {fileID: 0}
     - target: {fileID: 8191198769737818517, guid: 8a72a0e5efb120848af783a909159cc6, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1414,7 +1414,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8856094803040320303, guid: 8a72a0e5efb120848af783a909159cc6, type: 3}
       propertyPath: m_Name
-      value: Tractor
+      value: Cargo_Tractor
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

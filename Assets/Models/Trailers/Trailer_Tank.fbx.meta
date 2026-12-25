@@ -7,6 +7,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Cargo_FadedGreen
+    second: {fileID: 2100000, guid: 7442af5961b343c4bbe188be11b803e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cargo_Rust
+    second: {fileID: 2100000, guid: e460cbcbe1814d9c965cc81819ffeb81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Light_Amber
     second: {fileID: 2100000, guid: 334540dcce467e54f9be28915658fb1f, type: 2}
   - first:
@@ -24,16 +34,6 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Light_White
     second: {fileID: 2100000, guid: c9986ea61bb2a2941bdcad9b213f4ee0, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Tractor_Paint
-    second: {fileID: 2100000, guid: 7442af5961b343c4bbe188be11b803e4, type: 2}
-  - first:
-      type: UnityEngine:Material
-      assembly: UnityEngine.CoreModule
-      name: M_Tractor_Rust
-    second: {fileID: 2100000, guid: e460cbcbe1814d9c965cc81819ffeb81, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

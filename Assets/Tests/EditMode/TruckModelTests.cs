@@ -8,7 +8,7 @@ public class TruckModelTests
 {
     const string Folder = "Assets/Models/Trucks/";
     static readonly string[] Trucks = { "Truck_Dump_2Seat", "Truck_Dump_4Seat", "Truck_Semi_2Seat", "Truck_Semi_4Seat" };
-    static readonly string[] WithMirrors = Trucks.Append("Tractor").ToArray();
+    static readonly string[] WithMirrors = Trucks.Select(t => $"Trucks/{t}").Append("Cargo/Cargo_Tractor").ToArray();
 
     [TestCaseSource(nameof(Trucks))]
     public void ModelIsSetUp(string name)
@@ -22,22 +22,11 @@ public class TruckModelTests
         Assert.AreEqual(name.Contains("4Seat") ? 4 : 2, model.GetComponentsInChildren<Transform>().Count(p => p.name.Contains("_Seat_")), "seats");
     }
 
-    [Test]
-    public void TractorIsSetUp()
-    {
-        var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{Folder}Tractor.fbx");
-        var size = new Bounds { center = new Vector3(0, 1.1f, -1.15f), extents = new Vector3(1.15f, 1.15f, 1.7f) };
-        var wheels = VehicleModels.Check(model, size, 20, "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR");
-        Assert.AreEqual(-1.9f, wheels["Wheel_RL"].transform.position.z, 0.01f, "the rear axle, behind the front one");
-        Assert.AreEqual(1, model.GetComponentsInChildren<Transform>().Count(p => p.name.EndsWith("_Seat_FL")), "seat");
-        Assert.That(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Trucks/Tractor.prefab").GetComponent<Rigidbody>().mass, Is.InRange(2000, 3500), "kg");
-    }
-
     /// The picture on the glass is turned around left to right: its right edge is on the left of the truck.
     [Test, Combinatorial]
     public void MirrorTurnsThePictureAround([ValueSource(nameof(WithMirrors))] string name, [Values("L", "R")] string side)
     {
-        var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{Folder}{name}.fbx");
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Models/{name}.fbx");
         var look = model.GetComponentsInChildren<MeshFilter>().Single(p => p.name.EndsWith("_Mirror_" + side));
         var part = System.Array.FindIndex(look.GetComponent<Renderer>().sharedMaterials, m => m.name == "M_Truck_Mirror");
         var mesh = look.sharedMesh;

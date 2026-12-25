@@ -30,13 +30,13 @@ public abstract class DrivingTest
         Things.Clear();
     }
 
-    protected void Place(string name)
+    protected void Place(string name, string folder = "Trucks")
     {
         var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
         ground.transform.localScale = new Vector3(4000, 1, 4000);
         ground.transform.position = Site + Vector3.down * 0.5f;
         Things.Add(ground);
-        var made = Add($"Trucks/{name}", Site, 0);
+        var made = Add($"{folder}/{name}", Site, 0);
         made.GetComponent<TruckControls>().enabled = false;
         Truck = made.GetComponent<Truck>();
         Run(2); // settle on the wheels

@@ -5,25 +5,25 @@ using UnityEngine;
 
 namespace NightHaul
 {
-    /// Sets up every truck and trailer in Assets/Models: the materials, the hit boxes, the wheel colliders and the glass of the mirrors.
+    /// Sets up every truck, trailer and load in Assets/Models: the materials, the hit boxes, the wheel colliders and the glass of the mirrors.
     class TruckImport : AssetPostprocessor
     {
-        static readonly string[] Folders = { "Assets/Models/Trucks/", "Assets/Models/Trailers/" };
+        static readonly string[] Folders = { "Assets/Models/Trucks/", "Assets/Models/Trailers/", "Assets/Models/Cargo/" };
         const float Travel = 0.3f; // how far a wheel can move up and down, in metres
 
         // Raise this after changing this file. Otherwise Unity keeps the models it has already imported.
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 4;
 
-        bool IsVehicle => Folders.Any(assetPath.StartsWith);
+        bool IsOurs => Folders.Any(assetPath.StartsWith);
 
         void OnPreprocessModel()
         {
-            if (!IsVehicle) return;
+            if (!IsOurs) return;
             var importer = (ModelImporter)assetImporter;
             importer.animationType = ModelImporterAnimationType.None;
             importer.importAnimation = importer.importCameras = importer.importLights = importer.importBlendShapes = false;
             importer.importTangents = ModelImporterTangents.None; // no normal map uses them
-            foreach (var path in Folders.SelectMany(f => Directory.GetFiles(f, "M_*.mat"))) // trailers use the paint of the trucks too
+            foreach (var path in Folders.SelectMany(f => Directory.GetFiles(f, "M_*.mat"))) // trailers and loads use the paint of the trucks too
             {
                 var material = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (material) importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), material.name), material);
@@ -32,7 +32,7 @@ namespace NightHaul
 
         void OnPostprocessModel(GameObject model)
         {
-            if (!IsVehicle) return;
+            if (!IsOurs) return;
             HitBoxes.Add(model);
             foreach (var look in model.GetComponentsInChildren<MeshFilter>().Where(p => p.name.Contains("_Wheel_")))
             {
