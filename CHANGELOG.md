@@ -5,6 +5,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.0.5] - 2026-12-25
+
 ### Added
 
 - Four new truck models in a chunky look: a dump truck and a semi, each with 2 seats for single player and 4 for multiplayer. All have full interiors and hit boxes.
