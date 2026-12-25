@@ -27,6 +27,16 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Tractor_Paint
+    second: {fileID: 2100000, guid: 7442af5961b343c4bbe188be11b803e4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Tractor_Rust
+    second: {fileID: 2100000, guid: e460cbcbe1814d9c965cc81819ffeb81, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Trailer_Cream
     second: {fileID: 2100000, guid: 452304e8630e0ab4ebb9cd6c1a042bb1, type: 2}
   - first:

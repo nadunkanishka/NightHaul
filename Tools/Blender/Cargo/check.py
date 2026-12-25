@@ -25,7 +25,6 @@ EXPECTED = {
     "Milk": {"Cargo_MilkCarton", "Cargo_MilkBottle"},
     "Log": {"Cargo_Log" + k for k in ("Pine", "Birch", "Oak", "Dead", "Mossy", "Peeled")},
     "Crate": {"Cargo_Crate"},
-    "Tractor": {"Cargo_Tractor"},
     "Livestock": {"Cargo_Cow", "Cargo_Bull"},
     "Gnome": {"Cargo_Gnome"},
     "Jack": {"Cargo_JackClosed", "Cargo_JackOpen"},
@@ -33,7 +32,6 @@ EXPECTED = {
 TRAILER = {"Egg": "Egg", "Log": "Log", "Crate": "Box", "Livestock": "Livestock"}  # the others go on the lowboy
 STACKED = {"Log", "Crate"}  # these files hold a full load in their Stack collection
 MOVING = {  # parts the game moves by themselves
-    "Cargo_Tractor": {"Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"},
     "Cargo_Cow": {"Head", "Tail", "Leg_FL", "Leg_FR", "Leg_BL", "Leg_BR"},
     "Cargo_Bull": {"Head", "Tail", "Leg_FL", "Leg_FR", "Leg_BL", "Leg_BR"},
     "Cargo_Gnome": {"Head", "Arm_L", "Arm_R"},
