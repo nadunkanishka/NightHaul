@@ -32,14 +32,7 @@ namespace NightHaul
         void OnPostprocessModel(GameObject model)
         {
             if (!IsNature) return;
-            foreach (var part in model.GetComponentsInChildren<MeshFilter>().Where(p => p.name.StartsWith("COL_")))
-            {
-                var hitBox = part.gameObject.AddComponent<MeshCollider>();
-                hitBox.convex = true;
-                hitBox.sharedMesh = part.sharedMesh;
-                Object.DestroyImmediate(part.GetComponent<MeshRenderer>());
-                Object.DestroyImmediate(part);
-            }
+            HitBoxes.Add(model);
 
             var versions = model.GetComponentsInChildren<MeshRenderer>().OrderBy(r => r.name).ToArray();
             if (!model.TryGetComponent(out LODGroup group)) group = model.AddComponent<LODGroup>();
