@@ -12,7 +12,7 @@ namespace NightHaul
         const float Travel = 0.3f; // how far a wheel can move up and down, in metres
 
         // Raise this after changing this file. Otherwise Unity keeps the models it has already imported.
-        public override uint GetVersion() => 6;
+        public override uint GetVersion() => 9;
 
         bool IsOurs => Folders.Any(assetPath.StartsWith);
 
@@ -24,6 +24,7 @@ namespace NightHaul
             importer.importAnimation = importer.importCameras = importer.importLights = false;
             importer.importBlendShapes = true; // the dents of the duck
             importer.importTangents = ModelImporterTangents.None; // no normal map uses them
+            importer.generateMeshLods = true; // lighter versions of every part, for far away
             foreach (var path in Folders.SelectMany(f => Directory.GetFiles(f, "M_*.mat"))) // trailers and loads use the paint of the trucks too
             {
                 var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -46,6 +47,8 @@ namespace NightHaul
                 wheel.mass = 80;
             }
             AddFeet(model);
+            foreach (var look in model.GetComponentsInChildren<MeshFilter>().Where(p => p.sharedMesh.lodCount == 1)) SimplifyWithoutUV(look.sharedMesh);
+            foreach (var lamp in model.GetComponentsInChildren<MeshRenderer>().Where(p => p.name.Contains("_Lights_"))) lamp.forceMeshLod = 0; // a lighter version loses whole lamps, and at night they are what shows
             foreach (var mirror in model.GetComponentsInChildren<MeshFilter>().Where(p => p.name.Contains("_Mirror_"))) FitPicture(mirror);
         }
 
@@ -58,6 +61,13 @@ namespace NightHaul
             Object.DestroyImmediate(look);
             var skin = part.AddComponent<SkinnedMeshRenderer>();
             (skin.sharedMesh, skin.sharedMaterials, skin.localBounds) = (mesh, materials, mesh.bounds);
+        }
+
+        /// The seams of a UV map can stop Unity from making any lighter version of a part. Plain colours do not need the map.
+        static void SimplifyWithoutUV(Mesh mesh)
+        {
+            mesh.uv = null;
+            MeshLodUtility.GenerateMeshLods(mesh, -1);
         }
 
         /// Lays a picture over the glass of a mirror, turned around left to right, as a mirror shows it.
