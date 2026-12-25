@@ -16,6 +16,7 @@
 | `ProjectSettings` | Unity's settings for the project, and its Unity version |
 | `Tools` | `check_project.py`, the project checks that need no Unity, and `pr.cmd`, which opens a pull request |
 | `Tools/Blender/Trucks` | The four [truck models](03-truck-models.md), as Blender files |
+| `Tools/Blender/Trailers` | The eight [trailer models](14-trailer-models.md), as Blender files, and the script that checks them |
 | `Tools/Blender/Nature` | The scripts that build the nature models |
 | `.github/workflows` | The pipeline |
 | `docs` | These guides and the README pictures |

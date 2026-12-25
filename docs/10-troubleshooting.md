@@ -13,7 +13,7 @@
 
 | Problem | Cause and fix |
 |---------|---------------|
-| New truck parts have names that end in `.001` | The old truck was still in the file. Delete it and purge unused data, as in [Build a truck again](03-truck-models.md#build-a-truck-again) |
+| New truck or trailer parts have names that end in `.001` | The old model was still in the file. Delete it and purge unused data, as in [Build a truck again](03-truck-models.md#build-a-truck-again) |
 | The hit boxes do not show | Their collection is hidden. Click the eye icon next to `Hitboxes` in the Outliner |
 
 ## Pipeline

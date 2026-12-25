@@ -7,7 +7,7 @@ There are four trucks, made in Blender. They are not in Unity yet, and nothing d
 | | 2 seats, for single player | 4 seats, for multiplayer |
 |---|---|---|
 | **Dump truck** | <img src="images/truck-dump-2seat.jpg" alt="Blue dump truck with one door on each side" width="380"> | <img src="images/truck-dump-4seat.jpg" alt="Blue dump truck with two doors on each side" width="380"> |
-| **Semi**, pulls the trailers | <img src="images/truck-semi-2seat.jpg" alt="Blue semi with one door on each side" width="380"> | <img src="images/truck-semi-4seat.jpg" alt="Blue semi with two doors on each side" width="380"> |
+| **Semi**, pulls the [trailers](14-trailer-models.md) | <img src="images/truck-semi-2seat.jpg" alt="Blue semi with one door on each side" width="380"> | <img src="images/truck-semi-4seat.jpg" alt="Blue semi with two doors on each side" width="380"> |
 
 ## Files and sizes
 
@@ -34,7 +34,7 @@ All four are 2.77 wide with the mirrors and 3.62 high. Each has three axles, and
 | `SM_..._Wheel_FL`, `FR`, `R1L` to `R2R` | The wheels: front, first rear axle and second rear axle, left and right. Each is its own part, so it can turn |
 | `SM_..._SteeringWheel`, `Seat_...`, `Mirror_...` | Separate parts of the cab |
 | `SM_Truck_Bed` and `SM_Truck_Tailgate` | Dump truck only. The tailgate moves with the bed |
-| `Semi_Hitch` | Semi only. The point where a trailer connects |
+| `Semi_Hitch` | Semi only. The point where the `Trailer_Hitch` of a [trailer](14-trailer-models.md) connects |
 | `COL_...` | Hit boxes |
 | `Studio` collection | Cameras, lights and a floor for pictures. Not part of the truck |
 

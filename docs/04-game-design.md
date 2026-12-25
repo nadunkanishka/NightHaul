@@ -46,7 +46,7 @@ The crew shares one pot of money and votes on upgrades, such as tyres, lights an
 
 ## How it looks
 
-Every model follows one style, nature included. The [truck models](03-truck-models.md) set it, and the [nature models](13-nature-models.md) follow it.
+Every model follows one style, nature included. The [truck models](03-truck-models.md) set it, and the [trailer models](14-trailer-models.md) and [nature models](13-nature-models.md) follow it.
 
 - Chunky shapes that look properly built, with clean panels and small rounded edges.
 - Nature is a little sharper than soft, round shapes, so that it fits the trucks.
