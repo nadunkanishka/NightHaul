@@ -6,6 +6,9 @@ The big choices and why we made them, newest first. Read this before you change 
 
 | Date | Decision | Why |
 |------|----------|-----|
+| 2026-12-25 | Step 2 uses the real truck and trailer models, not simple boxes | They were finished early, the driver's view needs a real cab, and boxes would mean tuning the driving twice |
+| 2026-12-25 | One script drives all four trucks, and it does not read the keyboard itself | A fix reaches every truck, and in co-op another player's truck can use the same script. See [Driving](16-driving.md#the-parts) |
+| 2026-12-25 | The front wheels turn less at speed | One key press gives full steering, and at top speed that would tip any truck |
 | 2026-12-25 | The duck, the gnome, the jack-in-the-box and the livestock do not follow the look of the trucks. This replaces the rule that all animals are smooth toys | The strange loads must stand out, and the livestock looks better as shaggy highland cattle. See [how the strange loads look](11-cargo-design.md#how-the-strange-loads-look) |
 | 2026-12-25 | The cow and the bull get their colours from one small picture, not from plain colours like every other model | Their hair fades smoothly from light to dark, and plain colours cannot do that |
 | 2026-12-25 | The duck wears no hat, glasses, chain or swim ring | A plain bath duck is easier to recognise |
