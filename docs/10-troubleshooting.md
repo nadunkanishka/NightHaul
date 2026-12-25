@@ -14,6 +14,7 @@
 | Problem | Cause and fix |
 |---------|---------------|
 | New truck or trailer parts have names that end in `.001` | The old model was still in the file. Delete it and purge unused data, as in [Build a truck again](03-truck-models.md#build-a-truck-again) |
+| A truck faces backwards in Unity, or a part such as the tailgate floats away from it | The parts were turned twice, or not at all. Export with `export.py`, not by hand, and keep **Bake Axis Conversion** off in the import settings |
 | The hit boxes do not show | Their collection is hidden. Click the eye icon next to `Hitboxes` in the Outliner |
 
 ## Pipeline

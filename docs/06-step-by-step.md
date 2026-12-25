@@ -6,7 +6,9 @@
 - [Add a new control](#add-a-new-control)
 - [Add a test](#add-a-test)
 - [Upgrade Unity](#upgrade-unity)
+- [Change how a truck drives](16-driving.md#change-how-a-truck-drives)
 - [Build a truck again](03-truck-models.md#build-a-truck-again)
+- [Export the trucks to Unity](03-truck-models.md#export-the-trucks)
 - [Build a trailer again](14-trailer-models.md#build-a-trailer-again)
 - [Check the trailers](14-trailer-models.md#check-the-trailers)
 - [Build a load of cargo again](15-cargo-models.md#build-a-load-again)
@@ -41,7 +43,7 @@ Start each one on a new branch, as in [Git and releases](08-git-and-releases.md#
 ## Add a new control
 
 1. In Unity, double-click `Assets/InputSystem_Actions.inputactions`.
-2. Select the `Player` map and add an action, such as `Horn`.
+2. Select the `Truck` map for driving, or `Player` for walking, and add an action, such as `Horn`.
 3. Add a keyboard and a gamepad binding, then click **Save Asset**.
 
    <img src="images/unity-input-actions.jpg" alt="Unity's Input Actions window, with the Player map and its actions" width="100%">
@@ -49,7 +51,7 @@ Start each one on a new branch, as in [Git and releases](08-git-and-releases.md#
 4. In your script, get the action in `Awake`:
 
    ```csharp
-   hornAction = InputSystem.actions.FindAction("Player/Horn", true);
+   hornAction = InputSystem.actions.FindAction("Truck/Horn", true);
    ```
 
 5. Use it in `Update`:
@@ -58,7 +60,7 @@ Start each one on a new branch, as in [Git and releases](08-git-and-releases.md#
    if (hornAction.WasPressedThisFrame()) PlayHorn();
    ```
 
-6. Add the control to the [main README](../README.md).
+6. Add the control to the table in [Driving](16-driving.md#try-it).
 
 Unity turns these actions on when the game starts, so you do not need to enable them yourself.
 

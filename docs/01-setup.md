@@ -35,7 +35,7 @@ A free Unity Personal licence is enough.
 5. In Unity Hub, click **Add** and choose the `NightHaul` folder.
 6. Open the project. The first time is slow, because Unity imports every asset.
 
-There is nothing to play yet. `Assets/Scenes/SampleScene` is Unity's empty default scene.
+There is no game to play yet, but you can [drive the trucks](16-driving.md#try-it).
 
 ## Check that it works
 

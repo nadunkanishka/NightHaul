@@ -2,7 +2,7 @@
 
 [All guides](README.md)
 
-There are four trucks, made in Blender. They are not in Unity yet, and nothing drives.
+There are four trucks, made in Blender. All four are in Unity and [can be driven](16-driving.md).
 
 | | Front | Back |
 |---|---|---|
@@ -48,9 +48,34 @@ In Blender the front of the truck points along -Y.
 
 - They are in the hidden `Hitboxes` collection. Click its eye icon to see them.
 - Each one is convex and has at most 124 triangles. The limit for a Unity convex mesh collider is 255.
-- The front wheels have none, because wheel colliders will carry them.
+- The front wheels have none, because wheel colliders carry them.
 - The rear ones are smaller than the tyres, so that only the wheel colliders touch the road.
 - The dump bed has separate walls and a floor, so cargo can lie in it.
+
+## In Unity
+
+| Front | Back |
+|---|---|
+| <img src="images/unity-trucks.jpg" alt="The four blue trucks side by side in Unity, seen from the front" width="340"> | <img src="images/unity-trucks-back.jpg" alt="The four trucks in Unity from behind" width="340"> |
+
+The models are in `Assets/Models/Trucks`, with one material for each colour. `TruckImport.cs` adds the hit boxes and the six wheel colliders each time Unity imports a truck, so do not add them by hand.
+
+There are no simpler versions for far away yet.
+
+### Export the trucks
+
+Do this after every change to a truck file. It does not change the Blender files.
+
+1. Close Blender, and save your truck first.
+2. Run this in PowerShell, from the project folder:
+
+   ```
+   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Trucks/export.py -- Assets/Models/Trucks (Get-ChildItem Tools/Blender/Trucks/*.blend).FullName
+   ```
+
+3. Open Unity, which imports them again, and [run the tests](07-testing.md).
+
+A new material in Blender needs a material with the same name in `Assets/Models/Trucks`. Without it, the test `ModelIsSetUp` fails.
 
 ## Build a truck again
 
@@ -68,5 +93,6 @@ One script, `build_truck.py`, makes all four trucks. Each file has a copy inside
 5. Make your change. To switch the version, change the `True` or `False` in the `SEMI` and `CREW` lines.
 6. Add `build()` as the last line, then click **Run Script**. It takes a few seconds.
 7. Check the truck and its hit boxes, then save.
+8. [Export it to Unity](#export-the-trucks).
 
 Next: [Game design](04-game-design.md)

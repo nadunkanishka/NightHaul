@@ -50,10 +50,18 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `FirstSceneOpensWithACamera` | The first scene in the build list opens and has a camera |
 | `DriveInto` | A test truck drives at each nature model at 36 km/h. Solid ones stop it, and soft plants do not slow it |
 | `SceneHasEveryModelAndCanBeDriven` | `NatureTest` has all 150 models, and the W key drives the truck |
+| `StandsLevelAndStill` | Each truck stands level at the right height and does not creep |
+| `SpeedsUpSlowlyThenStops` | Each truck takes 8 to 20 seconds to 50 km/h, reaches 80 km/h, drives straight and stops |
+| `BrakesFirstThenReverses` | Holding S brakes, then reverses at 12 km/h |
+| `FullLockTurnsWithoutTipping` | Full steering turns each truck and does not tip it, slow or at top speed |
+| `HandbrakeStopsIt` | The handbrake stops each truck, even at full throttle |
+| `LoadStaysInTheBedOnACarefulDrive` | Six crates stay in the bed of each dump truck |
+| `SceneCanBeDriven` | In `DriveTest`, keys 1 to 4 choose a truck, and W and D drive it |
 
 | EditMode test | Checks |
 |---------------|--------|
 | `All150ModelsAreHere` | No nature model is missing |
-| `ModelIsSetUp` | Each nature model has its material, distance versions, wind data and hit boxes, and stands on the ground |
+| `ModelIsSetUp` | Each nature model has its material, distance versions, wind data and hit boxes, and stands on the ground. Each truck has its materials, hit boxes, wheels and seats, and every part is in its place |
+| `PrefabIsReadyToDrive` | Each truck prefab has its weight and scripts |
 
 Next: [Git and releases](08-git-and-releases.md)
