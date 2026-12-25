@@ -6,6 +6,8 @@ The big choices and why we made them, newest first. Read this before you change 
 
 | Date | Decision | Why |
 |------|----------|-----|
+| 2026-12-25 | All eight trailers came into Unity in step 2, not only the lowboy, egg and log | They share their wheels, legs and hitch, so the other five were little extra work |
+| 2026-12-25 | A hitched trailer and its semi do not collide with each other. The hitch stops the turn at 85 degrees | The Blender check shows that nothing touches up to there, and two colliding vehicles in one joint shake |
 | 2026-12-25 | Step 2 uses the real truck and trailer models, not simple boxes | They were finished early, the driver's view needs a real cab, and boxes would mean tuning the driving twice |
 | 2026-12-25 | One script drives all four trucks, and it does not read the keyboard itself | A fix reaches every truck, and in co-op another player's truck can use the same script. See [Driving](16-driving.md#the-parts) |
 | 2026-12-25 | The front wheels turn less at speed | One key press gives full steering, and at top speed that would tip any truck |

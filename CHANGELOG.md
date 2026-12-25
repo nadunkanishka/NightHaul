@@ -9,7 +9,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 - Four new truck models in a chunky look: a dump truck and a semi, each with 2 seats for single player and 4 for multiplayer. All have full interiors and hit boxes.
 - All four trucks drive, with keyboard or gamepad: automatic gears, brakes that turn into reverse, and a handbrake. Try them on the flat ground of the `DriveTest` scene, with loose crates in the dump trucks.
-- Eight new trailer models for the semi: lowboy, egg, log, box, tank, livestock, flatbed and high-sided. The livestock trailer has a side gate with a ramp for each of its three animals. They are Blender files and not in Unity yet.
+- Eight new trailer models for the semi: lowboy, egg, log, box, tank, livestock, flatbed and high-sided. The livestock trailer has a side gate with a ramp for each of its three animals.
+- Both semis can pull all eight trailers. Back up to one and press H: it locks on, and the support legs fold up. Press H again when you stand still to park it and take another. They stand ready in the `DriveTest` scene.
 - 150 nature models in the same look as the trucks: trees in green, autumn, snow and dead versions, plants, crops, rocks, stumps and logs. The solid ones stop the truck. They are in a test scene, not in the game yet.
 - Nine new loads of cargo: a giant duck, white and brown eggs, milk, six kinds of log, crates, an old tractor, a shaggy cow and bull, a giant gnome and a jack-in-the-box. The eggs come cracked too, the duck can be dented and the box can pop open. They are Blender files and not in Unity yet.
 

@@ -8,8 +8,9 @@
 |--------|---------------|
 | `Assets/Models/Nature` | The 150 [nature models](13-nature-models.md) and their material |
 | `Assets/Models/Trucks` | The four [truck models](03-truck-models.md) and their materials |
-| `Assets/Prefabs/Trucks` | The four trucks, ready to [drive](16-driving.md) |
-| `Assets/Scenes` | `SampleScene`, Unity's default scene, `DriveTest`, a flat ground for the trucks, and `NatureTest`, where you can drive past every nature model |
+| `Assets/Models/Trailers` | The eight [trailer models](14-trailer-models.md), and the materials that only they use |
+| `Assets/Prefabs/Trucks`, `Assets/Prefabs/Trailers` | The four trucks and eight trailers, ready to [drive](16-driving.md) |
+| `Assets/Scenes` | `SampleScene`, Unity's default scene, `DriveTest`, a flat ground with the trucks and trailers, and `NatureTest`, where you can drive past every nature model |
 | `Assets/Scripts` | Game code: the [driving](16-driving.md), and in `Editor` the import setup for the models |
 | `Assets/Tests` | EditMode and PlayMode tests |
 | `Assets/Settings` | URP render settings |
@@ -17,7 +18,8 @@
 | `Packages` | The list of Unity packages |
 | `ProjectSettings` | Unity's settings for the project, and its Unity version |
 | `Tools` | `check_project.py`, the project checks that need no Unity, and `pr.cmd`, which opens a pull request |
-| `Tools/Blender/Trucks` | The four [truck models](03-truck-models.md), as Blender files, and the script that exports them to Unity |
+| `Tools/Blender/Trucks` | The four [truck models](03-truck-models.md), as Blender files |
+| `Tools/Blender/export_vehicles.py` | [Exports](03-truck-models.md#export-the-trucks) the trucks and trailers to Unity |
 | `Tools/Blender/Trailers` | The eight [trailer models](14-trailer-models.md), as Blender files, and the script that checks them |
 | `Tools/Blender/Cargo` | The nine [cargo models](15-cargo-models.md), as Blender files, and the script that checks them |
 | `Tools/Blender/model_checks.py` | What the checks of the trailers and the cargo share |

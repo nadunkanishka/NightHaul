@@ -7,6 +7,7 @@
 | Problem | Cause and fix |
 |---------|---------------|
 | Models or textures are missing, or files are about 1 KB | Git LFS was not on when you cloned. Run `git lfs install`, then `git lfs pull` |
+| Something on wheel colliders, such as a trailer, will not move when it is pulled | Unity holds the wheels of a standing vehicle while none of them has motor torque. Give each a tiny one, as `Trailer.cs` does |
 | The command line says another Unity has the project open | Close the project in Unity, or use another copy of the repo |
 
 ## Blender
@@ -14,7 +15,7 @@
 | Problem | Cause and fix |
 |---------|---------------|
 | New truck or trailer parts have names that end in `.001` | The old model was still in the file. Delete it and purge unused data, as in [Build a truck again](03-truck-models.md#build-a-truck-again) |
-| A truck faces backwards in Unity, or a part such as the tailgate floats away from it | The parts were turned twice, or not at all. Export with `export.py`, not by hand, and keep **Bake Axis Conversion** off in the import settings |
+| A truck faces backwards in Unity, or a part such as the tailgate floats away from it | The parts were turned twice, or not at all. Export with `export_vehicles.py`, not by hand, and keep **Bake Axis Conversion** off in the import settings |
 | The hit boxes do not show | Their collection is hidden. Click the eye icon next to `Hitboxes` in the Outliner |
 
 ## Pipeline
