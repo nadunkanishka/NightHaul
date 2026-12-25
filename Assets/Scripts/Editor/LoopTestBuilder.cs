@@ -51,6 +51,8 @@ namespace NightHaul
             ground.transform.position = Corner;
             ground.AddComponent<Ground>();
             ground.GetComponent<Terrain>().heightmapPixelError = 1; // more, and the rougher ground far away covers the road
+            Physics.SyncTransforms();
+            LoopTestProps.Place(road);
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/LoopTest.unity");
             AssetDatabase.SaveAssets();
         }

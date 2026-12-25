@@ -6,10 +6,11 @@ using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
 
+/// The nature models and the roadside props.
 public class NatureDriveTests
 {
-    const string Folder = "Assets/Models/Nature/";
-    static IEnumerable<string> Models() => Directory.GetFiles(Folder, "*.fbx").Select(Path.GetFileNameWithoutExtension);
+    static IEnumerable<string> Files() => new[] { "Nature", "Roadside" }.SelectMany(f => Directory.GetFiles($"Assets/Models/{f}/", "*.fbx"));
+    static IEnumerable<string> Models() => Files().Select(Path.GetFileNameWithoutExtension);
 
     [SetUp]
     public void StepPhysicsByHand() => Physics.simulationMode = SimulationMode.Script;
@@ -24,8 +25,8 @@ public class NatureDriveTests
         var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
         ground.transform.localScale = new Vector3(200, 1, 200);
         ground.transform.position = new Vector3(0, -0.5f, 0);
-        var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>($"{Folder}{name}.fbx"));
-        model.transform.position = new Vector3(0, 0, 14);
+        var model = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Files().Single(f => Path.GetFileNameWithoutExtension(f) == name)));
+        model.transform.SetPositionAndRotation(new Vector3(0, 0, 14), Quaternion.Euler(0, 180, 0)); // props face the truck
         var truck = new GameObject("Truck").AddComponent<TestTruck>();
         try
         {
@@ -44,8 +45,8 @@ public class NatureDriveTests
             }
             else
             {
-                Assert.IsEmpty(truck.Hits, "a soft plant stopped the truck");
-                Assert.Greater(truck.Body.linearVelocity.z, 10, "a soft plant slowed the truck");
+                Assert.IsEmpty(truck.Hits, "a soft model stopped the truck");
+                Assert.Greater(truck.Body.linearVelocity.z, 10, "a soft model slowed the truck");
             }
         }
         finally

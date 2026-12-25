@@ -104,6 +104,28 @@ public class LoopTests : DrivingTest
         Assert.Greater(LeastUpright, 0.96f, "it nearly rolled over");
     }
 
+    /// Every prop is there, stands on the ground, and leaves the road free. The pieces of the guardrail and the wires meet.
+    [UnityTest]
+    public IEnumerator PropsStandBesideTheRoad()
+    {
+        yield return Open();
+        var props = GameObject.Find("Roadside").transform.Cast<Transform>().ToArray();
+        Assert.AreEqual(18, props.Select(p => p.name).Distinct().Count(), "kinds of props");
+        foreach (var prop in props)
+        {
+            var ground = Physics.RaycastAll(prop.position + Vector3.up * 20, Vector3.down, 40).Where(h => h.collider.GetComponent<Ground>()).Max(h => h.point.y);
+            Assert.That(prop.position.y - ground, Is.InRange(-0.6f, 0.15f), $"{prop.name} at {prop.position}: metres above the ground");
+            foreach (var part in prop.GetComponentsInChildren<Collider>())
+                Assert.Greater(road.Points.Min(p => Vector3.Distance(part.ClosestPoint(p + Vector3.up), p + Vector3.up)), 4.5f, $"{prop.name} at {prop.position}: metres from the middle of the road");
+        }
+        var rails = props.Where(p => p.name.Contains("Guardrail")).ToArray();
+        for (var i = 1; i < rails.Length; i++) Assert.Less(Vector3.Distance(rails[i - 1].Find("End").position, rails[i].position), 0.01f, $"metres between guardrails {i - 1} and {i}");
+        var poles = props.Where(p => p.name.Contains("UtilityPole")).ToArray();
+        foreach (var wires in props.Where(p => p.name.Contains("UtilityWires")))
+            foreach (var end in new[] { wires.position, wires.Find("End").position })
+                Assert.Less(poles.Min(p => Vector3.Distance(p.position, end)), 0.05f, "metres from the wires to the pole");
+    }
+
     [UnityTest]
     public IEnumerator StartsAgainOnTheHillAndInTheMud([Values(Hill - 30, Mud)] int point)
     {

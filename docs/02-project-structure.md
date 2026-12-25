@@ -11,6 +11,7 @@
 | `Assets/Models/Trailers` | The eight [trailer models](14-trailer-models.md), and the materials that only they use |
 | `Assets/Models/Cargo` | The [tractor](15-cargo-models.md#the-tractor), the first load in Unity, and its materials |
 | `Assets/Models/Roads` | The 26 [road tiles](18-road-tiles.md), their materials and pictures |
+| `Assets/Models/Roadside` | The 18 [roadside props](19-roadside-props.md), and the materials that only they use |
 | `Assets/Prefabs/Trucks`, `Assets/Prefabs/Trailers`, `Assets/Prefabs/Cargo` | The four trucks, the eight trailers and the tractor, ready to [drive](16-driving.md) |
 | `Assets/Scenes` | `SampleScene`, Unity's default scene, `DriveTest`, a flat ground with the trucks, the tractor and the trailers, `LoopTest`, the [test road](16-driving.md#the-test-road), and `NatureTest`, where you can drive past every nature model |
 | `Assets/Scripts` | Game code: the [driving](16-driving.md), and in `Editor` the import setup for the models and the script that builds the test road |
