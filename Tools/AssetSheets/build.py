@@ -49,7 +49,11 @@ def describe_road(name):
         title, about = f"{first} to {second.lower()}", f"Goes from {first.lower()} to {second.lower()}. Turned around, it goes back."
     else:
         title = f"{kind}, " + {"Straight": "straight", "Bend15": "15 degree bend", "Bend30": "30 degree bend", "HillStart": "start of a hill", "Hill": "hill", "HillTop": "top of a hill"}[shape]
-        about = "Road tile. Turned around, it is a bend to the left." if "Bend" in shape else "Road tile. Turned around, it goes downhill." if "Hill" in shape else "Road tile."
+        about = "Road tile."
+        if "Bend" in shape:
+            about += " Turned around, it is a bend to the left."
+        elif "Hill" in shape:
+            about += " Turned around, it goes downhill."
     return {"title": title, "about": about, "tasks": ["2.03", "3.11", "22.10"]}
 
 

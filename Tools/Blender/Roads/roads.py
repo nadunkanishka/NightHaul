@@ -112,7 +112,7 @@ def paint():
     gravel = mix(gravel, (0.36, 0.315, 0.265), worn * (0.45 + 0.4 * middle))
     loose = lambda s: 0.55 - 0.5 * rut(s) + 0.3 * smooth(2, 4, s)
     for size, strength in ((0.07, 0.6), (0.15, 0.9)):
-        stone, tone = pebbles(rng, size, (lambda s: loose(s) * (1 if size < 0.1 else 0.4)))
+        stone, tone = pebbles(rng, size, (lambda s, share=1 if size < 0.1 else 0.4: loose(s) * share))
         gravel = mix(gravel, gravel * 0.72, np.clip(stone * 3, 0, 1) * strength * (stone < 0.6))  # a dark line around each stone
         gravel = gravel + (mix(canvas * (0.40, 0.375, 0.35), (0.63, 0.60, 0.555), tone) - gravel) * (smooth(0.35, 0.8, stone) * strength)[..., None]
 
@@ -213,7 +213,7 @@ class Tile:
         depth, ridge, bump = self.form(along)
         side = np.abs(right)
         calm = smooth(0, 2.5, along) * smooth(0, 2.5, self.length - along)
-        a, b, c, d = self.waves
+        a, b, *_ = self.waves
         edge = side + calm * np.where(right > 0, 1, -1) * 0.22 * (np.sin(along * 0.9 + a[0]) + np.sin(along * 2.1 + a[1]) * 0.6)
         z = 0.15 - 0.01 * side - depth * rut(right) + ridge * np.exp(-(((side - 1.62) / 0.28) ** 2)) + ridge * np.exp(-((side / 0.3) ** 2))
         z = z + calm * bump * (np.sin(along * 1.3 + right * 0.8 + b[0]) + np.sin(along * 2.3 - right * 1.4 + b[1]) + np.sin(right * 2.2 + along * 0.5 + b[2])) / 2 * (0.4 + 0.6 * smooth(1.6, 2.6, side))
@@ -249,11 +249,27 @@ class Tile:
             faces = [f[::-1] for f in faces]
         return points, faces, normals, uvs
 
+    def stone(self, size):
+        """The points and faces of one loose stone."""
+        import bmesh
+        ball = bmesh.new()
+        bmesh.ops.create_icosphere(ball, subdivisions=2 if size > 0.09 else 1, radius=1)
+        points = np.array([v.co for v in ball.verts])
+        faces = [tuple(v.index for v in f.verts) for f in ball.faces]
+        ball.free()
+        # flat sides, like the rocks of the nature set
+        for cut in self.rng.normal(size=(5, 3)):
+            cut /= np.linalg.norm(cut)
+            points -= np.outer(np.maximum(points @ cut - self.rng.uniform(0.6, 0.85), 0), cut)
+        points *= size * self.rng.uniform((0.8, 0.8, 0.5), (1.3, 1.1, 0.8))
+        turn = self.rng.uniform(0, 2 * np.pi)
+        points[:, :2] = points[:, :2] @ np.array([[math.cos(turn), -math.sin(turn)], [math.sin(turn), math.cos(turn)]])
+        return points, faces
+
     def stones(self):
         """Loose stones, most of them along the edges. They are only to look at: wheels go through them."""
-        import bmesh
         parts, at = ([], [], [], []), 0
-        for i in range(70):
+        for _ in range(70):
             along = self.rng.uniform(0.4, self.length - 0.4)
             kind = self.start if along < self.length / 2 else self.end
             at_edge = self.rng.random() < 0.8
@@ -261,18 +277,7 @@ class Tile:
             right = self.rng.choice((-1, 1)) * (self.rng.normal(4.25, 0.35) if at_edge else self.rng.uniform(1.8, 3.6))
             if self.rng.random() < FEWER_STONES[kind] or kind == "Asphalt" and not at_edge:
                 continue
-            ball = bmesh.new()
-            bmesh.ops.create_icosphere(ball, subdivisions=2 if size > 0.09 else 1, radius=1)
-            points = np.array([v.co for v in ball.verts])
-            faces = [tuple(v.index for v in f.verts) for f in ball.faces]
-            ball.free()
-            # flat sides, like the rocks of the nature set
-            for cut in self.rng.normal(size=(5, 3)):
-                cut /= np.linalg.norm(cut)
-                points -= np.outer(np.maximum(points @ cut - self.rng.uniform(0.6, 0.85), 0), cut)
-            points *= size * self.rng.uniform((0.8, 0.8, 0.5), (1.3, 1.1, 0.8))
-            turn = self.rng.uniform(0, 2 * np.pi)
-            points[:, :2] = points[:, :2] @ np.array([[math.cos(turn), -math.sin(turn)], [math.sin(turn), math.cos(turn)]])
+            points, faces = self.stone(size)
             points += self.place(along, right, self.height(np.array(along), np.array(right)) + size * 0.2)
             shade = (self.rng.integers(8) + 0.5) / 8
             for part, new in zip(parts, (points, [tuple(k + at for k in f) for f in faces], [None] * len(points), [(0.1 / (2 * HALF), shade)] * len(points))):
