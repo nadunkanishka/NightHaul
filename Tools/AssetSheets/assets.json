@@ -3,6 +3,7 @@
   "tasks": {
     "2.01": {"task": "Make the semi cab drive with 6 WheelColliders", "status": "Done"},
     "2.02": {"task": "Hitch a trailer with a configurable joint", "status": "Done"},
+    "2.03": {"task": "Build a looping test road with a hill and mud", "status": "Done"},
     "2.04": {"task": "Hitch, park and swap trailers", "status": "Done"},
     "2.07": {"task": "Make the dump truck drive", "status": "Done"},
     "3.01": {"task": "Truck cab", "status": "In progress"},
@@ -14,6 +15,7 @@
     "3.08": {"task": "Log trailer", "status": "Done"},
     "3.09": {"task": "Trees and plants", "status": "Done"},
     "3.10": {"task": "Rocks, stumps and logs", "status": "Done"},
+    "3.11": {"task": "Road tiles", "status": "Done"},
     "3.13": {"task": "Bring the four trucks into Unity", "status": "In progress"},
     "3.14": {"task": "Bring the lowboy, egg and log trailers into Unity", "status": "In progress"},
     "3.15": {"task": "Check the driving models in Unity", "status": "Not started"},
@@ -40,7 +42,8 @@
     "23.03": {"task": "Old tractor: rolls off if its straps come loose", "status": "Not started"},
     "23.04": {"task": "Livestock: panics when something is near", "status": "Not started"},
     "23.05": {"task": "Garden gnome: moves when nobody watches it", "status": "Not started"},
-    "23.06": {"task": "Jack-in-the-box: bumps wind it up until it pops", "status": "Not started"}
+    "23.06": {"task": "Jack-in-the-box: bumps wind it up until it pops", "status": "Not started"},
+    "22.10": {"task": "Road variations", "status": "Not started"}
   },
   "assets": {
     "Truck_Dump_2Seat": {"title": "Dump truck, 2 seats", "about": "Blue dump truck for single player, with a full cab interior. The bed and tailgate are separate parts.", "tasks": ["2.07", "3.01", "3.02", "3.13", "3.15", "9.07"]},

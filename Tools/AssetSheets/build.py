@@ -15,8 +15,9 @@ import pymupdf
 HERE = os.path.dirname(os.path.abspath(__file__))
 PICTURES = os.path.join(HERE, "build")
 OUT = "docs/asset-sheets"
-SHEETS = {"Vehicles": ("Trucks", "Trailers"), "Props": ("Cargo",), "Nature": ("Nature",)}
-FOLDERS = {"Truck": "Trucks", "Trailer": "Trailers", "Cargo": "Cargo"}
+SHEETS = {"Vehicles": ("Trucks", "Trailers"), "Props": ("Cargo",), "Nature": ("Nature",), "Roads": ("Roads",)}
+FOLDERS = {"Truck": "Trucks", "Trailer": "Trailers", "Cargo": "Cargo", "Road": "Roads"}
+SCRIPTS = {"Nature": "nature.py", "Roads": "roads.py"}  # these make the Blender files, which are not in Git. Their models have no prefab
 NATURE = {
     "BirchTree": "Birch tree", "Bush": "Bush", "BushBerries": "Berry bush", "Cactus": "Cactus", "CactusFlower": "Flowering cactus",
     "CactusFlowers": "Flowering cactus", "CommonTree": "Common tree", "Corn": "Corn", "Flowers": "Flowers", "Grass": "Grass",
@@ -39,6 +40,17 @@ def describe_nature(name):
     title = NATURE[kind] + (f" {number}" if number else "") + (f", {version.replace('_', ', ').lower()}" if version else "")
     tasks = ["3.10"] if kind in DEAD_WOOD_AND_ROCKS else ["3.09", "16.05"]
     return {"title": title, "about": "Part of the set of nature models.", "tasks": tasks}
+
+
+def describe_road(name):
+    kind, _, shape = name.removeprefix("Road_").partition("_")
+    if not shape:
+        first, second = kind.split("To")
+        title, about = f"{first} to {second.lower()}", f"Goes from {first.lower()} to {second.lower()}. Turned around, it goes back."
+    else:
+        title = f"{kind}, " + {"Straight": "straight", "Bend15": "15 degree bend", "Bend30": "30 degree bend", "HillStart": "start of a hill", "Hill": "hill", "HillTop": "top of a hill"}[shape]
+        about = "Road tile. Turned around, it is a bend to the left." if "Bend" in shape else "Road tile. Turned around, it goes downhill." if "Hill" in shape else "Road tile."
+    return {"title": title, "about": about, "tasks": ["2.03", "3.11", "22.10"]}
 
 
 def git_dates():
@@ -79,14 +91,14 @@ def status_rows(facts, folder, model, prefab, used):
         ("Hit boxes", *boxes),
         ("Distance versions", *yes(versions, f", {len(versions)} ({', '.join(f'{v:,}' for v in versions)} triangles)")),
         ("In Unity", *yes(os.path.exists(model))),
-        *([("Unity prefab", *yes(os.path.exists(prefab)))] if folder != "Nature" else []),  # nature models go into a scene as they are
+        *([("Unity prefab", *yes(os.path.exists(prefab)))] if folder not in SCRIPTS else []),
         ("In a test scene", *yes(tests, ", " + ", ".join(tests))),
         ("In a game scene", *yes(game, ", " + ", ".join(game))),
     ]
 
 
 def fact_rows(facts, info):
-    parts = [re.sub(r"^SM_(Cargo_|Trailer_|Truck_|Semi_)?", "", p) for p in facts["parts"]]
+    parts = [re.sub(r"^SM_(Cargo_|Trailer_|Truck_|Semi_|Road_)?", "", p) for p in facts["parts"]]
     rows = [
         ("Width x length x height", " x ".join(f"{x:.2f}" for x in facts["size"]) + " m"),
         ("Triangles / points", f"{facts['triangles']:,} / {facts['points']:,}"),
@@ -101,8 +113,8 @@ def fact_rows(facts, info):
 
 
 def file_rows(facts, folder, model, prefab, dates):
-    if folder == "Nature":
-        source, blend = model, "Not in Git. Tools/Blender/Nature/nature.py makes it"
+    if folder in SCRIPTS:
+        source, blend = model, f"Not in Git. Tools/Blender/{folder}/{SCRIPTS[folder]} makes it"
     else:
         source = blend = f"Tools/Blender/{folder}/{facts['file']}"
     rows = [("Blender file", blend)] + [("Unity model", model)] * os.path.exists(model) + [("Unity prefab", prefab)] * os.path.exists(prefab)
@@ -171,9 +183,9 @@ def main():
             facts = json.load(f)
         name = facts["name"]
         folder = FOLDERS.get(name.split("_")[0], "Nature")
-        if folder != "Nature" and name not in book["assets"]:
+        if folder not in SCRIPTS and name not in book["assets"]:
             sys.exit(f"{name} is not in assets.json")
-        assets.setdefault(folder, []).append((facts, book["assets"].get(name) or describe_nature(name)))
+        assets.setdefault(folder, []).append((facts, book["assets"].get(name) or (describe_road if folder == "Roads" else describe_nature)(name)))
     drawn = {facts["name"] for group in assets.values() for facts, _ in group}
     missing = sorted(set(book["assets"]) - drawn) + [f for s in SHEETS.values() for f in s if f not in assets]
     if missing:
