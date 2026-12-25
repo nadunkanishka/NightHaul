@@ -11,6 +11,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 - The old tractor can be driven. It has a new, more detailed model with gauges, mirrors, lights and levers. Press 5 in the `DriveTest` or `LoopTest` scene.
 - The ramps of the lowboy open and close with G. Drive the tractor up them and park it on the low deck.
 - Each road surface has its own grip: carpet the most, then gravel, dirt and mud. On dirt the semi spins its wheels and slides a little in bends.
+- The duck, the eggs, the milk and the six logs are in Unity, with their weights and hit boxes. They stand still on their trailers. The duck can show its dents. They are not in a scene yet.
 - 18 roadside props in the look of the trucks: guardrails that snap together, eight signs, reflector posts, and utility poles with wires. They stand along the `LoopTest` road. The posts let a truck through, and the rest is solid.
 
 ### Changed

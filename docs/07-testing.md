@@ -63,6 +63,8 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `RampsWaitForWhatIsInTheirWay` | The ramps do not come down on the tractor |
 | `SemiWaitsUntilTheRampsAreUp` | A semi opens the ramps of its trailer, and does not drive off with them down |
 | `SceneTractorCanBeLoaded` | In `DriveTest` and in the yard of `LoopTest`, 5, G and W put the tractor on the lowboy |
+| `DuckStandsOnTheLowboy`, `MilkStandsOnTheLowboy`, `EggsLieInTheirNests` | Each load stands still on its parked trailer: the duck, the carton with the bottle behind it, and all eight eggs |
+| `LogStaysBetweenThePosts` | One log of each kind stays on the log trailer |
 | `ParkedTrailerStandsStill` | Each trailer stands level on its legs and wheels and does not creep |
 | `HitchesAndPulls` | Both semis back up to each of the eight trailers, hitch it, pull it, turn both ways and stop, and the pin stays in the hitch |
 | `FullLockDoesNotTipIt` | Full steering tips no empty trailer, slow or at top speed, on gravel or on carpet road |
@@ -93,6 +95,9 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `MirrorTurnsThePictureAround` | The mirrors of each truck and the tractor show left and right the way a real mirror does |
 | `ModelIsSetUp` | Each nature model has its material, distance versions, wind data and hit boxes, and stands on the ground. Each truck and trailer has its materials, hit boxes, wheels and seats, and every part is in its place |
 | `TractorIsSetUp` | The same for the tractor |
+| `LoadIsSetUp` | The duck, the eggs, the milk and the logs have their materials, hit boxes, size and weight |
+| `CrackedEggHasThreeLooseParts` | Both shells and the yolk are separate, each with its own hit box |
+| `DuckCanBeDented` | The dents of the duck came along from Blender |
 | `PrefabIsReadyToDrive`, `PrefabIsReadyToPull` | Each truck and trailer prefab has its weight and scripts |
 | `RampReachesTheGround`, `BoxDoorOpensBackwards` | The ramps, gates and doors of the trailers are on the right hinges |
 

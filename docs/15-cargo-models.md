@@ -2,7 +2,7 @@
 
 [All guides](README.md)
 
-There are nine loads here, made in Blender. Each one fits its [trailer](14-trailer-models.md), and both semis can turn with it. Only the [tractor](#the-tractor) is in Unity so far. The fuel has no model of its own, because it is inside the tank trailer.
+There are nine loads here, made in Blender. Each one fits its [trailer](14-trailer-models.md), and both semis can turn with it. The duck, the eggs, the milk, the logs and the [tractor](#the-tractor) are [in Unity](#in-unity). The crates, the livestock, the gnome and the jack-in-the-box are still only in Blender. The fuel has no model of its own, because it is inside the tank trailer.
 
 <img src="images/cargo-on-lowboy.jpg" alt="The blue semi pulling the giant duck on the lowboy" width="100%">
 
@@ -84,7 +84,39 @@ It is a load like the others, but it can also be driven, so it gets onto the low
 - The rear wheels have hit boxes that are smaller than the tyres, so that only the wheel colliders touch the ground.
 - The mirrors have no hit boxes. Nor does the rear edge of the fenders, so that it does not scrape on a ramp.
 
-In Unity the model and its own two materials are in `Assets/Models/Cargo`, and the prefab is in `Assets/Prefabs/Cargo`. It uses the other materials of the trucks. After a change to the Blender file, [export it](03-truck-models.md#export-the-trucks) with `-- Cargo_Tractor` at the end.
+In Unity the model and its own two materials are in `Assets/Models/Cargo`, and the prefab is in `Assets/Prefabs/Cargo`. It uses the other materials of the trucks. After a change to the Blender file, [export it](#in-unity).
+
+## In Unity
+
+| Front | Back |
+|---|---|
+| <img src="images/unity-cargo.jpg" alt="Six logs, a dented and a new duck, the milk and the eggs in Unity, seen from the front" width="440"> | <img src="images/unity-cargo-back.jpg" alt="The same loads from behind. The duck on the right has dents in its head" width="440"> |
+
+Each load is a model of its own in `Assets/Models/Cargo`, with one material for each colour. `TruckImport.cs` adds the hit boxes each time Unity imports a load, so do not add them by hand.
+
+The prefabs in `Assets/Prefabs/Cargo` are the models with a weight. The weights are a first guess, until the cargo is tuned in step 5 of the [roadmap](05-roadmap.md):
+
+| Prefab | Weight |
+|--------|--------|
+| `Cargo_Duck` | 4,000 kg |
+| `Cargo_MilkCarton` | 3,000 kg |
+| `Cargo_Tractor` | 2,500 kg |
+| `Cargo_MilkBottle` | 1,000 kg |
+| `Cargo_LogPine`, `Birch`, `Oak`, `Dead`, `Mossy`, `Peeled` | 500 kg each |
+| `Cargo_EggWhite`, `Cargo_EggBrown` | 200 kg each |
+
+- Put a load on the `Mount_...` point of its trailer. The carton goes 0.80 m in front of `Mount_Load`, and the bottle 0.98 m behind it.
+- To dent the duck, set the blend shape `Dented` of its Skinned Mesh Renderer. 0 is new, 100 is fully dented. The hit boxes keep their shape.
+- The cracked eggs have no prefab yet, only a model with three loose parts.
+- The full stack of logs is only in the Blender file.
+
+After a change to a Blender file, close Blender and run this from the project folder, with the names of the files you changed:
+
+```
+& "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/export_vehicles.py -- Cargo_Duck Cargo_Egg
+```
+
+To bring another load into Unity, add it to `CARGO` in that script, and its new materials to `Assets/Models/Cargo` before you export.
 
 ## Check the cargo
 
