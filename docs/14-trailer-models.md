@@ -84,7 +84,7 @@ The models are in `Assets/Models/Trailers`. They use the materials of the trucks
 
 After a change, [export them](03-truck-models.md#export-the-trucks) with the same command as the trucks.
 
-The [ramps of the lowboy open](16-driving.md#load-the-tractor) with a key. The doors and gates are on their hinges, but no control opens them yet. The side panels and straps do not come off yet. There are no simpler versions for far away yet.
+The [ramps of the lowboy open](16-driving.md#load-the-tractor) with a key. The doors and gates are on their hinges, but no control opens them yet. The side panels and straps do not come off yet. They have [lighter versions for far away](03-truck-models.md#lighter-versions-for-far-away), like the trucks.
 
 ## Check the trailers
 

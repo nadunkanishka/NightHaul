@@ -93,7 +93,7 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `All18PropsAreHere` | No roadside prop is missing |
 | `PropIsSetUp` | Each roadside prop has its materials, distance versions and hit boxes, and its `End` is in the right place |
 | `MirrorTurnsThePictureAround` | The mirrors of each truck and the tractor show left and right the way a real mirror does |
-| `ModelIsSetUp` | Each nature model has its material, distance versions, wind data and hit boxes, and stands on the ground. Each truck and trailer has its materials, hit boxes, wheels and seats, and every part is in its place |
+| `ModelIsSetUp` | Each nature model has its material, distance versions, wind data and hit boxes, and stands on the ground. Each truck and trailer has its materials, distance versions, hit boxes, wheels and seats, and every part is in its place |
 | `TractorIsSetUp` | The same for the tractor |
 | `LoadIsSetUp` | The duck, the eggs, the milk and the logs have their materials, hit boxes, size and weight |
 | `CrackedEggHasThreeLooseParts` | Both shells and the yolk are separate, each with its own hit box |

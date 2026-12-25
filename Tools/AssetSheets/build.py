@@ -86,6 +86,11 @@ def status_rows(facts, folder, model, prefab, used):
     tests = [s for s in used if s.endswith("Test")]
     game = [s for s in used if s not in tests]
     versions = facts["distance_versions"]
+    distance = yes(versions, f", {len(versions)} ({', '.join(f'{v:,}' for v in versions)} triangles)")
+    if os.path.exists(model + ".meta"):
+        with open(model + ".meta", encoding="utf-8") as f:
+            if "generateMeshLods: 1" in f.read():
+                distance = yes(True, ", made by Unity for each part")
     if facts["hit_boxes"]:
         boxes = yes(True, f", {facts['hit_boxes']} ({facts['hit_box_triangles']:,} triangles)")
     else:
@@ -93,7 +98,7 @@ def status_rows(facts, folder, model, prefab, used):
     return [
         ("Model in Blender", *yes(True)),
         ("Hit boxes", *boxes),
-        ("Distance versions", *yes(versions, f", {len(versions)} ({', '.join(f'{v:,}' for v in versions)} triangles)")),
+        ("Distance versions", *distance),
         ("In Unity", *yes(os.path.exists(model))),
         *([("Unity prefab", *yes(os.path.exists(prefab)))] if folder not in SCRIPTS else []),
         ("In a test scene", *yes(tests, ", " + ", ".join(tests))),

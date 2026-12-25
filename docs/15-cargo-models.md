@@ -45,7 +45,7 @@ The files are in `Tools/Blender/Cargo`. Sizes are in metres.
 | | `JackOpen` | 2.08 | 2.36 | 3.59 | 115,486 | Lowboy |
 
 > [!IMPORTANT]
-> The jack-in-the-box and the animals are heavy. They need simpler versions for a distance when they go into Unity.
+> The jack-in-the-box and the animals are heavy. Unity makes [lighter versions for far away](03-truck-models.md#lighter-versions-for-far-away) when they go in. Check how they look.
 
 ## What is in a file
 
@@ -92,7 +92,7 @@ In Unity the model and its own two materials are in `Assets/Models/Cargo`, and t
 |---|---|
 | <img src="images/unity-cargo.jpg" alt="Six logs, a dented and a new duck, the milk and the eggs in Unity, seen from the front" width="440"> | <img src="images/unity-cargo-back.jpg" alt="The same loads from behind. The duck on the right has dents in its head" width="440"> |
 
-Each load is a model of its own in `Assets/Models/Cargo`, with one material for each colour. `TruckImport.cs` adds the hit boxes each time Unity imports a load, so do not add them by hand.
+Each load is a model of its own in `Assets/Models/Cargo`, with one material for each colour. `TruckImport.cs` adds the hit boxes each time Unity imports a load, so do not add them by hand. It also gives them [lighter versions for far away](03-truck-models.md#lighter-versions-for-far-away).
 
 The prefabs in `Assets/Prefabs/Cargo` are the models with a weight. The weights are a first guess, until the cargo is tuned in step 5 of the [roadmap](05-roadmap.md):
 

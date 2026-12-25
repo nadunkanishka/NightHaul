@@ -16,6 +16,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ### Changed
 
+- Trucks, trailers and loads get simpler as they get farther away, so the game stays fast. The lamps stay complete.
 - The ramps of the lowboy are longer and less steep.
 - The `LoopTest` road is built from the new tiles. The loop has a new shape, 1.3 km long, and goes over all four surfaces.
 

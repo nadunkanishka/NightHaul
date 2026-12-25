@@ -60,7 +60,23 @@ In Blender the front of the truck points along -Y.
 
 The models are in `Assets/Models/Trucks`, with one material for each colour. `TruckImport.cs` adds the hit boxes and the wheel colliders each time Unity imports a truck, so do not add them by hand. It also lays out the glass of the mirrors, so that they can show a [picture of what is behind](16-driving.md#the-drivers-view).
 
-There are no simpler versions for far away yet.
+### Lighter versions for far away
+
+Unity makes them itself when it imports a model. `TruckImport.cs` turns this on (**Generate Mesh LODs**) for the trucks, the trailers and the loads.
+
+- **Each part has its own versions,** so wheels, mirrors and gates still move. Every version has about half the triangles of the one before it.
+- **A part changes to a lighter version as it gets smaller on the screen.** **Mesh LOD Threshold** in **Edit > Project Settings > Quality** says how soon. It is 4 at both quality levels. A higher number is faster, but the parts change sooner. At 8, some marks on the dashboard were already missing from the driver's seat.
+- **Lamps keep all their triangles.** The lighter versions lost whole lamps, and at night the lamps are what you see from far away.
+- **Two trailer bodies lose their UV map,** the lowboy and the livestock trailer, because its seams stopped Unity from making lighter versions. The glass loses it too. They use plain colours, so nothing looks different. Do not put a picture on these parts.
+
+Measured with the four trucks and the lowboy, egg and log trailers side by side, at 1920 x 1080. The numbers include the shadows:
+
+| Distance | Triangles before | Triangles now |
+|---|---|---|
+| 15 m | 3.4 million | 3.0 million |
+| 30 m | 2.8 million | 1.9 million |
+| 60 m | 1.5 million | 0.8 million |
+| 250 m | 1.5 million | 0.5 million |
 
 ### Export the trucks
 
