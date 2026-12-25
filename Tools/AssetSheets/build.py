@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PICTURES = os.path.join(HERE, "build")
 OUT = "docs/asset-sheets"
 SHEETS = {"Vehicles": ("Trucks", "Trailers"), "Props": ("Cargo",), "Nature": ("Nature",), "Roads": ("Roads",)}
-FOLDERS = {"Truck": "Trucks", "Trailer": "Trailers", "Cargo": "Cargo", "Road": "Roads"}
+FOLDERS = {"Truck": "Trucks", "Tractor": "Trucks", "Trailer": "Trailers", "Cargo": "Cargo", "Road": "Roads"}
 SCRIPTS = {"Nature": "nature.py", "Roads": "roads.py"}  # these make the Blender files, which are not in Git. Their models have no prefab
 NATURE = {
     "BirchTree": "Birch tree", "Bush": "Bush", "BushBerries": "Berry bush", "Cactus": "Cactus", "CactusFlower": "Flowering cactus",
