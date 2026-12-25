@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -6,23 +7,25 @@ using UnityEngine;
 
 namespace NightHaul
 {
-    /// Builds the LoopTest scene: the trucks and trailers of DriveTest in a yard, beside a road that loops over a hill and through mud.
+    /// Builds the LoopTest scene: the trucks and trailers of DriveTest in a yard, beside a loop of road tiles that goes over a hill and through mud.
     /// It makes the whole scene again, so changes made by hand in Unity are lost.
     static class LoopTestBuilder
     {
-        // The road goes through these points, in metres
-        static readonly Vector2[] Bends =
-        {
-            new(0, 0), new(0, 88), new(0, 175), new(35, 244), new(106, 269), new(175, 238), new(200, 175), new(256, 131), new(312, 75),
-            new(319, 0), new(312, -75), new(269, -138), new(200, -144), new(144, -106), new(88, -125), new(31, -131), new(2, -81),
-        };
-        const float Spacing = 2;                                      // metres between the points of the road
-        const float HalfWidth = 4.5f;
-        const float HillMiddle = 630, HillReach = 170, HillTop = 12;  // metres along the road, and up
-        const float MudStart = 1035, MudEnd = 1070;
+        // The tiles in driving order. "*2" is two of them, and "-" is a tile turned around: a bend to the left, a hill down, or gravel after mud.
+        // The last tile must end where the first one starts
+        const string Tiles =
+            "Asphalt_Straight*3 Asphalt_Bend30*2 Asphalt_Straight Asphalt_Bend30 -Asphalt_Bend30 AsphaltToGravel " +
+            "Gravel_Bend30*2 -Gravel_Bend15*2 Gravel_Bend30 " +
+            "Gravel_HillStart Gravel_Hill*5 Gravel_HillTop Gravel_Bend30*2 -Gravel_HillTop -Gravel_Hill*5 -Gravel_HillStart " +
+            "Gravel_Bend15 -Gravel_Bend15 Gravel_Straight GravelToDirt " +
+            "Dirt_Straight Dirt_Bend30*2 Dirt_Straight Dirt_Bend30*2 Dirt_Straight*4 -Dirt_Bend15*2 -Dirt_Bend30 Dirt_Straight Dirt_Bend30*2 Dirt_Straight*3 Dirt_Bend30*2 " +
+            "DirtToMud Mud_Straight*2 -GravelToMud Gravel_Bend15 -Gravel_Bend15 -AsphaltToGravel Asphalt_Straight*2";
+        const int PointsPerTile = 10;                                 // of the middle line, about 2 metres apart
+        const float TileTop = 0.15f;                                  // metres from the ground up to the middle of a tile
+        const float EdgeFrom = 4.2f, EdgeTo = 5.2f;                   // metres from the middle, where the ground comes up to the edge of a tile
         const float YardTurn = 90, YardX = -40;                       // where the middle of DriveTest goes
-        static readonly Rect Yard = new(-74, -30, 74, 60);
-        static readonly Vector3 Corner = new(-130, -10, -220);        // of the terrain
+        static readonly Rect Yard = new(-74, -30, 68, 60);
+        static readonly Vector3 Corner = new(-130, -10, -358);        // of the terrain
         const float Size = 560, Height = 60;
         const int Cells = 512;
         const string Folder = "Assets/Terrain";
@@ -39,39 +42,57 @@ namespace NightHaul
                     thing.transform.SetPositionAndRotation(turn * thing.transform.position + Vector3.right * YardX, turn * thing.transform.rotation);
             }
 
-            var points = MakeRoad();
-            new GameObject("Road").AddComponent<Road>().Points = points;
+            var road = new GameObject("Road").AddComponent<Road>();
+            var points = road.Points = LayTiles(road.transform);
             Directory.CreateDirectory(Folder);
             var data = MakeTerrain(points);
             var ground = Terrain.CreateTerrainGameObject(data);
             ground.name = "Terrain";
             ground.transform.position = Corner;
-            ground.AddComponent<Mud>();
+            ground.AddComponent<Ground>();
+            ground.GetComponent<Terrain>().heightmapPixelError = 1; // more, and the rougher ground far away covers the road
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/LoopTest.unity");
             AssetDatabase.SaveAssets();
         }
 
-        static Vector3[] MakeRoad()
+        /// Lays the tiles end to end. Returns the middle line of the road.
+        static Vector3[] LayTiles(Transform road)
         {
-            // A smooth curve through the bends, cut into even steps
-            const int cuts = 200;
-            var curve = Enumerable.Range(0, Bends.Length * cuts + 1).Select(i => Curve(i / cuts, i % cuts / (float)cuts)).ToArray();
-            var along = new float[curve.Length];
-            for (var i = 1; i < curve.Length; i++) along[i] = along[i - 1] + Vector2.Distance(curve[i - 1], curve[i]);
-            var length = along[^1];
-            var count = Mathf.RoundToInt(length / Spacing);
-            return Enumerable.Range(0, count).Select(i =>
+            var points = new List<Vector3>();
+            var next = Matrix4x4.identity;
+            var around = Matrix4x4.Rotate(Quaternion.Euler(0, 180, 0));
+            foreach (var word in Tiles.Split(' '))
             {
-                var place = curve[System.Array.FindIndex(along, a => a >= i * length / count)];
-                var fromHill = Mathf.Min(1, Mathf.Abs(i * length / count - HillMiddle) / HillReach);
-                return new Vector3(place.x, HillTop * (1 + Mathf.Cos(fromHill * Mathf.PI)) / 2, place.y);
-            }).ToArray();
+                var parts = word.TrimStart('-').Split('*');
+                var turned = word.StartsWith("-");
+                var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Models/Roads/Road_{parts[0]}.fbx");
+                for (var i = 0; i < (parts.Length > 1 ? int.Parse(parts[1]) : 1); i++)
+                {
+                    var tile = ((GameObject)PrefabUtility.InstantiatePrefab(model, road)).transform;
+                    var end = tile.Find("End").localToWorldMatrix;
+                    var place = turned ? next * around * end.inverse : next;
+                    tile.SetPositionAndRotation(place.GetPosition(), place.rotation);
+                    next = turned ? place * around : place * end;
+                    Physics.SyncTransforms();
+                    var line = Enumerable.Range(0, PointsPerTile).Select(p => (float)p / PointsPerTile).Select(t => OnTile(tile, end, turned ? 1 - t : t));
+                    points.AddRange(line);
+                }
+            }
+            if (next.GetPosition().magnitude > 0.01f || Quaternion.Angle(next.rotation, Quaternion.identity) > 0.1f)
+                Debug.LogError($"The loop does not close. The last tile ends at {next.GetPosition()}, turned {next.rotation.eulerAngles.y:0} degrees");
+            return points.ToArray();
         }
 
-        static Vector2 Curve(int bend, float t)
+        /// The middle of a tile, from 0 at its start to 1 at its end.
+        static Vector3 OnTile(Transform tile, Matrix4x4 end, float t)
         {
-            Vector2 P(int i) => Bends[(bend + i + Bends.Length) % Bends.Length];
-            return 0.5f * (2 * P(0) + (P(1) - P(-1)) * t + (2 * P(-1) - 5 * P(0) + 4 * P(1) - P(2)) * (t * t) + (3 * P(0) - P(-1) - 3 * P(1) + P(2)) * (t * t * t));
+            var bend = Mathf.DeltaAngle(0, end.rotation.eulerAngles.y) * Mathf.Deg2Rad;
+            var to = end.GetPosition();
+            var radius = bend == 0 ? 0 : new Vector2(to.x, to.z).magnitude / 2 / Mathf.Sin(bend / 2);
+            var place = Mathf.Abs(bend) < 0.01f ? new Vector3(0, 0, to.z * t) : new Vector3(radius * (1 - Mathf.Cos(bend * t)), 0, radius * Mathf.Sin(bend * t));
+            place.z = Mathf.Clamp(place.z, 0.001f, to.z - 0.001f); // a ray exactly at the edge can miss
+            tile.GetComponentInChildren<MeshCollider>().Raycast(new Ray(tile.TransformPoint(place + Vector3.up * 10), Vector3.down), out var hit, 20);
+            return hit.point;
         }
 
         static TerrainData MakeTerrain(Vector3[] road)
@@ -89,22 +110,26 @@ namespace NightHaul
 
             // Every place takes its height from the road and the yard: the closer they are, the more they count
             var yard = from x in Enumerable.Range(0, (int)Yard.width / 3) from z in Enumerable.Range(0, (int)Yard.height / 3) select new Vector3(Yard.xMin + x * 3, 0, Yard.yMin + z * 3);
-            var known = road.Concat(yard).ToArray();
+            var known = road.Select(p => p + Vector3.down * TileTop).Concat(yard).ToArray();
+            var tiles = road.Length;
             var heights = new float[Cells + 1, Cells + 1];
             for (var row = 0; row <= Cells; row++)
                 for (var column = 0; column <= Cells; column++)
                 {
                     var (x, z) = (Corner.x + column * Size / Cells, Corner.z + row * Size / Cells);
-                    float sum = 0, total = 0, nearest = float.MaxValue;
-                    foreach (var p in known)
+                    float sum = 0, total = 0, nearest = float.MaxValue, toRoad = float.MaxValue;
+                    for (var i = 0; i < known.Length; i++)
                     {
+                        var p = known[i];
                         var squared = (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z);
                         var weight = 1 / ((squared + 1) * (squared + 1));
                         (sum, total, nearest) = (sum + p.y * weight, total + weight, Mathf.Min(nearest, squared));
+                        if (i < tiles) toRoad = Mathf.Min(toRoad, squared);
                     }
                     var bumps = (Mathf.PerlinNoise(x / 45 + 100, z / 45 + 100) - 0.35f) * 7 * Fade(8, 45, Mathf.Sqrt(nearest));
                     var fromEdge = Mathf.Min(Mathf.Min(column, row), Mathf.Min(Cells - column, Cells - row)) * Size / Cells;
-                    heights[row, column] = (sum / total + bumps + 14 * (1 - Fade(0, 45, fromEdge)) - Corner.y) / Height; // a rim, so nobody drives off the edge
+                    var under = 0.25f * (1 - Fade(EdgeFrom, EdgeTo, Mathf.Sqrt(toRoad))); // keeps the ground below the tiles
+                    heights[row, column] = (sum / total + bumps - under + 14 * (1 - Fade(0, 45, fromEdge)) - Corner.y) / Height; // a rim, so nobody drives off the edge
                 }
             data.SetHeights(0, 0, heights);
 
@@ -113,18 +138,9 @@ namespace NightHaul
                 for (var column = 0; column < Cells; column++)
                 {
                     var place = new Vector2(Corner.x + (column + 0.5f) * Size / Cells, Corner.z + (row + 0.5f) * Size / Cells);
-                    var (closest, squared) = (0, float.MaxValue);
-                    for (var i = 0; i < road.Length; i++)
-                    {
-                        var s = (new Vector2(road[i].x, road[i].z) - place).sqrMagnitude;
-                        if (s < squared) (closest, squared) = (i, s);
-                    }
-                    var fromRoad = Mathf.Sqrt(squared);
                     var inYard = new Vector2(Mathf.Clamp(place.x, Yard.xMin, Yard.xMax), Mathf.Clamp(place.y, Yard.yMin, Yard.yMax));
-                    var gravel = 1 - Fade(HalfWidth - 0.5f, HalfWidth + 0.5f, Mathf.Min(fromRoad, Vector2.Distance(place, inYard) + HalfWidth - 0.5f));
-                    var along = closest * Spacing;
-                    var mud = Fade(MudStart, MudStart + 4, along) * (1 - Fade(MudEnd - 4, MudEnd, along)) * (1 - Fade(HalfWidth, HalfWidth + 2, fromRoad));
-                    (paint[row, column, 0], paint[row, column, 1], paint[row, column, 2]) = ((1 - gravel) * (1 - mud), gravel * (1 - mud), mud);
+                    var gravel = 1 - Fade(0, 1, Vector2.Distance(place, inYard));
+                    (paint[row, column, 0], paint[row, column, 1]) = (1 - gravel, gravel); // the layer "Mud" is there to paint with by hand
                 }
             data.SetAlphamaps(0, 0, paint);
             EditorUtility.SetDirty(data);

@@ -76,6 +76,36 @@ public class TruckDriveTests : DrivingTest
         Assert.Greater(Mathf.Min(upright, LeastUpright), 0.95f, "it leans too far");
     }
 
+    /// Carpet road grips best, then gravel, then dirt, then mud: a semi stops sooner, slides less in a bend, and does not spin its wheels.
+    [Test]
+    public void EachSurfaceGripsDifferently()
+    {
+        var results = new[] { "Asphalt", "Gravel", "Dirt", "Mud" }.Select(surface =>
+        {
+            CleanUp();
+            StepPhysicsByHand();
+            Place("Truck_Semi_2Seat");
+            Surface(surface);
+            var start = Run(30, 1, until: () => Kmh > 30);
+            Run(60, 1, until: () => Kmh > 50);
+            var from = Truck.transform.position;
+            Run(20, -1, until: () => Truck.Speed < 0.5f);
+            var stop = (Truck.transform.position - from).magnitude;
+            Run(60, 1, until: () => Kmh > 50);
+            Run(3, 0.3f, 1);
+            var slide = Vector3.Angle(Truck.Body.linearVelocity, Truck.transform.forward);
+            Debug.Log($"DATA {surface} 0-30 {start:0.0}s stop from 50 {stop:0.0}m slide {slide:0.0} degrees upright {LeastUpright:0.000}");
+            Assert.Greater(LeastUpright, 0.97f, $"it leans too far on {surface}");
+            return (start, stop, slide);
+        }).ToArray();
+        for (var i = 1; i < results.Length; i++)
+        {
+            Assert.Greater(results[i].stop, results[i - 1].stop + 0.5f, "metres to stop");
+            Assert.Greater(results[i].slide, results[i - 1].slide + 0.5f, "degrees it slides");
+        }
+        Assert.Greater(results[2].start, results[1].start * 1.2f, "seconds to 30 km/h, dirt against gravel");
+    }
+
     [TestCaseSource(nameof(Trucks))]
     public void HandbrakeStopsIt(string name)
     {
