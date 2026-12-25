@@ -3,7 +3,6 @@
 blender -b --factory-startup -P Tools/Blender/Trailers/check.py              every trailer
 blender -b --factory-startup -P Tools/Blender/Trailers/check.py -- a.blend   only these files
 """
-import glob
 import math
 import os
 import re
@@ -15,15 +14,10 @@ from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TRUCKS = os.path.join(HERE, "..", "Trucks")
-MAX_TRIANGLES = 255  # Unity's limit for a convex mesh collider
+sys.path.insert(0, os.path.dirname(HERE))
+from model_checks import add_semi, check_scripts, hit_box_planes, outside, run, tree  # noqa: E402
+
 MIN_TURN = 90  # degrees the trailer must turn on the hitch before it touches the semi
-
-
-def tree(obj, matrix=None):
-    obj.data.calc_loop_triangles()
-    matrix = matrix or obj.matrix_world
-    return BVHTree.FromPolygons([matrix @ v.co for v in obj.data.vertices], [t.vertices[:] for t in obj.data.loop_triangles])
 
 
 def turn(degrees, axis):
@@ -51,30 +45,14 @@ def check_parts(parts, boxes, fail):
 
 
 def check_boxes(parts, boxes, fail):
-    planes = []
+    planes = hit_box_planes(boxes, fail)
     for o in boxes:
-        bm = bmesh.new()
-        bm.from_mesh(o.data)
-        bm.transform(o.matrix_world)
-        bmesh.ops.triangulate(bm, faces=bm.faces)
-        faces = [(f.normal.copy(), f.normal.dot(f.verts[0].co)) for f in bm.faces if f.calc_area() > 1e-8]
-        if len(bm.faces) > MAX_TRIANGLES:
-            fail(f"{o.name}: {len(bm.faces)} triangles")
-        if any(len(e.link_faces) != 2 for e in bm.edges):
-            fail(f"{o.name}: has a hole")
-        if max(n.dot(v.co) - d for n, d in faces for v in bm.verts) > 0.002:
-            fail(f"{o.name}: not convex")
-        planes.append(faces)
-        bm.free()
         moving = o.name.replace("COL_", "SM_")
         if "Gate" in o.name and (not o.parent or o.parent.name != moving):
             fail(f"{o.name}: does not follow {moving}")
 
-    def outside(point):
-        return min(max(n.dot(point) - d for n, d in faces) for faces in planes)
-
     for name in {"Body", "Floor", "Nests"} & set(parts):
-        gap = max(outside(parts[name].matrix_world @ v.co) for v in list(parts[name].data.vertices)[::3])
+        gap = max(outside(planes, parts[name].matrix_world @ v.co) for v in list(parts[name].data.vertices)[::3])
         if gap > 0.10:
             fail(f"{name}: {gap:.2f} m of it is outside the hit boxes")
     trees = [tree(o) for o in parts.values()]
@@ -83,7 +61,7 @@ def check_boxes(parts, boxes, fail):
         if far > 0.15 and "Wheel" not in o.name:
             fail(f"{o.name}: {far:.2f} m away from the trailer")
     for o in bpy.data.objects:
-        if o.name.startswith("Mount_") and outside(o.matrix_world.translation + Vector((0, 0, 0.15))) < 0:
+        if o.name.startswith("Mount_") and outside(planes, o.matrix_world.translation + Vector((0, 0, 0.15))) < 0:
             fail(f"{o.name}: inside a hit box")
 
 
@@ -129,12 +107,7 @@ def check_gates(parts, fail):
 
 
 def check_semi(parts, seats, open_gates, fail):
-    with bpy.data.libraries.load(os.path.join(TRUCKS, f"Truck_Semi_{seats}Seat.blend")) as (source, into):
-        into.objects = [n for n in source.objects if n.startswith(("SM_Semi", "Semi_"))]
-    semi = {re.sub(r"\.\d+$", "", o.name): o for o in into.objects}
-    for o in semi.values():
-        bpy.context.scene.collection.objects.link(o)
-    bpy.context.view_layer.update()
+    semi = add_semi(seats)
     pin = bpy.data.objects["Trailer_Hitch"].matrix_world.translation.copy()
     move = Matrix.Translation(pin - semi["Semi_Hitch"].matrix_world.translation)
     solid = {n: tree(o, move @ o.matrix_world) for n, o in semi.items() if o.type == "MESH"}
@@ -181,11 +154,7 @@ def check_load(parts, kind, fail):
                 fail(f"{name}: does not fit, touches {p}")
 
 
-def check(path):
-    bpy.ops.wm.open_mainfile(filepath=path)
-    bpy.context.view_layer.update()
-    errors = []
-    fail = errors.append
+def check(fail):
     collection = next(c for c in bpy.data.collections if c.name.startswith("Trailer_"))
     kind = collection.name.removeprefix("Trailer_")
     parts = {o.name.removeprefix(f"SM_Trailer_{kind}_"): o for o in collection.objects if o.type == "MESH"}
@@ -197,11 +166,7 @@ def check(path):
     check_load(parts, kind, fail)
     for seats in (2, 4):
         check_semi(parts, seats, open_gates, fail)
-    if {"build_trailer.py", "build_truck.py"} - {t.name for t in bpy.data.texts}:
-        fail("a build script is missing from the file")
-    print("PASS" if not errors else "FAIL", os.path.basename(path), *errors, sep="\n     " if errors else " ")
-    return errors
+    check_scripts({"build_trailer.py", "build_truck.py"}, fail)
 
 
-files = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sorted(glob.glob(os.path.join(HERE, "*.blend")))
-sys.exit(1 if sum([len(check(os.path.abspath(f))) for f in files]) else 0)
+run(check, HERE)

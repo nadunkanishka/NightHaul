@@ -3,7 +3,6 @@
 blender -b --factory-startup -P Tools/Blender/Cargo/check.py              every load
 blender -b --factory-startup -P Tools/Blender/Cargo/check.py -- a.blend   only these files
 """
-import glob
 import math
 import os
 import re
@@ -12,12 +11,12 @@ import sys
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
-from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+from model_checks import add_semi, check_scripts, hit_box_planes, outside, run, tree  # noqa: E402
+
 TRAILERS = os.path.join(HERE, "..", "Trailers")
-TRUCKS = os.path.join(HERE, "..", "Trucks")
-MAX_TRIANGLES = 255  # Unity's limit for a convex mesh collider
 HALF_WIDTH = 1.25  # half the width of a trailer
 MIN_TURN = 90  # degrees the trailer must turn on the hitch before the load touches the semi
 EXPECTED = {
@@ -47,11 +46,6 @@ def points(obj, matrix=None):
     return [(matrix or obj.matrix_world) @ v.co for v in obj.data.vertices]
 
 
-def tree(obj, matrix=None):
-    obj.data.calc_loop_triangles()
-    return BVHTree.FromPolygons(points(obj, matrix), [t.vertices[:] for t in obj.data.loop_triangles])
-
-
 def check_part(o, fail):
     if re.search(r"\.\d+$", o.name):
         fail(f"{o.name}: the old load was still in the file when this one was built")
@@ -69,29 +63,12 @@ def check_part(o, fail):
 
 
 def check_boxes(name, parts, boxes, fail):
-    planes = []
-    for o in boxes:
-        bm = bmesh.new()
-        bm.from_mesh(o.data)
-        bm.transform(o.matrix_world)
-        bmesh.ops.triangulate(bm, faces=bm.faces)
-        faces = [(f.normal.copy(), f.normal.dot(f.verts[0].co)) for f in bm.faces if f.calc_area() > 1e-8]
-        if len(bm.faces) > MAX_TRIANGLES:
-            fail(f"{o.name}: {len(bm.faces)} triangles")
-        if any(len(e.link_faces) != 2 for e in bm.edges):
-            fail(f"{o.name}: has a hole")
-        if max(n.dot(v.co) - d for n, d in faces for v in bm.verts) > 0.002:
-            fail(f"{o.name}: not convex")
-        planes.append(faces)
-        bm.free()
+    planes = hit_box_planes(boxes, fail)
     if not boxes:
         return fail(f"{name}: no hit boxes")
 
-    def outside(point):
-        return min(max(n.dot(point) - d for n, d in faces) for faces in planes)
-
     # the puddle of egg white round a yolk is thin and stops nothing
-    gap = max(outside(p) for o in parts if not o.name.endswith("_Yolk") for p in points(o))
+    gap = max(outside(planes, p) for o in parts if not o.name.endswith("_Yolk") for p in points(o))
     if gap > 0.10:
         fail(f"{name}: {gap:.2f} m of it is outside the hit boxes")
     trees = [tree(o) for o in parts]
@@ -207,14 +184,9 @@ def check_logs(placed, fail):
 
 def check_turn(placed, hitch, seats, fail):
     """Turns the loaded trailer on the hitch of a semi. The load's hit boxes must stay clear of the semi."""
-    with bpy.data.libraries.load(os.path.join(TRUCKS, f"Truck_Semi_{seats}Seat.blend")) as (source, into):
-        into.objects = [n for n in source.objects if n.startswith(("SM_Semi", "Semi_"))]
-    for o in into.objects:
-        bpy.context.scene.collection.objects.link(o)
-    bpy.context.view_layer.update()
-    at_hitch = next(o for o in into.objects if o.name.startswith("Semi_Hitch")).matrix_world.translation
-    move = Matrix.Translation(hitch - at_hitch)
-    semi = [(o.name, tree(o, move @ o.matrix_world)) for o in into.objects if o.type == "MESH"]
+    semi = add_semi(seats)
+    move = Matrix.Translation(hitch - semi["Semi_Hitch"].matrix_world.translation)
+    solid = [(n, tree(o, move @ o.matrix_world)) for n, o in semi.items() if o.type == "MESH"]
     boxes = []
     for name, part, at in {(p[0], p[1].parent): p for p in placed}.values():
         offset = at @ part.matrix_world.inverted()
@@ -222,18 +194,14 @@ def check_turn(placed, hitch, seats, fail):
     for pitch in (0, 4, -4):
         for yaw in range(1 - MIN_TURN, MIN_TURN, 5):
             turn = Matrix.Translation(hitch) @ Matrix.Rotation(math.radians(yaw), 4, "Z") @ Matrix.Rotation(math.radians(pitch), 4, "X") @ Matrix.Translation(-hitch)
-            hits = {f"{name} on {s}" for name, b, at in boxes for box in [tree(b, turn @ at)] for s, t in semi if box.overlap(t)}
+            hits = {f"{name} on {s}" for name, b, at in boxes for box in [tree(b, turn @ at)] for s, t in solid if box.overlap(t)}
             if hits:
                 return fail(f"{seats}-seat semi: turned {yaw} and tilted {pitch} degrees, {', '.join(sorted(hits))}")
-    for o in into.objects:
+    for o in semi.values():
         bpy.data.objects.remove(o)
 
 
-def check(path):
-    bpy.ops.wm.open_mainfile(filepath=path)
-    bpy.context.view_layer.update()
-    errors = []
-    fail = errors.append
+def check(fail):
     collection = next(c for c in bpy.data.collections if c.name.startswith("Cargo_"))
     kind = collection.name.removeprefix("Cargo_")
     roots = {o.name: o for o in collection.objects if o.type == "EMPTY"}
@@ -260,11 +228,7 @@ def check(path):
     whole = {n for n in EXPECTED[kind] if "Cracked" not in n}
     for only in [{n} for n in sorted(whole)] if kind == "Jack" else [whole]:  # the closed and the open box take turns
         check_fit(kind, only, fail)
-    if {"build_cargo.py", "build_truck.py"} - {t.name for t in bpy.data.texts}:
-        fail("a build script is missing from the file")
-    print("PASS" if not errors else "FAIL", os.path.basename(path), *errors, sep="\n     " if errors else " ")
-    return errors
+    check_scripts({"build_cargo.py", "build_truck.py"}, fail)
 
 
-files = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else sorted(glob.glob(os.path.join(HERE, "*.blend")))
-sys.exit(1 if sum([len(check(os.path.abspath(f))) for f in files]) else 0)
+run(check, HERE)
