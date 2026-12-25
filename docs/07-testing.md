@@ -54,12 +54,13 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `SpeedsUpSlowlyThenStops` | Each truck takes 8 to 20 seconds to 50 km/h, reaches 80 km/h, drives straight and stops |
 | `BrakesFirstThenReverses` | Holding S brakes, then reverses at 12 km/h |
 | `FullLockTurnsWithoutTipping` | Full steering turns each truck and does not tip it, slow or at top speed |
+| `EachSurfaceGripsDifferently` | From carpet to gravel, dirt and mud, a semi needs further to stop and slides more in a bend |
 | `HandbrakeStopsIt` | The handbrake stops each truck, even at full throttle |
 | `LoadStaysInTheBedOnACarefulDrive` | Six crates stay in the bed of each dump truck |
 | `SceneCanBeDriven` | In `DriveTest`, keys 1 to 4 choose a truck, and W and D drive it |
 | `ParkedTrailerStandsStill` | Each trailer stands level on its legs and wheels and does not creep |
 | `HitchesAndPulls` | Both semis back up to each of the eight trailers, hitch it, pull it, turn both ways and stop, and the pin stays in the hitch |
-| `FullLockDoesNotTipIt` | Full steering tips no empty trailer, slow or at top speed |
+| `FullLockDoesNotTipIt` | Full steering tips no empty trailer, slow or at top speed, on gravel or on carpet road |
 | `ReversesAndFoldsWithoutTrouble` | Each trailer reverses, and folds up to 85 degrees without breaking loose |
 | `ParksOneTrailerAndTakesAnother` | A trailer is let go only when the truck stands still, stays where it is, and another can be hitched |
 | `HitchesOnlyInReach` | A trailer that is too far away or too crooked is not hitched |
@@ -79,6 +80,8 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | EditMode test | Checks |
 |---------------|--------|
 | `All150ModelsAreHere` | No nature model is missing |
+| `All26TilesAreHere` | No road tile is missing |
+| `TileIsSetUp` | Each road tile has its material, distance versions, ground to drive on, grip and mud, and its `End` is in the right place |
 | `MirrorTurnsThePictureAround` | The door mirrors of each truck show left and right the way a real mirror does |
 | `ModelIsSetUp` | Each nature model has its material, distance versions, wind data and hit boxes, and stands on the ground. Each truck and trailer has its materials, hit boxes, wheels and seats, and every part is in its place |
 | `PrefabIsReadyToDrive`, `PrefabIsReadyToPull` | Each truck and trailer prefab has its weight and scripts |
