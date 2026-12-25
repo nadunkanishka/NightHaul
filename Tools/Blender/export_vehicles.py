@@ -1,9 +1,12 @@
-"""Writes one FBX per truck into Assets/Models/Trucks: blender -b --factory-startup -P export.py"""
-import bpy, glob, os
+"""Writes one FBX per truck and trailer into Assets/Models: blender -b --factory-startup -P export_vehicles.py [-- names...]"""
+import bpy, glob, os, sys
 from bpy_extras.io_utils import axis_conversion
 from mathutils import Matrix
 here = os.path.dirname(os.path.abspath(__file__))
-out = os.path.abspath(f'{here}/../../../Assets/Models/Trucks')
+models = os.path.abspath(f'{here}/../../Assets/Models')
+files = {os.path.basename(p)[:-6]: p for kind in ('Trucks', 'Trailers') for p in sorted(glob.glob(f'{here}/{kind}/*.blend'))}
+names = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+if set(names) - set(files): sys.exit(f'No such model: {sorted(set(names) - set(files))}')
 
 
 def show(layer):
@@ -23,13 +26,14 @@ def turn_axes(parts):
     for mesh in {o.data for o in parts if o.type == 'MESH'}: mesh.transform(turn)
 
 
-for path in sorted(glob.glob(f'{here}/*.blend')):
+for name, path in files.items():
+    if names and name not in names: continue
     bpy.ops.wm.open_mainfile(filepath=path)
     show(bpy.context.view_layer.layer_collection)
     studio = set(bpy.data.collections['Studio'].all_objects)     # cameras, lights and a floor for pictures
     for o in bpy.context.view_layer.objects:
         o.hide_viewport = False; o.hide_set(False); o.select_set(o not in studio)
     turn_axes(bpy.context.selected_objects)
-    bpy.ops.export_scene.fbx(filepath=f'{out}/{os.path.basename(path)[:-6]}.fbx', use_selection=True, object_types={'MESH', 'EMPTY'}, axis_forward='-Z', axis_up='Y',
+    bpy.ops.export_scene.fbx(filepath=f'{models}/{os.path.basename(os.path.dirname(path))}/{name}.fbx', use_selection=True, object_types={'MESH', 'EMPTY'}, axis_forward='-Z', axis_up='Y',
                              apply_scale_options='FBX_SCALE_UNITS', mesh_smooth_type='OFF', bake_anim=False, path_mode='STRIP')
-    print('Q exported', path)
+    print('Q exported', name)
