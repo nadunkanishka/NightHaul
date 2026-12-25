@@ -10,6 +10,7 @@ A guardrail runs along +X, to the right as the driver sees it. The empty "End" i
 import math
 import os
 import sys
+from collections import Counter
 
 import bpy
 from mathutils import Matrix, Vector
@@ -182,7 +183,8 @@ def guardrail_end(prop, right):
     steps = 6
     radius = 0.24
     curl = [(0.35 - radius * math.sin(a), radius - radius * math.cos(a), 0, math.degrees(a)) for a in (math.radians(165) * i / steps for i in range(steps, -1, -1))]
-    rail = sweep(curl + [(END_LENGTH, 0, 0, 0)], paint=lambda i, j: None if i >= steps else T.HAZ if i % 2 else T.WHITE)
+    stripes = [T.WHITE, T.HAZ] * (steps // 2) + [None]  # the last stretch is the straight one
+    rail = sweep(curl + [(END_LENGTH, 0, 0, 0)], paint=lambda i, j: stripes[i])
     parts, post = [rail], rail_post(1.0)
     if right:
         flip = Matrix.Translation((END_LENGTH, 0, 0)) @ Matrix.Scale(-1, 4, (1, 0, 0))
@@ -452,34 +454,46 @@ def make(name):
     return versions, boxes
 
 
+def check_mesh(obj, fail):
+    edges = Counter(key for p in obj.data.polygons for key in p.edge_keys)
+    if any(n != 2 for n in edges.values()):
+        fail(f"{obj.name} has a hole")
+    if not obj.data.uv_layers:
+        fail(f"{obj.name} has no UV map")
+
+
+def check_boxes(name, boxes, points, fail):
+    if bool(boxes) == (name in NO_HIT_BOX):
+        fail(f"{len(boxes)} hit boxes")
+    if not boxes:
+        return
+    planes = hit_box_planes(boxes, fail)
+    if "Leaning" in name:  # its fallen wire is only to look at
+        return
+    gap = max(outside(planes, p) for p in points)
+    if gap > 0.05:
+        fail(f"{gap:.2f} m of it is outside the hit boxes")
+
+
+def check_joints(name, points, fail):
+    """Every end of a guardrail that meets another piece must have the exact shape of the rail."""
+    shape = {(round(-d, 4), round(z, 4)) for d, z in RAIL}
+    for x in {"EndLeft": (END_LENGTH,), "EndRight": (0,)}.get(name.split("_")[-1], (0, RAIL_LENGTH)):
+        if not shape <= {(round(p.y, 4), round(p.z, 4)) for p in points if abs(p.x - x) < 1e-4}:
+            fail(f"the rail does not meet the next one at {x} m")
+
+
 def check(name, versions, boxes):
     errors = []
     triangles = [sum(len(p.vertices) - 2 for p in o.data.polygons) for o in versions]
+    points = [v.co for v in versions[0].data.vertices]
     if triangles[1] > 0.6 * triangles[0]:
         errors.append(f"the far version is too heavy: {triangles}")
-    for o in versions:
-        edges = {}
-        for p in o.data.polygons:
-            for key in p.edge_keys:
-                edges[key] = edges.get(key, 0) + 1
-        if any(n != 2 for n in edges.values()):
-            errors.append(f"{o.name} has a hole")
-        if not o.data.uv_layers:
-            errors.append(f"{o.name} has no UV map")
-    if bool(boxes) == (name in NO_HIT_BOX):
-        errors.append(f"{len(boxes)} hit boxes")
-    if boxes:
-        planes = hit_box_planes(boxes, errors.append)
-        loose = "Leaning" in name  # its fallen wire is only to look at
-        gap = 0 if loose else max(outside(planes, v.co) for v in versions[0].data.vertices)
-        if gap > 0.05:
-            errors.append(f"{gap:.2f} m of it is outside the hit boxes")
+    for obj in versions:
+        check_mesh(obj, errors.append)
+    check_boxes(name, boxes, points, errors.append)
     if "Guardrail" in name:
-        shape = {(round(-d, 4), round(z, 4)) for d, z in RAIL}
-        for x in {"EndLeft": (END_LENGTH,), "EndRight": (0,)}.get(name.split("_")[-1], (0, RAIL_LENGTH)):
-            found = {(round(v.co.y, 4), round(v.co.z, 4)) for v in versions[0].data.vertices if abs(v.co.x - x) < 1e-4}
-            if not shape <= found:
-                errors.append(f"the rail does not meet the next one at {x} m")
+        check_joints(name, points, errors.append)
     if errors:
         sys.exit(f"{name}: " + "; ".join(errors))
     print("Q made", name, *triangles, f"{len(boxes)} hit boxes")
