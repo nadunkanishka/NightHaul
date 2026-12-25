@@ -9,6 +9,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 - 26 road tiles that snap together: carpet road (asphalt), gravel, dirt and mud, with straights, two bends, hills, and tiles that go from one surface to another. The ruts are real, and puddles shine in the headlights.
 - Each road surface has its own grip: carpet the most, then gravel, dirt and mud. On dirt the semi spins its wheels and slides a little in bends.
+- 18 roadside props in the look of the trucks: guardrails that snap together, eight signs, reflector posts, and utility poles with wires. They are Blender files and not in Unity yet.
 
 ### Changed
 
