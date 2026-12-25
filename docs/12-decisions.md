@@ -6,6 +6,7 @@ The big choices and why we made them, newest first. Read this before you change 
 
 | Date | Decision | Why |
 |------|----------|-----|
+| 2026-12-25 | The asset sheets are PDFs made by scripts, one for each kind of asset, and the PDFs are in Git | Anyone can see every model without Blender or Unity, and the scripts make them again after a change. See [Asset sheets](17-asset-sheets.md) |
 | 2026-12-25 | Step 2 uses the real truck and trailer models, not simple boxes | They were finished early, the driver's view needs a real cab, and boxes would mean tuning the driving twice |
 | 2026-12-25 | One script drives all four trucks, and it does not read the keyboard itself | A fix reaches every truck, and in co-op another player's truck can use the same script. See [Driving](16-driving.md#the-parts) |
 | 2026-12-25 | The front wheels turn less at speed | One key press gives full steering, and at top speed that would tip any truck |
