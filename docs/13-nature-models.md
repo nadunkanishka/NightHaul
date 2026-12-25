@@ -56,22 +56,22 @@ Measured on 2026-12-25 in a Windows build at 1920x1080, on a laptop with an RTX 
 
 Python scripts in `Tools/Blender/Nature` make every shape. The Blender files they write are not in Git, because the scripts can make them again.
 
-1. Make the Blender files. All 150 take a few minutes. To make only some, add their names at the end, such as `Rock_1 PineTree_2`.
+1. Make the Blender files. All 150 take a few minutes. They go to `Tools/Blender/build/Nature`. To make only some, add their names at the end, such as `-- Rock_1 PineTree_2`. This works for steps 2 and 3 too.
 
    ```
-   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Nature/nature.py -- Tools/Blender/build/Nature
+   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Nature/nature.py
    ```
 
 2. Check them. The last line must be `Q FAILED 0`.
 
    ```
-   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Nature/check.py -- Tools/Blender/build/Nature
+   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Nature/check.py
    ```
 
 3. Export them to Unity.
 
    ```
-   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Nature/export.py -- Tools/Blender/build/Nature Assets/Models/Nature
+   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Nature/export.py
    ```
 
 4. Open the project in Unity, then [run the tests](07-testing.md).

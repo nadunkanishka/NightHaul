@@ -1,10 +1,13 @@
-"""Writes one FBX per model for Unity: blender -b --factory-startup -P export.py -- <nature folder> <Unity Assets/Models/Nature folder> [names...]"""
+"""Writes one FBX per model from Tools/Blender/build/Nature into Assets/Models/Nature: blender -b --factory-startup -P export.py [-- names...]"""
 import bpy, sys, os, glob
-src, out, *names = sys.argv[sys.argv.index('--')+1:]
-src, out = os.path.abspath(src), os.path.abspath(out)     # Blender would look for a relative path beside the open file
-os.makedirs(out, exist_ok=True)
-for n in names or sorted(os.path.basename(p)[:-6] for p in glob.glob(src+'/*.blend') if not os.path.basename(p).startswith('Review_')):
-    bpy.ops.wm.open_mainfile(filepath=f'{src}/{n}.blend')
+names = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+here = os.path.dirname(os.path.abspath(__file__))
+src, out = os.path.abspath(f'{here}/../build/Nature'), os.path.abspath(f'{here}/../../../Assets/Models/Nature')
+files = {os.path.basename(p)[:-6]: p for p in sorted(glob.glob(src+'/*.blend')) if not os.path.basename(p).startswith('Review_')}
+if not files or set(names) - set(files): sys.exit(f'Not in {src}: {sorted(set(names) - set(files)) or "any model"}')
+for n, path in files.items():
+    if names and n not in names: continue
+    bpy.ops.wm.open_mainfile(filepath=path)
     for o in bpy.data.objects: o.hide_viewport = False; o.hide_set(False); o.select_set(True)
     # turn the points themselves, so every part arrives in Unity with no rotation and a scale of 1
     bpy.ops.export_scene.fbx(filepath=f'{out}/{n}.fbx', use_selection=True, object_types={'MESH'}, axis_forward='-Z', axis_up='Y', apply_scale_options='FBX_SCALE_UNITS', bake_space_transform=True,
