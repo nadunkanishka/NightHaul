@@ -7,11 +7,11 @@
 | Folder | What is in it |
 |--------|---------------|
 | `Assets/Models/Nature` | The 150 [nature models](13-nature-models.md) and their material |
-| `Assets/Models/Trucks` | The four [truck models](03-truck-models.md) and their materials |
+| `Assets/Models/Trucks` | The four [truck models](03-truck-models.md), the tractor and their materials |
 | `Assets/Models/Trailers` | The eight [trailer models](14-trailer-models.md), and the materials that only they use |
 | `Assets/Models/Roads` | The 26 [road tiles](18-road-tiles.md), their materials and pictures |
-| `Assets/Prefabs/Trucks`, `Assets/Prefabs/Trailers` | The four trucks and eight trailers, ready to [drive](16-driving.md) |
-| `Assets/Scenes` | `SampleScene`, Unity's default scene, `DriveTest`, a flat ground with the trucks and trailers, `LoopTest`, the [test road](16-driving.md#the-test-road), and `NatureTest`, where you can drive past every nature model |
+| `Assets/Prefabs/Trucks`, `Assets/Prefabs/Trailers` | The four trucks, the tractor and the eight trailers, ready to [drive](16-driving.md) |
+| `Assets/Scenes` | `SampleScene`, Unity's default scene, `DriveTest`, a flat ground with the trucks, the tractor and the trailers, `LoopTest`, the [test road](16-driving.md#the-test-road), and `NatureTest`, where you can drive past every nature model |
 | `Assets/Scripts` | Game code: the [driving](16-driving.md), and in `Editor` the import setup for the models and the script that builds the test road |
 | `Assets/Tests` | EditMode and PlayMode tests |
 | `Assets/Settings` | URP render settings |
@@ -20,10 +20,10 @@
 | `Packages` | The list of Unity packages |
 | `ProjectSettings` | Unity's settings for the project, and its Unity version |
 | `Tools` | `check_project.py`, the project checks that need no Unity, and `pr.cmd`, which opens a pull request |
-| `Tools/Blender/Trucks` | The four [truck models](03-truck-models.md), as Blender files |
-| `Tools/Blender/export_vehicles.py` | [Exports](03-truck-models.md#export-the-trucks) the trucks and trailers to Unity |
+| `Tools/Blender/Trucks` | The four [truck models](03-truck-models.md) and the tractor, as Blender files |
+| `Tools/Blender/export_vehicles.py` | [Exports](03-truck-models.md#export-the-trucks) the trucks, the tractor and the trailers to Unity |
 | `Tools/Blender/Trailers` | The eight [trailer models](14-trailer-models.md), as Blender files, and the script that checks them |
-| `Tools/Blender/Cargo` | The nine [cargo models](15-cargo-models.md), as Blender files, and the script that checks them |
+| `Tools/Blender/Cargo` | The eight [cargo models](15-cargo-models.md), as Blender files, and the script that checks them |
 | `Tools/Blender/model_checks.py` | What the checks of the trailers, the cargo and the roadside props share |
 | `Tools/Blender/Nature` | The scripts that build the nature models |
 | `Tools/Blender/Roads` | The script that builds the [road tiles](18-road-tiles.md) |
@@ -60,7 +60,7 @@ The versions are in `Packages/manifest.json`.
 
 ## Input
 
-All controls are in `Assets/InputSystem_Actions.inputactions`. The `Truck` map [drives the trucks](16-driving.md#try-it). `Player` and `UI` are Unity's default maps, and no game script uses them yet.
+All controls are in `Assets/InputSystem_Actions.inputactions`. The `Truck` map [drives the trucks and the tractor](16-driving.md#try-it). `Player` and `UI` are Unity's default maps, and no game script uses them yet.
 
 ## Git LFS
 

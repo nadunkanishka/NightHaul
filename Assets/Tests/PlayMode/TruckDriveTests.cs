@@ -143,7 +143,7 @@ public class TruckDriveTests : DrivingTest
         }
     }
 
-    /// Each truck in the test scene can be picked, and the W and D keys drive it.
+    /// Each truck in the test scene and the tractor can be picked, and the W and D keys drive it.
     [UnityTest]
     public IEnumerator SceneCanBeDriven()
     {
@@ -152,8 +152,8 @@ public class TruckDriveTests : DrivingTest
         yield return null;
         using var keyboard = new TestKeyboard();
         var picker = Object.FindAnyObjectByType<TruckPicker>();
-        Assert.AreEqual(4, picker.Trucks.Length);
-        for (var i = 0; i < 4; i++)
+        Assert.AreEqual(5, picker.Trucks.Length);
+        for (var i = 0; i < 5; i++)
         {
             keyboard.Hold(Key.Digit1 + i);
             yield return new WaitForSeconds(0.2f);
