@@ -41,4 +41,6 @@ There is nothing to play yet. `Assets/Scenes/SampleScene` is Unity's empty defau
 
 Run the PlayMode tests: **Window > General > Test Runner**, open the **PlayMode** tab, click **Run All**. All of them should pass, with a green tick each. More in [Testing](07-testing.md).
 
+<img src="images/unity-tests-play.jpg" alt="Unity's Test Runner on the PlayMode tab, with a green tick and no failed tests" width="100%">
+
 Next: [Project structure](02-project-structure.md)

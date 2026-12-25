@@ -10,6 +10,8 @@
 
 A green tick means the test passed. Click a red one to read why it failed.
 
+<img src="images/unity-tests-edit.jpg" alt="Unity's Test Runner on the EditMode tab, with 151 tests passed and none failed" width="100%">
+
 ## Run them from PowerShell
 
 Close the project in Unity first. Only one Unity can have it open.
