@@ -56,7 +56,7 @@ namespace NightHaul
             var brake = Body.mass * (Truck ? Braking : ParkedBrake) / wheels.Length;
             foreach (var wheel in wheels)
             {
-                wheel.Collider.brakeTorque = brake * wheel.Collider.radius;
+                wheel.Brake(brake);
                 wheel.Collider.motorTorque = 0.001f; // at 0 Unity holds the wheels of a standing trailer, and no truck can pull it away
                 wheel.Collider.sprungMass = Truck ? hitchedLoad : parkedLoad; // Unity shares the weight out evenly again when a part moves
             }
@@ -103,6 +103,14 @@ namespace NightHaul
             Truck = truck;
             truck.Trailer = this;
             Body.WakeUp();
+        }
+
+        /// Puts it straight behind its truck, which goes to this place. The pin stays in the hitch.
+        public void PlaceBehind(Pose truck)
+        {
+            var hitch = Truck.transform.InverseTransformPoint(Truck.Hitch.position);
+            var pin = transform.InverseTransformPoint(Pin.position);
+            Body.Place(new Pose(truck.position + truck.rotation * (hitch - pin), truck.rotation));
         }
 
         /// Lowers the legs, and then lets go of the truck. Only when it stands still.

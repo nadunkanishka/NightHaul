@@ -60,6 +60,33 @@ namespace NightHaul
             else TrailerInReach?.Hitch(this);
         }
 
+        /// Puts the truck and its trailer upright on the nearest free piece of road. Without a road it does nothing.
+        public void Recover()
+        {
+            var road = FindAnyObjectByType<Road>();
+            if (!road) return;
+            var nearest = road.Nearest(Body.position);
+            for (var i = 0; i < road.Points.Length; i++)
+            {
+                var pose = road.At(nearest + (i % 2 == 0 ? i / 2 : -(i + 1) / 2)); // here, one back, one on, two back...
+                if (Vector3.Dot(pose.forward, transform.forward) < 0) pose.rotation = Quaternion.LookRotation(-pose.forward);
+                pose.position += Vector3.up * 0.1f;
+                if (!IsFree(pose)) continue;
+                (pedal, steerAngle, Gear) = (0, 0, 1);
+                Body.Place(pose);
+                if (Trailer) Trailer.PlaceBehind(pose);
+                return;
+            }
+        }
+
+        bool IsFree(Pose pose)
+        {
+            var (front, back) = (2, Trailer ? 15 : 7); // metres from the front axle, with a little room
+            var middle = pose.position + pose.rotation * new Vector3(0, 2.2f, (front - back) / 2f);
+            return Physics.OverlapBox(middle, new Vector3(1.5f, 1.5f, (front + back) / 2f), pose.rotation, ~0, QueryTriggerInteraction.Ignore)
+                .All(c => c is TerrainCollider || c.attachedRigidbody && (c.attachedRigidbody == Body || Trailer && c.attachedRigidbody == Trailer.Body));
+        }
+
         void FixedUpdate() => Drive();
 
         /// One physics step of driving. Tests that step the physics themselves call this.
@@ -90,7 +117,7 @@ namespace NightHaul
                 if (w.Front) wheel.steerAngle = steerAngle;
                 else wheel.motorTorque = pull * wheel.radius / 4;
                 var hold = handbrake && !w.Front ? Body.mass * BrakeStrength / 4 : 0;
-                wheel.brakeTorque = Mathf.Max(Body.mass * slow / wheels.Length, hold) * wheel.radius;
+                w.Brake(Mathf.Max(Body.mass * slow / wheels.Length, hold));
             }
         }
 
