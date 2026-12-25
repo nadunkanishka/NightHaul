@@ -6,6 +6,9 @@ The big choices and why we made them, newest first. Read this before you change 
 
 | Date | Decision | Why |
 |------|----------|-----|
+| 2026-12-25 | The test road is painted on a Unity Terrain, and a script builds it | The real road tiles come in step 3. Until then, a few numbers in one file change the bends, the hill or the mud. See [Driving](16-driving.md#the-test-road) |
+| 2026-12-25 | Mud is a painted layer of the Terrain, and the wheels read it | Anyone can paint more mud in Unity, with no extra objects |
+| 2026-12-25 | Getting back on the road costs nothing, and the trailer stays hitched | It keeps test driving quick. A price can come with jobs and pay |
 | 2026-12-25 | All eight trailers came into Unity in step 2, not only the lowboy, egg and log | They share their wheels, legs and hitch, so the other five were little extra work |
 | 2026-12-25 | A hitched trailer and its semi do not collide with each other. The hitch stops the turn at 85 degrees | The Blender check shows that nothing touches up to there, and two colliding vehicles in one joint shake |
 | 2026-12-25 | The asset sheets are PDFs made by scripts, one for each kind of asset, and the PDFs are in Git | Anyone can see every model without Blender or Unity, and the scripts make them again after a change. See [Asset sheets](17-asset-sheets.md) |

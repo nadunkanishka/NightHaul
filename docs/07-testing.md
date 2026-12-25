@@ -64,7 +64,14 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `ParksOneTrailerAndTakesAnother` | A trailer is let go only when the truck stands still, stays where it is, and another can be hitched |
 | `HitchesOnlyInReach` | A trailer that is too far away or too crooked is not hitched |
 | `DumpTruckHasNoHitch` | A dump truck cannot take a trailer |
-| `SceneTrailerCanBeHitched` | In `DriveTest`, S and H fetch a trailer, W pulls it, and 1 puts both back |
+| `SceneTrailerCanBeHitched` | In `DriveTest` and in the yard of `LoopTest`, S and H fetch a trailer, W pulls it, and 1 puts both back |
+| `PullsATrailerAroundTheLoop` | Both semis pull each of the eight trailers around the whole test road in 90 to 150 seconds. They stay on the road and upright, and the trailer stays hitched |
+| `DumpTruckDrivesAroundTheLoop` | The same for both dump trucks, without a trailer |
+| `StartsAgainOnTheHillAndInTheMud` | A semi with the lowboy stops on the hill and in the mud, does not roll away, and gets going again |
+| `MudIsSlowerAndSlippery` | In mud a truck speeds up slower and needs further to stop |
+| `ComesBackAfterARollover` | From its side or its roof, a semi and its trailer come back upright on the road, still hitched, and drive on |
+| `ComesBackBesideAParkedTrailerNotInsideIt` | A truck does not come back in a place where something stands |
+| `HoldingRBringsItBack` | Holding R for 2 seconds works, and a short press does nothing |
 
 | EditMode test | Checks |
 |---------------|--------|

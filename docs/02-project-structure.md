@@ -10,10 +10,11 @@
 | `Assets/Models/Trucks` | The four [truck models](03-truck-models.md) and their materials |
 | `Assets/Models/Trailers` | The eight [trailer models](14-trailer-models.md), and the materials that only they use |
 | `Assets/Prefabs/Trucks`, `Assets/Prefabs/Trailers` | The four trucks and eight trailers, ready to [drive](16-driving.md) |
-| `Assets/Scenes` | `SampleScene`, Unity's default scene, `DriveTest`, a flat ground with the trucks and trailers, and `NatureTest`, where you can drive past every nature model |
-| `Assets/Scripts` | Game code: the [driving](16-driving.md), and in `Editor` the import setup for the models |
+| `Assets/Scenes` | `SampleScene`, Unity's default scene, `DriveTest`, a flat ground with the trucks and trailers, `LoopTest`, the [test road](16-driving.md#the-test-road), and `NatureTest`, where you can drive past every nature model |
+| `Assets/Scripts` | Game code: the [driving](16-driving.md), and in `Editor` the import setup for the models and the script that builds the test road |
 | `Assets/Tests` | EditMode and PlayMode tests |
 | `Assets/Settings` | URP render settings |
+| `Assets/Terrain` | The ground of `LoopTest`: its shape, and the grass, gravel and mud painted on it |
 | `Assets/TutorialInfo`, `Assets/Readme.asset` | Files from Unity's project template. The game does not use them |
 | `Packages` | The list of Unity packages |
 | `ProjectSettings` | Unity's settings for the project, and its Unity version |

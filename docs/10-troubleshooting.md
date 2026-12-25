@@ -8,6 +8,7 @@
 |---------|---------------|
 | Models or textures are missing, or files are about 1 KB | Git LFS was not on when you cloned. Run `git lfs install`, then `git lfs pull` |
 | Something on wheel colliders, such as a trailer, will not move when it is pulled | Unity holds the wheels of a standing vehicle while none of them has motor torque. Give each a tiny one, as `Trailer.cs` does |
+| A truck that stops on soft ground can never drive out again | The ground slows the wheels with brake torque, and Unity holds a braked wheel that stands still. Push against the movement of the body instead, as `Wheel.cs` does in mud |
 | The command line says another Unity has the project open | Close the project in Unity, or use another copy of the repo |
 
 ## Blender
