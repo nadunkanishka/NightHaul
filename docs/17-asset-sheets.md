@@ -22,7 +22,7 @@ The bookmarks of each PDF list every asset by name.
 
 ## Update the sheets
 
-The sheets do not change by themselves. Do this after you add or change a model, or bring one into Unity.
+**Every pull request that adds or changes a model, or brings one into Unity, updates the sheets too.** They do not change by themselves.
 
 1. Install PyMuPDF. You do this once per computer:
 
