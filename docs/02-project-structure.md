@@ -24,8 +24,9 @@
 | `Tools/Blender/Cargo` | The nine [cargo models](15-cargo-models.md), as Blender files, and the script that checks them |
 | `Tools/Blender/model_checks.py` | What the checks of the trailers and the cargo share |
 | `Tools/Blender/Nature` | The scripts that build the nature models |
+| `Tools/AssetSheets` | The scripts that make the [asset sheets](17-asset-sheets.md) |
 | `.github/workflows` | The pipeline |
-| `docs` | These guides and the README pictures |
+| `docs` | These guides, the README pictures and the [asset sheets](17-asset-sheets.md) |
 
 ## Code
 
@@ -59,6 +60,6 @@ All controls are in `Assets/InputSystem_Actions.inputactions`. The `Truck` map [
 
 ## Git LFS
 
-Images, models, audio and fonts are stored with Git LFS. The list is in `.gitattributes`. If you add a new kind of large binary file, add it there first.
+Images, models, audio, fonts and PDFs are stored with Git LFS. The list is in `.gitattributes`. If you add a new kind of large binary file, add it there first.
 
 Next: [Truck models](03-truck-models.md)

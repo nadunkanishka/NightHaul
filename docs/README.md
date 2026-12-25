@@ -39,6 +39,7 @@ The version from before the rebuild is saved in Git as the tag `before-rebuild`.
 | 14 | [Trailer models](14-trailer-models.md) | See the eight trailers, how they open, and check or build one again |
 | 15 | [Cargo models](15-cargo-models.md) | See the nine loads, their moving parts, and check or build one again |
 | 16 | [Driving](16-driving.md) | Drive the trucks, pull a trailer, and change how they drive |
+| 17 | [Asset sheets](17-asset-sheets.md) | See every model on its own page, with its status, and update the PDFs |
 
 New here? Read 1, 2 and 6 to work on the project, or 4, 11 and 5 to learn about the game.
 
@@ -57,6 +58,7 @@ New here? Read 1, 2 and 6 to work on the project, or 4, 11 and 5 to learn about 
 | A trailer model | [Trailer models](14-trailer-models.md) |
 | A cargo model | [Cargo models](15-cargo-models.md) |
 | A tree, plant or rock model | [Nature models](13-nature-models.md) |
+| Any model, or the scene it is in | [Asset sheets](17-asset-sheets.md#update-the-sheets) |
 | The plan for the crew, the driving or the look | [Game design](04-game-design.md) |
 | A step or phase of the plan | [Roadmap](05-roadmap.md) |
 | A task people will repeat | [Step-by-step guides](06-step-by-step.md) |

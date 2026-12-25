@@ -1,4 +1,5 @@
 - With every pull request, update all the docs. Before opening it, go through every row of the table in `docs/README.md`, under "Keeping these docs right", and update each file the change affects, including the main README and the changelog. Add big choices to `docs/12-decisions.md`. Say in the pull request which docs changed, or that none needed it.
+- Every time an asset is built or updated, update the asset sheet PDFs in the same pull request. Follow "Update the sheets" in `docs/17-asset-sheets.md`.
 - Start feature branches from `dev` and merge them back through a pull request.
 - When releasing, move the `[Unreleased]` notes in `CHANGELOG.md` under the new version, via a pull request.
 - Point version tags at commits on `main`.
