@@ -14,6 +14,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 - `LoopTest` scene: a 1.25 km loop of gravel road with bends, a 12 m hill and a mud patch, and a yard beside the start with the trucks and trailers. A careful lap takes a little under 2 minutes.
 - Mud slows the wheels and takes away more than half of their grip.
 - Rolled over or stuck? Hold R for 2 seconds. The truck and its trailer stand upright on the nearest free piece of road.
+- Driver's view: press V to sit in the cab and look around with the mouse or the right stick. Both door mirrors show what is behind you.
 - 150 nature models in the same look as the trucks: trees in green, autumn, snow and dead versions, plants, crops, rocks, stumps and logs. The solid ones stop the truck. They are in a test scene, not in the game yet.
 - Nine new loads of cargo: a giant duck, white and brown eggs, milk, six kinds of log, crates, an old tractor, a shaggy cow and bull, a giant gnome and a jack-in-the-box. The eggs come cracked too, the duck can be dented and the box can pop open. They are Blender files and not in Unity yet.
 

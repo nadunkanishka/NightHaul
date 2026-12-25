@@ -58,7 +58,7 @@ In Blender the front of the truck points along -Y.
 |---|---|
 | <img src="images/unity-trucks.jpg" alt="The four blue trucks side by side in Unity, seen from the front" width="340"> | <img src="images/unity-trucks-back.jpg" alt="The four trucks in Unity from behind" width="340"> |
 
-The models are in `Assets/Models/Trucks`, with one material for each colour. `TruckImport.cs` adds the hit boxes and the six wheel colliders each time Unity imports a truck, so do not add them by hand.
+The models are in `Assets/Models/Trucks`, with one material for each colour. `TruckImport.cs` adds the hit boxes and the six wheel colliders each time Unity imports a truck, so do not add them by hand. It also lays out the glass of the mirrors, so that they can show a [picture of what is behind](16-driving.md#the-drivers-view).
 
 There are no simpler versions for far away yet.
 

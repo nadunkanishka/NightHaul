@@ -72,10 +72,14 @@ The [trailers](14-trailer-models.md#check-the-trailers) and the [cargo](15-cargo
 | `ComesBackAfterARollover` | From its side or its roof, a semi and its trailer come back upright on the road, still hitched, and drive on |
 | `ComesBackBesideAParkedTrailerNotInsideIt` | A truck does not come back in a place where something stands |
 | `HoldingRBringsItBack` | Holding R for 2 seconds works, and a short press does nothing |
+| `VSitsInTheDriversSeat` | V puts the camera in the driver's seat of each truck, and V again brings back the chase camera and switches the mirrors off |
+| `MouseLooksAround` | The mouse turns the view the right way and stops at the limits |
+| `MirrorsShowWhatIsBehind` | A box behind one side of the truck shows in the mirror of that side only |
 
 | EditMode test | Checks |
 |---------------|--------|
 | `All150ModelsAreHere` | No nature model is missing |
+| `MirrorTurnsThePictureAround` | The door mirrors of each truck show left and right the way a real mirror does |
 | `ModelIsSetUp` | Each nature model has its material, distance versions, wind data and hit boxes, and stands on the ground. Each truck and trailer has its materials, hit boxes, wheels and seats, and every part is in its place |
 | `PrefabIsReadyToDrive`, `PrefabIsReadyToPull` | Each truck and trailer prefab has its weight and scripts |
 | `RampReachesTheGround`, `BoxDoorOpensBackwards` | The ramps, gates and doors of the trailers are on the right hinges |
