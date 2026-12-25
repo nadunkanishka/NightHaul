@@ -1,114 +1,127 @@
-# Night Haul
+<p align="center">
+  <img src="docs/images/cover.jpg" alt="Night Haul: a red logging truck with its headlights on, alone on a forest road at night" width="100%">
+</p>
 
-A co-op night trucking horror game, made in Unity 6.6 (6000.6.7f1, URP).
+<p align="center">
+  <b>A co-op horror game for 1 to 4 players about one truck, one bad road, and a forest that wants its things back.</b>
+</p>
 
-## Setup
+<p align="center">
+  <img src="https://img.shields.io/badge/status-early%20development-e0a458?style=flat-square" alt="Status: early development">
+  <img src="https://img.shields.io/badge/players-1--4%20co--op-8b1e1e?style=flat-square" alt="Players: 1 to 4, co-op">
+  <img src="https://img.shields.io/badge/platform-Windows-1f3a5f?style=flat-square" alt="Platform: Windows">
+  <img src="https://img.shields.io/badge/made%20with-Unity%206.6-222222?style=flat-square" alt="Made with Unity 6.6">
+</p>
 
-1. Install Git and Git LFS.
-2. Clone the repo: `git clone https://github.com/nadunkanishka/NightHaul.git`
-3. Run `git lfs install` once on your computer.
-4. Open the folder in Unity Hub with Unity 6.6 (6000.6.7f1).
+## The job is simple
 
-Big files (images, models, audio) are stored with Git LFS. See `.gitattributes`.
+Pick a load at the camp. Drive it through the forest. Deliver it before sunrise.
 
-## Branches
+Some nights it is logs. Some nights it is a giant duck. Nobody at the camp will say where any of it came from, but it was all taken from deep in the woods, and the forest has noticed it is gone.
 
-- `main`: released versions only. Every version tag points to a commit on `main`.
-- `dev`: work in progress. This is the default branch.
-- Feature branches such as `feat/truck-physics` or `fix/log-jitter` start from `dev` and merge back through a pull request.
+At first, it is only a fallen branch and a deer that stares for too long. Keep taking the money, and one night the road you drove an hour ago is not there any more. Then the trees in your mirrors start to look closer.
 
-## Versions
+And one night, the radio answers you in your own voice.
 
-Versions follow [Semantic Versioning](https://semver.org/) and track the project phases:
+<p align="center">
+  <img src="docs/images/night-road.jpg" alt="The loaded log trailer seen from behind, heading into a dark forest" width="100%">
+</p>
 
-| Version | Milestone |
-|---------|-----------|
-| `v0.1.0` | 1 Driving prototype |
-| `v0.2.0` | 2 Co-op prototype |
-| `v0.3.0` | 3 One complete night |
-| `v0.4.0` | 4 Store page and demo |
-| `v0.5.0` | 5 Full production |
-| `v1.0.0` | 6 Release |
+## What are we hauling tonight?
 
-Bump the last number (`v0.1.1`) for fixes and small updates between milestones.
-Versions below `v1.0.0` are marked as pre-releases on GitHub.
+The crew votes on a job board. Safe loads pay a little. Strange loads pay a lot, and each one is trouble in its own way:
 
-## Making a release
+| Tonight's load | The problem |
+|----------------|-------------|
+| **Logs** | They roll off one by one |
+| **Livestock** | They panic when something is near. Listen to them |
+| **Giant eggs** | They crack on every hard bump |
+| **A giant duck** | Far too heavy, far too tall, and it dents |
+| **A giant milk carton** | It sloshes, and pulls the truck with it |
+| **A giant garden gnome** | It moves when nobody is watching |
 
-1. On `dev`, move the `[Unreleased]` notes in `CHANGELOG.md` under the new version (through a pull request).
-2. Merge `dev` into `main` through a pull request.
-3. Tag `main` and push the tag:
+<sub>Planned. None of these loads is in the game yet. See the [cargo design](docs/11-cargo-design.md) for the full list.</sub>
 
-   ```
-   git switch main
-   git pull
-   git tag -a v0.1.0 -m "v0.1.0: driving prototype"
-   git push origin v0.1.0
-   ```
+## Your crew
 
-4. The `Release` GitHub Action creates the release with notes from the merged pull requests.
+Nobody can do everything. Every job needs the others, and someone always has to get out of the truck.
 
-## Drive test
+| Role | The job | The catch |
+|------|---------|-----------|
+| **Driver** | Steers, brakes and keeps the trailer straight | Sees almost nothing past the headlights |
+| **Spotter** | Aims the roof spotlight and calls out danger | Cannot touch the controls |
+| **Navigator** | Reads the paper map and works the CB radio | The map is not always right |
+| **Wrangler** | Winches the truck, clears branches, straps the load | Works outside. In the dark. Alone. |
 
-`Assets/Scenes/DriveTest.unity` is a flat test ground with the drivable cab and the log trailer hitched to it.
+With two players, one drives and the other switches between the remaining three.
 
-| Action | Keyboard | Gamepad |
-|--------|----------|---------|
-| Throttle | W / Up | Right trigger |
-| Brake (hold when stopped to reverse) | S / Down | Left trigger |
-| Steer | A, D / Left, Right | Left stick |
-| Chase or cab camera | C | Y / Triangle |
-| Look around | Hold right mouse and drag | Right stick |
-| Reset upright | R | Select |
+## What makes it scary
 
-Input lives in the `Truck` map of `Assets/InputSystem_Actions.inputactions`.
-Truck tuning (torque, gears, brakes, steering) is on the `TruckController` component of `Assets/Prefabs/Truck_Cab.prefab`.
-The trailer's mass and suspension are on `Assets/Prefabs/Trailer_Log.prefab`; the hitch joint is set up by the builder.
-Trailer colliders sit on the `Trailer` layer and wheel colliders on the `Wheels` layer, which ignore each other so the cab's rear wheels are not blocked by the trailer nose.
+- **The truck is heavy.** Mud, steep hills, rotting bridges and a long trailer that wants to jackknife.
+- **The cargo is loose.** Drive badly and you leave your pay on the road. Someone can always walk back for it.
+- **Voices fade with distance.** Walk too far from the truck and your friends turn to static.
+- **The forest is listening.** It learns your friends' voices, and it uses them.
+- **Greed has a price.** Spend your money on better tyres, lights or a chainsaw bumper. But the more you earn, the more the forest notices you.
 
-To rebuild the cab prefab and the scene after the truck model changes, use the menu **Night Haul > Build Drive Test**, or run:
+The nights go on until you get rich, escape, or stay with the forest forever. There are three ways this ends.
 
-```
-& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod NightHaul.EditorTools.DriveTestBuilder.Build
-```
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/night-cab.jpg" alt="The driver's view from the cab at night"></td>
+    <td width="50%"><img src="docs/images/night-mud.jpg" alt="The truck in deep mud ruts at night"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The view from the driver's seat</sub></td>
+    <td align="center"><sub>Mud: the first thing that will stop you</sub></td>
+  </tr>
+</table>
 
-Tests run in **Window > General > Test Runner**, or from the command line (replace `EditMode` with `PlayMode` for the drive test):
+<sub>These pictures come from an early version. The game is now being rebuilt, so the truck and road will look different.</sub>
 
-```
-& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -projectPath . -runTests -testPlatform EditMode -testResults results.xml
-```
+## The new trucks, trailers and cargo
 
-## Drive loop
+The rebuild starts with the trucks: two seats when you haul alone, four when you bring friends. Behind them comes one of eight trailers, each made for its own kind of trouble. The cargo is built too, duck included.
 
-`Assets/Scenes/DriveLoop.unity` is a 1.4 km loop road with a hill and a mud patch. The controls are the same as in the drive test.
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/truck-semi-4seat.jpg" alt="The new blue semi with four seats"></td>
+    <td width="50%"><img src="docs/images/truck-dump-2seat.jpg" alt="The new blue dump truck with two seats"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The semi, with room for the whole crew</sub></td>
+    <td align="center"><sub>The dump truck, for one driver</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/trailer-on-semi.jpg" alt="The blue semi pulling a trailer with a low deck and two ramps"></td>
+    <td width="50%"><img src="docs/images/trailer-livestock.jpg" alt="The livestock trailer with one side gate folded down as a ramp"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The lowboy, for anything giant</sub></td>
+    <td align="center"><sub>The livestock trailer, with a gate for each animal</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/cargo-on-lowboy.jpg" alt="The blue semi pulling a giant yellow duck"></td>
+    <td width="50%"><img src="docs/images/cargo-livestock.jpg" alt="A shaggy cow and a shaggy orange bull with long horns"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The duck. Do not ask</sub></td>
+    <td align="center"><sub>Livestock, before anything scares them</sub></td>
+  </tr>
+</table>
 
-The scene is generated, so changes made to it by hand are lost at the next build. To change the road, edit the layout in `Assets/Scripts/Editor/DriveLoopBuilder.cs`, then use the menu **Night Haul > Build Drive Loop**, or run:
+## The road ahead
 
-```
-& "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe" -batchmode -quit -projectPath . -executeMethod NightHaul.EditorTools.DriveLoopBuilder.Build
-```
+| Version | Milestone | |
+|---------|-----------|---|
+| `v0.1.0` | Driving prototype | **In progress** |
+| `v0.2.0` | Co-op prototype | |
+| `v0.3.0` | One complete night | |
+| `v0.4.0` | Store page and demo | |
+| `v0.5.0` | Full production | |
+| `v1.0.0` | Release | |
 
-Tyre grip on mud is the static friction of `Assets/Art/Materials/Mud.physicMaterial` (1 is full grip). Rebuilding resets it to `MudGrip` in the builder.
-The terrain in `Assets/Terrain/` is binary and stored with Git LFS.
+See the [roadmap](docs/05-roadmap.md) for every step, and the [changelog](CHANGELOG.md) for what is new.
 
-## Building 3D assets
+## For developers
 
-Models are built by Python scripts in `Tools/Blender/`, run by Blender 5.2 with no UI.
-
-1. Install Blender 5.2.
-2. From the repo root, run a build script, for example:
-
-   ```
-   & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/build_truck.py
-   ```
-
-3. The script writes FBX files to `Assets/Art/Models/` and preview renders to `Tools/Blender/previews/`.
-   It stops with an error if a model goes over its triangle budget or the exported FBX does not match what was built.
-
-Scripts:
-
-- `build_truck.py`: the truck cab and trailers.
-- `build_roads.py`: the road tiles and their textures.
-- `build_props.py`: trees, rocks, logs, ground cover and roadside props. Run it after the other two: its previews use their models.
-
-Conventions: 1 unit = 1 metre, models face forward (+Z in Unity), wheel pivots sit at the axle centre.
+Everything technical is in the [docs folder](docs/README.md): setup, how the code works, step-by-step guides, tests, the pipeline and releases. Start with [Setup](docs/01-setup.md).

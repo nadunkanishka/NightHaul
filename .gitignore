@@ -8,6 +8,7 @@
 /[Uu]ser[Ss]ettings/
 /[Mm]emoryCaptures/
 /[Rr]ecordings/
+/UIElementsSchema/
 
 # Asset meta data should only be ignored when the corresponding asset is also ignored
 !/[Aa]ssets/**/*.meta
@@ -57,3 +58,6 @@ desktop.ini
 # Blender build output (rebuilt by Tools/Blender scripts)
 /Tools/Blender/build/
 __pycache__/
+
+# Pictures and facts for the asset sheets (rebuilt by Tools/AssetSheets/render.py)
+/Tools/AssetSheets/build/
