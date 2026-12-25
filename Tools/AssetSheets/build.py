@@ -87,10 +87,8 @@ def status_rows(facts, folder, model, prefab, used):
     game = [s for s in used if s not in tests]
     versions = facts["distance_versions"]
     distance = yes(versions, f", {len(versions)} ({', '.join(f'{v:,}' for v in versions)} triangles)")
-    if os.path.exists(model + ".meta"):
-        with open(model + ".meta", encoding="utf-8") as f:
-            if "generateMeshLods: 1" in f.read():
-                distance = yes(True, ", made by Unity for each part")
+    if folder in ("Trucks", "Trailers", "Cargo"):  # TruckImport.cs has Unity make them
+        distance = yes(os.path.exists(model), ", made by Unity for each part")
     if facts["hit_boxes"]:
         boxes = yes(True, f", {facts['hit_boxes']} ({facts['hit_box_triangles']:,} triangles)")
     else:
