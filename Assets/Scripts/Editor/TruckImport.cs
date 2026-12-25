@@ -5,25 +5,25 @@ using UnityEngine;
 
 namespace NightHaul
 {
-    /// Sets up every model in Assets/Models/Trucks: the materials, the hit boxes and the wheel colliders.
+    /// Sets up every truck and trailer in Assets/Models: the materials, the hit boxes and the wheel colliders.
     class TruckImport : AssetPostprocessor
     {
-        const string Folder = "Assets/Models/Trucks/";
+        static readonly string[] Folders = { "Assets/Models/Trucks/", "Assets/Models/Trailers/" };
         const float Travel = 0.3f; // how far a wheel can move up and down, in metres
 
         // Raise this after changing this file. Otherwise Unity keeps the models it has already imported.
-        public override uint GetVersion() => 1;
+        public override uint GetVersion() => 2;
 
-        bool IsTruck => assetPath.StartsWith(Folder);
+        bool IsVehicle => Folders.Any(assetPath.StartsWith);
 
         void OnPreprocessModel()
         {
-            if (!IsTruck) return;
+            if (!IsVehicle) return;
             var importer = (ModelImporter)assetImporter;
             importer.animationType = ModelImporterAnimationType.None;
             importer.importAnimation = importer.importCameras = importer.importLights = importer.importBlendShapes = false;
             importer.importTangents = ModelImporterTangents.None; // no normal map uses them
-            foreach (var path in Directory.GetFiles(Folder, "M_*.mat"))
+            foreach (var path in Folders.SelectMany(f => Directory.GetFiles(f, "M_*.mat"))) // trailers use the paint of the trucks too
             {
                 var material = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (material) importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), material.name), material);
@@ -32,7 +32,7 @@ namespace NightHaul
 
         void OnPostprocessModel(GameObject model)
         {
-            if (!IsTruck) return;
+            if (!IsVehicle) return;
             HitBoxes.Add(model);
             foreach (var look in model.GetComponentsInChildren<MeshFilter>().Where(p => p.name.Contains("_Wheel_")))
             {
@@ -42,6 +42,21 @@ namespace NightHaul
                 wheel.radius = look.sharedMesh.bounds.extents.y;
                 wheel.suspensionDistance = Travel;
                 wheel.mass = 80;
+            }
+            AddFeet(model);
+        }
+
+        /// The hit boxes of a trailer's support legs end 4 cm above the feet, so a parked trailer would sink into the ground.
+        static void AddFeet(GameObject model)
+        {
+            foreach (var leg in model.GetComponentsInChildren<MeshCollider>().Where(c => c.name.Contains("_LegInner_")))
+            {
+                var box = leg.sharedMesh.bounds;
+                var bottom = leg.transform.parent.GetComponent<MeshFilter>().sharedMesh.bounds.min.y;
+                var foot = leg.transform.parent.gameObject.AddComponent<BoxCollider>();
+                foot.center = leg.transform.localPosition + new Vector3(box.center.x, 0, box.center.z);
+                foot.center = new Vector3(foot.center.x, bottom + 0.05f, foot.center.z);
+                foot.size = new Vector3(box.size.x, 0.1f, box.size.z);
             }
         }
     }
