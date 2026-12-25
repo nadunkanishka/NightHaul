@@ -49,6 +49,7 @@ A loop of 1.3 km in the `LoopTest` scene, in daylight. A careful lap at up to 50
 - **The surfaces** come in this order: carpet, gravel, dirt, mud, a little gravel, and carpet again. The [road tiles](18-road-tiles.md) show each one.
 - **The hill** is 12 m high and climbs up to 10 percent, on gravel. Its top is in a bend.
 - **The mud** is 40 m long, near the end of the loop, with 20 m at each side where it begins and ends.
+- **The [roadside props](19-roadside-props.md)** warn of what comes: signs before the hill, bends, dirt and mud, and arrows in two of the dirt bends. A guardrail runs around the bend on top of the hill, and utility poles stand along the dirt road. You drive through the reflector posts, and the rest is solid.
 
 | Up the hill | Into the mud |
 |---|---|
@@ -79,8 +80,9 @@ Hold R for 2 seconds. The truck comes back upright on the nearest piece of road 
 
 1. For mud beside the road, select `Terrain` in the scene and paint with the layer `Mud`. The wheels feel it at once.
 2. For the road, change the list `Tiles` at the top of `Assets/Scripts/Editor/LoopTestBuilder.cs`. It names the [road tiles](18-road-tiles.md) in driving order. The last tile must end where the first one starts, or Unity's Console says how far off it is. For the yard, change the numbers below the list.
-3. In the menu, click **Night Haul > Build LoopTest scene**. This makes the whole scene again from `DriveTest`, so what you changed or painted by hand in `LoopTest` is lost.
-4. [Run the PlayMode tests](07-testing.md). They drive every trailer around the loop.
+3. For the signs, posts, guardrail and poles, change the lists and numbers at the top of `Assets/Scripts/Editor/LoopTestProps.cs`. They count points of the road, 10 for each tile, so check them after you change the list of tiles.
+4. In the menu, click **Night Haul > Build LoopTest scene**. This makes the whole scene again from `DriveTest`, so what you changed or painted by hand in `LoopTest` is lost.
+5. [Run the PlayMode tests](07-testing.md). They drive every trailer around the loop.
 
 ## Pull a trailer
 
