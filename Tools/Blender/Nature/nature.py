@@ -1,5 +1,5 @@
 """Night Haul nature set. Every shape is made here from formulas; nothing is copied from another pack.
-Run: blender -b --factory-startup -P nature.py -- <output folder> [asset names...]   (no names = all)
+Writes to Tools/Blender/build/Nature. Run: blender -b --factory-startup -P nature.py [-- asset names...]   (no names = all)
 Look rules, taken from the truck: metres, matte solid colours, broad flat planes that meet at narrow bevels."""
 import bpy, sys, os, zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -35,9 +35,11 @@ for i in range(1, 8): group(f'Rock_{i}', lambda a, i=i: rocks.rock(a, i), 3, (f'
 for n, f in (('TreeStump', rocks.stump), ('WoodLog', rocks.log)): group(n, f, 3, (n, {}, False), (n+'_Moss', {}, 'moss'), (n+'_Snow', {}, True))
 
 SEED = lambda key: zlib.crc32(key.replace('CactusFlowers', 'Cactus').replace('Bush_', 'BushBerries_').replace('Rock_2', 'Rock_Moss_2').encode())
-def main(out, names):
-    os.makedirs(out, exist_ok=True); names = names or list(SET); jobs = {}
-    for n in names: jobs.setdefault(SET[n][0], []).append(n)
+def main(names):
+    if set(names) - set(SET): sys.exit(f'No such model: {sorted(set(names) - set(SET))}')
+    out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build', 'Nature')
+    os.makedirs(out, exist_ok=True); jobs = {}
+    for n in (n for n in SET if not names or n in names): jobs.setdefault(SET[n][0], []).append(n)
     for key, members in jobs.items():
         bpy.ops.wm.read_factory_settings(use_empty=True); base = Asset(SEED(key), LODS[key]); MAKE[key](base)
         for n in members:
@@ -49,4 +51,4 @@ def main(out, names):
 
 if __name__ == '__main__':
     if sys.argv[-1] == 'list': print(*[f'{k}: '+' '.join(n for n in SET if SET[n][0] == k) for k in MAKE], sep='\n'); sys.exit()
-    out, *names = sys.argv[sys.argv.index('--')+1:]; main(out, names)
+    main(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else [])

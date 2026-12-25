@@ -30,10 +30,13 @@ def test(o):
     inv=sum(v<0 and op==0 for _,op,v in isl); specks=sum(op==0 and k<14 for k,op,_ in isl); z=min(v.co.z for v in bm.verts)
     return dict(loose=loose,thin=thin,multi=multi,inward=inv,specks=specks,floating=flo,back=int(back>=len(n)*.01)),z
 def box(o): v=np.array([x.co for x in o.data.vertices]); return v.min(0),v.max(0)
-names=[x for x in sys.argv[sys.argv.index('--')+2:]]; d=sys.argv[sys.argv.index('--')+1]
-for p in [f'{d}/{n}.blend' for n in names] or sorted(glob.glob(d+'/*.blend')):
-    if 'Review' in p: continue
-    nm=os.path.basename(p)[:-6]; bpy.ops.wm.open_mainfile(filepath=p); O=bpy.data.objects; lod=sorted([o for o in O if o.name.startswith(f'SM_{nm}_LOD')],key=lambda o:o.name); col=[o for o in O if o.name.startswith(f'COL_{nm}_')]
+names = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+src = os.path.abspath(os.path.dirname(os.path.abspath(__file__))+'/../build/Nature')
+files = {os.path.basename(p)[:-6]: p for p in sorted(glob.glob(src+'/*.blend')) if not os.path.basename(p).startswith('Review_')}
+if not files or set(names) - set(files): sys.exit(f'Not in {src}: {sorted(set(names) - set(files)) or "any model"}')
+for nm,p in files.items():
+    if names and nm not in names: continue
+    bpy.ops.wm.open_mainfile(filepath=p); O=bpy.data.objects; lod=sorted([o for o in O if o.name.startswith(f'SM_{nm}_LOD')],key=lambda o:o.name); col=[o for o in O if o.name.startswith(f'COL_{nm}_')]
     why=[]; tris=[len(o.data.polygons) for o in lod]
     if len(lod)+len(col)!=len(O) or len(lod)<3: why.append('objects')
     for i,o in enumerate(lod):
