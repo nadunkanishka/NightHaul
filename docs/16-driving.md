@@ -2,15 +2,15 @@
 
 [All guides](README.md)
 
-All four [trucks](03-truck-models.md) drive in Unity, on a flat test ground. The semis can pull all eight [trailers](14-trailer-models.md). There is no road or driver's view yet.
+All four [trucks](03-truck-models.md) drive in Unity, on a flat ground and around a looping test road. The semis can pull all eight [trailers](14-trailer-models.md). There is no driver's view yet.
 
 <img src="images/unity-drive-test.jpg" alt="The dump truck seen from behind on a flat grey test ground, with crates in its bed" width="100%">
 
 ## Try it
 
-1. Open `Assets/Scenes/DriveTest.unity`.
+1. Open `Assets/Scenes/LoopTest.unity` for the test road, or `DriveTest.unity` for the flat ground.
 2. Click **Play**, then click in the Game view.
-3. Press 1 to 4 to choose a truck. This also puts it back at its start, with the trailer it pulls, so use it after a rollover.
+3. Press 1 to 4 to choose a truck. This also puts it back at its start, with the trailer it pulls, so use it to start again.
 
 | Key | Gamepad | Does |
 |-----|---------|------|
@@ -19,8 +19,40 @@ All four [trucks](03-truck-models.md) drive in Unity, on a flat test ground. The
 | A and D, left and right arrows | Left stick | Steer |
 | Space | A | Handbrake |
 | H | X | Hitch or unhitch a trailer |
+| R, held for 2 seconds | Y, held for 2 seconds | Put the truck and its trailer back on the road. Only where there is a road |
 
-Keys 1 to 4 work only in this scene. The two dump trucks have loose crates in the bed.
+Keys 1 to 4 work only in these two scenes. The two dump trucks have loose crates in the bed.
+
+## The test road
+
+<img src="images/unity-loop.jpg" alt="The whole test road from above: a loop with a yard at its side and a dark patch of mud" width="100%">
+
+A loop of 1.25 km in the `LoopTest` scene, in daylight. A careful lap at up to 50 km/h takes about 1 minute 45 seconds, with or without a trailer.
+
+- **The yard** is where you start. The trucks face the road, with the trailers in a row behind them. Turn left on the road to drive the loop in the usual direction.
+- **The hill** is 12 m high and climbs up to 11 percent. Its top is in a bend.
+- **The mud** is 35 m long, just before the last bends.
+
+| Up the hill | Into the mud |
+|---|---|
+| <img src="images/unity-loop-hill.jpg" alt="The semi pulling the tank trailer up the hill" width="340"> | <img src="images/unity-loop-mud.jpg" alt="The semi pulling the tank trailer towards the dark mud" width="340"> |
+
+In mud a wheel has 45 percent of its normal grip, and the mud holds it back. Stopping there takes about 30 percent further.
+
+### After a rollover
+
+| Rolled over | After holding R |
+|---|---|
+| <img src="images/unity-rollover.jpg" alt="The semi and the tank trailer on their sides beside the road" width="340"> | <img src="images/unity-recovered.jpg" alt="The semi and the tank trailer upright on the road" width="340"> |
+
+Hold R for 2 seconds. The truck comes back upright on the nearest piece of road where nothing stands, facing the way it faced before. A trailer stays hitched and stands straight behind it. It costs nothing.
+
+### Change the test road
+
+1. For more mud, select `Terrain` in the scene and paint with the layer `Mud`. The wheels feel it at once.
+2. For the bends, the hill or the yard, change the numbers at the top of `Assets/Scripts/Editor/LoopTestBuilder.cs`.
+3. In the menu, click **Night Haul > Build LoopTest scene**. This makes the whole scene again from `DriveTest`, so what you changed or painted by hand in `LoopTest` is lost.
+4. [Run the PlayMode tests](07-testing.md). They drive every trailer around the loop.
 
 ## Pull a trailer
 
@@ -45,8 +77,10 @@ When you reverse, steer the other way: to send the back of the trailer to the le
 | `TruckControls` | Sets those three from the keyboard or gamepad. Switched off, it leaves the truck parked |
 | `Trailer` | The hitch, the support legs and the brakes of a trailer |
 | `Wheel` | A wheel collider and the wheel you see. Trucks and trailers share it |
+| `Road` | The middle line of the road. The truck uses it to come back after a rollover |
+| `Mud` | On a Terrain, tells the wheels where mud is painted |
 | `ChaseCamera` | Follows a truck from behind, further away when it pulls a trailer |
-| `TruckPicker` | Keys 1 to 4 in the test scene. It is with the tests, not in the game |
+| `TruckPicker` | Keys 1 to 4 in the test scenes. It is with the tests, not in the game |
 
 The trucks are in `Assets/Prefabs/Trucks`, and the trailers in `Assets/Prefabs/Trailers`. Each prefab is the model with its weight, its balance point and the scripts.
 

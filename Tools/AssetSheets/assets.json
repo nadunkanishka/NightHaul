@@ -3,7 +3,7 @@
   "tasks": {
     "2.01": {"task": "Make the semi cab drive with 6 WheelColliders", "status": "Done"},
     "2.02": {"task": "Hitch a trailer with a configurable joint", "status": "Done"},
-    "2.04": {"task": "Hitch, park and swap trailers", "status": "In progress"},
+    "2.04": {"task": "Hitch, park and swap trailers", "status": "Done"},
     "2.07": {"task": "Make the dump truck drive", "status": "Done"},
     "3.01": {"task": "Truck cab", "status": "In progress"},
     "3.02": {"task": "Cab inside: wheel, seats, dashboard and mirrors", "status": "Done"},
