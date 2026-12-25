@@ -78,9 +78,9 @@ The nights go on until you get rich, escape, or stay with the forest forever. Th
 
 <sub>These pictures come from an early version. The game is now being rebuilt, so the truck and road will look different.</sub>
 
-## The new trucks
+## The new trucks and trailers
 
-The rebuild starts with the trucks: two seats when you haul alone, four when you bring friends.
+The rebuild starts with the trucks: two seats when you haul alone, four when you bring friends. Behind them comes one of eight trailers, each made for its own kind of trouble.
 
 <table>
   <tr>
@@ -90,6 +90,14 @@ The rebuild starts with the trucks: two seats when you haul alone, four when you
   <tr>
     <td align="center"><sub>The semi, with room for the whole crew</sub></td>
     <td align="center"><sub>The dump truck, for one driver</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/trailer-on-semi.jpg" alt="The blue semi pulling a trailer with a low deck and two ramps"></td>
+    <td width="50%"><img src="docs/images/trailer-livestock.jpg" alt="The livestock trailer with one side gate folded down as a ramp"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>The lowboy, for anything giant</sub></td>
+    <td align="center"><sub>The livestock trailer, with a gate for each animal</sub></td>
   </tr>
 </table>
 

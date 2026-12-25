@@ -37,6 +37,8 @@ They look for:
 
 Only files that Git tracks are checked, so run `git add` first.
 
+The trailer models have [their own check](14-trailer-models.md#check-the-trailers), which needs Blender. The pipeline does not run it.
+
 ## What the tests cover
 
 | PlayMode test | Checks |

@@ -6,6 +6,8 @@ The big choices and why we made them, newest first. Read this before you change 
 
 | Date | Decision | Why |
 |------|----------|-----|
+| 2026-12-25 | The livestock trailer has three gates on its side, one for each stall, and none at the rear | It carries three animals, and one gate for all of them makes no sense. The crew opens each gate and loads each animal on its own |
+| 2026-12-25 | There are eight trailers, one Blender file each, and one script builds them all with the truck's own paint and wheels | They always match the trucks, and a change to a shared part is made once. See [Trailer models](14-trailer-models.md) |
 | 2026-12-25 | The nature models are made by scripts, and their Blender files are not in Git | The scripts make the same files again in a few minutes, and small text files are easy to compare |
 | 2026-12-25 | The truck drives through bushes and small plants. Trees, cactus, rocks, stumps and logs stop it | Small plants that stop a 9-tonne truck would feel wrong, and fewer hit boxes cost less |
 | 2026-12-25 | Every pull request from outside the project needs our approval before its checks run | The repo is public, and the checks run on our own PC. See [Pipeline](09-pipeline.md#the-runner-pc) |
