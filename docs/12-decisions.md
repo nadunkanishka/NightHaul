@@ -6,6 +6,9 @@ The big choices and why we made them, newest first. Read this before you change 
 
 | Date | Decision | Why |
 |------|----------|-----|
+| 2026-12-26 | The dump truck gets a job of its own: giant potatoes, loose in its bed. That makes 11 loads in the first release, not 10 | It was built and drives, but no load used it. See [the dump truck job](11-cargo-design.md#the-dump-truck-job) |
+| 2026-12-26 | The truck can run out of fuel and break down | Careful driving should help the truck too, not only the load. See [Fuel and breakdowns](04-game-design.md#fuel-and-breakdowns) |
+| 2026-12-26 | A monster shoots burning arrows at the fuel tank | The tank must stay away from fire, but nothing in the game burned. See [the fire monster](11-cargo-design.md#the-fire-monster) |
 | 2026-12-25 | Unity makes the lighter versions of the trucks, trailers and loads. They are not made in Blender, as they are for the nature models, road tiles and roadside props | Trucks have many moving parts, and Unity makes versions of each part. There is nothing to build again after a change to a model. See [Truck models](03-truck-models.md#lighter-versions-for-far-away) |
 | 2026-12-25 | The old tractor is cargo that can be driven, and it drives itself onto the lowboy. It is kept with the other loads, not with the trucks | Loading it is part of the job, and one script drives it and the trucks. See [Driving](16-driving.md#load-the-tractor) |
 | 2026-12-25 | The ramps of the lowboy are 2.62 m long, not 1.85 m | At 32 degrees the tractor got stuck or tipped over backwards. Now they are 22 degrees steep, and folded up they are as high as the truck |
