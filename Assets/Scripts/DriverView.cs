@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace NightHaul
 {
-    /// Switches between the chase camera and the driver's seat. In the seat you look around with the mouse, and the door mirrors work.
+    /// Switches between the chase camera and the driver's seat. In the seat you look around with the mouse, and the mirrors work.
     [RequireComponent(typeof(Camera), typeof(ChaseCamera))]
     public class DriverView : MonoBehaviour
     {
@@ -22,7 +22,7 @@ namespace NightHaul
         Camera view;
         InputAction change, look;
         Transform truck, seat;
-        DoorMirror[] mirrors;
+        TruckMirror[] mirrors;
         Vector2 turn; // to the right and up
         float outsideView, outsideClip;
 
@@ -60,7 +60,7 @@ namespace NightHaul
             if (!Inside || !chase.Target) return;
             if (truck != chase.Target) TakeSeat(chase.Target);
             transform.SetPositionAndRotation(seat.position + truck.rotation * Eyes, truck.rotation * Quaternion.Euler(-turn.y, turn.x, 0));
-            for (var i = 0; i < mirrors.Length; i++) mirrors[i].Follow(Time.frameCount % 2 == i); // each is a whole extra picture, so they take turns
+            for (var i = 0; i < mirrors.Length; i++) mirrors[i].Follow(Time.frameCount % mirrors.Length == i); // each is a whole extra picture, so they take turns
         }
 
         void TakeSeat(Transform next)
@@ -68,7 +68,7 @@ namespace NightHaul
             LeaveSeat();
             truck = next;
             seat = truck.GetComponentsInChildren<Transform>().First(p => p.name.EndsWith("_Seat_FL"));
-            mirrors = new[] { new DoorMirror(truck, "L", mirrorImage), new DoorMirror(truck, "R", mirrorImage) };
+            mirrors = new[] { "L", "R", "In" }.Select(side => TruckMirror.Find(truck, side, mirrorImage)).Where(m => m != null).ToArray();
         }
 
         void LeaveSeat()
