@@ -18,7 +18,8 @@ from model_checks import check_loose, check_part, check_scripts, hit_box_planes,
 RADIUS = 0.51  # of every wheel
 MAX_STEER = 35  # degrees, as in Truck.cs
 WHEELS = {f"Wheel_{w}" for w in ("FL", "FR", "R1L", "R1R", "R2L", "R2R")}
-OWN_PARTS = {"Body", "Glass", "Chassis", "Interior", "SteeringWheel", "Seat_FL", "Seat_FR", "Mirror_L", "Mirror_R"} | WHEELS
+OWN_PARTS = {"Body", "Glass", "Chassis", "Interior", "SteeringWheel", "Needle_Speed", "Needle_Engine", "Needle_Fuel",
+             "Seat_FL", "Seat_FR", "Mirror_L", "Mirror_R"} | WHEELS
 # How far a part may stick out of the hit boxes, in metres. The mud flaps hang under the chassis, and the hitch plate must not catch a trailer
 MAX_GAP = {"Chassis": 0.40, "FifthWheel": 0.32, "Bed": 0.22, "FrontTrim": 0.18, "Lights_Marker": 0.18, "Wheel": 0.18}
 
@@ -30,7 +31,7 @@ def points(obj):
 def check_names(kind, parts, root, fail):
     """The game finds the parts it moves by their names."""
     seats = int(re.search(r"(\d)Seat", bpy.data.filepath)[1])
-    needed = OWN_PARTS | ({"Seat_RL", "Seat_RR"} if seats == 4 else set()) | ({"FifthWheel"} if kind == "Semi" else {"Bed", "Tailgate"})
+    needed = OWN_PARTS | ({"Seat_RL", "Seat_RR"} if seats == 4 else set()) | ({"FifthWheel", "Mirror_In"} if kind == "Semi" else {"Bed", "Tailgate"})
     if needed - set(parts):
         fail(f"not a separate part: {', '.join(sorted(needed - set(parts)))}")
     if sum(n.startswith("Seat_") for n in parts) != seats:
