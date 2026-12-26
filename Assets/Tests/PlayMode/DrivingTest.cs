@@ -30,16 +30,24 @@ public abstract class DrivingTest
         Things.Clear();
     }
 
-    protected void Place(string name)
+    protected void Place(string name, string folder = "Trucks")
     {
         var ground = GameObject.CreatePrimitive(PrimitiveType.Cube);
         ground.transform.localScale = new Vector3(4000, 1, 4000);
         ground.transform.position = Site + Vector3.down * 0.5f;
         Things.Add(ground);
-        var made = Add($"Trucks/{name}", Site, 0);
+        var made = Add($"{folder}/{name}", Site, 0);
         made.GetComponent<TruckControls>().enabled = false;
         Truck = made.GetComponent<Truck>();
         Run(2); // settle on the wheels
+    }
+
+    /// Gives the flat ground the grip of a road tile, such as "Dirt".
+    protected void Surface(string tile)
+    {
+        var road = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Models/Roads/Road_{tile}_Straight.fbx").GetComponentInChildren<Ground>();
+        var ground = Things[0].AddComponent<Ground>();
+        (ground.GripAtStart, ground.GripAtEnd, ground.MudAtStart, ground.MudAtEnd) = (road.GripAtStart, road.GripAtEnd, road.MudAtStart, road.MudAtEnd);
     }
 
     protected GameObject Add(string prefab, Vector3 place, float heading)

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace NightHaul
 {
-    /// A trailer with its brakes and support legs, and the joint that holds it to a semi.
+    /// A trailer with its brakes, support legs and ramps, and the joint that holds it to a semi.
     [RequireComponent(typeof(Rigidbody))]
     public class Trailer : MonoBehaviour
     {
@@ -13,6 +13,10 @@ namespace NightHaul
         const float LegSpeed = 0.25f;        // m/s
         const float PullSpeed = 0.5f;        // m/s
         const float ParkedBrake = 5;         // m/s²
+        const float RampAngle = 112;         // degrees from upright to the ground
+        const float RampSpeed = 60;          // degrees per second
+        const float RampReach = 9;           // metres from the hinges, enough to close them from the deck
+        const float RampLength = 2.7f;       // metres behind the hinges that must be free
 
         /// The semi that pulls it, or null.
         public Truck Truck { get; private set; }
@@ -21,11 +25,15 @@ namespace NightHaul
         public Transform Pin { get; private set; }
         /// How hard the driver brakes, in m/s².
         public float Braking { get; set; }
-        /// It is still being locked, or its legs are moving. The truck waits for this.
-        public bool Busy => Truck && (parking || joint.xMotion != ConfigurableJointMotion.Locked || !LegsAt(0));
+        /// The ramps are down, or on their way down.
+        public bool RampsDown { get; private set; }
+        /// It is still being locked, its legs are moving or its ramps are not up. The truck waits for this.
+        public bool Busy => Truck && (rampAngle > 0 || parking || joint.xMotion != ConfigurableJointMotion.Locked || !LegsAt(0));
 
         Wheel[] wheels;
         Transform legs;
+        Transform[] ramps; // most trailers have none
+        float rampAngle;
         Vector3 legsUp;
         ConfigurableJoint joint;
         float hitchedLoad, parkedLoad; // kg on each wheel. The hitch or the legs carry the rest
@@ -38,6 +46,7 @@ namespace NightHaul
             Pin = parts.First(p => p.name == "Trailer_Hitch");
             legs = parts.First(p => p.name.EndsWith("_Legs"));
             legsUp = legs.localPosition;
+            ramps = parts.Where(p => p.name.StartsWith("SM_") && p.name.Contains("_Ramp_")).ToArray();
 
             var colliders = GetComponentsInChildren<WheelCollider>();
             var axles = colliders.Average(w => w.transform.localPosition.z);
@@ -60,6 +69,7 @@ namespace NightHaul
                 wheel.Collider.motorTorque = 0.001f; // at 0 Unity holds the wheels of a standing trailer, and no truck can pull it away
                 wheel.Collider.sprungMass = Truck ? hitchedLoad : parkedLoad; // Unity shares the weight out evenly again when a part moves
             }
+            MoveRamps();
             if (!Truck) return;
 
             legs.localPosition = Vector3.MoveTowards(legs.localPosition, legsUp + Vector3.down * (parking ? LegDrop : 0), LegSpeed * Time.fixedDeltaTime);
@@ -72,6 +82,29 @@ namespace NightHaul
                 else SetMotion(ConfigurableJointMotion.Locked);
             }
         }
+
+        void MoveRamps()
+        {
+            var angle = Mathf.MoveTowards(rampAngle, RampsDown ? RampAngle : 0, RampSpeed * Time.fixedDeltaTime);
+            if (angle == rampAngle) return;
+            rampAngle = angle;
+            foreach (var ramp in ramps) ramp.localRotation = Quaternion.Euler(-angle, 0, 0);
+        }
+
+        /// It has ramps and stands still. A truck that pulls it can always reach them, any other vehicle only from close by.
+        public bool RampsReachable(Truck truck) => ramps.Length > 0 && Body.linearVelocity.magnitude < 0.5f
+            && (Truck == truck || !truck.Trailer && Vector3.Distance(truck.transform.position, Hinges) < RampReach);
+
+        Vector3 Hinges => ramps.Aggregate(Vector3.zero, (sum, ramp) => sum + ramp.position) / ramps.Length;
+
+        /// Opens or closes the ramps, unless something stands on them or where they come down.
+        public void ToggleRamps()
+        {
+            if (RampsFree) RampsDown = !RampsDown;
+        }
+
+        public bool RampsFree => Physics.OverlapBox(Hinges - transform.forward * (RampLength / 2), new Vector3(1.25f, 1.5f, RampLength / 2), transform.rotation)
+            .All(c => !c.attachedRigidbody || c.attachedRigidbody == Body);
 
         /// The truck stands still, close enough and straight enough in front of it.
         public bool CanHitch(Truck truck) => !Truck && truck.Hitch && !truck.Trailer && truck.IsStanding

@@ -21,19 +21,19 @@ Early nights carry one cargo type. Later nights can mix them.
 
 ## Pay
 
-- Loads with many pieces, such as eggs and logs, pay per piece.
+- Loads with many pieces, such as eggs, logs and potatoes, pay per piece.
 - Single items, such as the duck, pay by condition. A dented duck pays less.
 - Something that fell off can be winched back on, by anyone willing to go and get it.
 
 ## Cargo in the first release
 
-Each cargo has one quirk, so each one is its own driving puzzle. The [trailers](14-trailer-models.md) and the [cargo](15-cargo-models.md) are ready in Blender, but not in the game.
+Each cargo has one quirk, so each one is its own driving puzzle. The [trailers](14-trailer-models.md) and the [cargo](15-cargo-models.md) are ready in Blender, except the potatoes, and [half of the loads](15-cargo-models.md#in-unity) are in Unity too. None has its quirk yet.
 
 | Cargo | Kind | Trailer | Quirk | Delivered to |
 |-------|------|---------|-------|--------------|
 | Logs | Normal | Log | Roll off one by one | Sawmill |
 | Crates | Normal | Box | None. The easy load, with low pay | Fuel station |
-| Fuel tank | Normal | Tank | The heaviest. Sloshes, and must stay away from fire | Fuel station |
+| Fuel tank | Normal | Tank | The heaviest. Sloshes, and must stay away from [fire](#the-fire-monster) | Fuel station |
 | Old tractor | Normal | Lowboy | Rolls off if its straps come loose | Farm |
 | Livestock | Normal | Livestock pen | Panics when something is near, which warns the crew | Farm |
 | Giant eggs | Weird | Egg | Crack on hard bumps | Diner |
@@ -41,6 +41,29 @@ Each cargo has one quirk, so each one is its own driving puzzle. The [trailers](
 | Giant milk carton | Weird | Lowboy | Tall. Sloshes and pulls the truck in corners | Diner |
 | Giant garden gnome | Weird | Lowboy | Moves when nobody watches it, so the Spotter must look back | Mansion |
 | Giant jack-in-the-box | Weird | Lowboy | Bumps wind it up until it pops open | Mansion |
+| Giant potatoes | Weird | None. They lie in the bed of the [dump truck](#the-dump-truck-job) | Bounce out on bumps and roll away | Farm |
+
+### The dump truck job
+
+| Front | Back |
+|---|---|
+| <img src="images/truck-dump-4seat.jpg" alt="The blue dump truck with four seats, from the front" width="340"> | <img src="images/truck-dump-4seat-back.jpg" alt="The dump truck from behind, with its bed" width="340"> |
+
+The giant potatoes are the only load for the dump truck. All others go on a trailer behind the semi.
+
+- They lie loose in the bed, with no straps. On bumps they bounce over the sides, and on a hill they keep rolling.
+- At the farm the truck stops and tips its bed, and the potatoes roll out. Tipping it on a slope can turn the truck over.
+- The job board shows that the job uses the dump truck.
+
+### The fire monster
+
+It comes only when the crew hauls fuel. It hides in the trees and shoots burning arrows at the tank.
+
+- The glow of an arrow gives it away, and the Spotter can see it first.
+- The light of the spotlight scares it off.
+- An arrow in the tank keeps burning until a player gets out and removes it.
+
+Its look is not decided, nor what happens when nobody removes the arrow in time: the fuel is lost, or the tank explodes.
 
 ## Cargo for later updates
 
@@ -69,6 +92,8 @@ Most cargo follows [the look of the game](04-game-design.md#how-it-looks). These
 | **Giant jack-in-the-box.** Smooth, matt and in calm colours, built up in raised layers. A jester waits inside | <img src="images/cargo-jack-open.jpg" alt="Open jack-in-the-box with a jester on a spring" width="380"> |
 
 Later, the snail gets a fat body, eyes on short stalks and one big round shell. The teddy bear gets a tall, rounded body, tiny ears, stubby arms and sleepy eyes. Both are smooth toys, like the duck.
+
+The giant potatoes have no look yet.
 
 The look changes nothing about a cargo's quirk, pay or trailer.
 

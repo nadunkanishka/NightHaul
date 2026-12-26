@@ -2,7 +2,7 @@
 
 [All guides](README.md)
 
-There are 150 trees, plants, rocks, stumps and logs. They are in Unity, with hit boxes and distance versions. No game scene uses them yet.
+There are 150 trees, plants, rocks, stumps and logs. They are in Unity, with hit boxes and distance versions. They stand along the [test road](16-driving.md#the-test-road). No game scene uses them yet.
 
 <img src="images/nature-day.jpg" alt="Trees, rocks, a log and plants around the blue dump truck" width="640">
 
@@ -36,9 +36,9 @@ Drag the `.fbx` file from `Assets/Models/Nature` into the scene. Everything is a
 
 1. Open `Assets/Scenes/NatureTest.unity`. All 150 models stand along a straight road.
 2. Press **Play**.
-3. Drive with **WASD** or the arrow keys, and brake with **Space**. **L** switches between day and night.
+3. Drive the dump truck with **WASD** or the arrow keys. **Space** is the handbrake, **V** sits you in the cab, and **L** switches between day and night.
 
-The grey truck has the size and bumper height of the dump truck. It is only for testing. The name of the last part it hit is at the top of the screen.
+The name of the last part it hit is at the top of the screen. The headlights are only for this scene.
 
 ## Speed
 

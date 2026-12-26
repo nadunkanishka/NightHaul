@@ -8,7 +8,7 @@ using UnityEngine;
 /// Checks that trucks and trailers share.
 static class VehicleModels
 {
-    /// Every part is in its place and has its own materials, and the hit boxes and wheels are right.
+    /// Every part is in its place and has its own materials and light versions for far away, and the hit boxes and wheels are right.
     public static Dictionary<string, WheelCollider> Check(GameObject model, Bounds size, int leastHitBoxes, params string[] wheelNames)
     {
         foreach (var part in model.GetComponentsInChildren<Transform>())
@@ -18,6 +18,14 @@ static class VehicleModels
             if (!mesh) continue;
             var (min, max) = (part.TransformPoint(mesh.bounds.min), part.TransformPoint(mesh.bounds.max));
             Assert.IsTrue(size.Contains(min) && size.Contains(max), $"{part.name} is outside the model, from {min} to {max}");
+        }
+
+        foreach (var look in model.GetComponentsInChildren<Renderer>())
+        {
+            var mesh = look is SkinnedMeshRenderer bends ? bends.sharedMesh : look.GetComponent<MeshFilter>().sharedMesh;
+            var (near, far) = (Triangles(mesh, 0), Triangles(mesh, mesh.lodCount - 1));
+            if (look.name.Contains("_Lights_")) Assert.AreEqual(0, look.forceMeshLod, $"{look.name} loses lamps far away");
+            Assert.LessOrEqual(far, Mathf.Max(200, near * 0.15f), $"{look.name} has no light version for far away. It has {near} triangles");
         }
 
         foreach (var skin in model.GetComponentsInChildren<Renderer>())
@@ -37,9 +45,12 @@ static class VehicleModels
         CollectionAssert.AreEquivalent(wheelNames, wheels.Keys);
         foreach (var wheel in wheels.Values)
         {
-            Assert.AreEqual(0.51f, wheel.radius, 0.01f, $"{wheel.name} radius");
+            Assert.AreEqual(wheel.transform.position.y - wheel.suspensionDistance / 2, wheel.radius, 0.01f, $"{wheel.name} does not stand on the ground");
             Assert.AreEqual(wheel.name.EndsWith("R"), wheel.transform.position.x > 0, $"{wheel.name} is on the wrong side");
         }
         return wheels;
     }
+
+    static long Triangles(Mesh mesh, int version) =>
+        Enumerable.Range(0, mesh.subMeshCount).Sum(colour => mesh.GetLod(colour, version).indexCount / 3);
 }

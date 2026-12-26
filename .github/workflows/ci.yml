@@ -28,6 +28,7 @@ jobs:
     timeout-minutes: 45
     env:
       UNITY: C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe
+      BLENDER: C:\Program Files\Blender Foundation\Blender 5.2\blender.exe
     defaults:
       run:
         shell: cmd
@@ -43,6 +44,11 @@ jobs:
       - name: PlayMode
         if: ${{ !cancelled() }}
         run: '"%UNITY%" -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults PlayMode.xml -logFile -'
+      # Without --python-exit-code, Blender reports success even when a check crashes
+      - name: Model checks
+        if: ${{ !cancelled() }}
+        run: |
+          for %%k in (Trucks Trailers Cargo) do "%BLENDER%" -b --factory-startup --python-exit-code 1 -P Tools/Blender/%%k/check.py || exit /b 1
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:

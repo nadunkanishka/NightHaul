@@ -3467,6 +3467,88 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 10c50448de52f814ab8e00c6addcba21, type: 3}
   m_PrefabInstance: {fileID: 648466246}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &653427277
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6060883553037603047, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6060883553037603047, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6060883553037603047, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6060883553037603047, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6060883553037603047, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6060883553037603047, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6060883553037603047, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6060883553037603047, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6060883553037603047, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6060883553037603047, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6870036543501765213, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+      propertyPath: m_Name
+      value: Truck_Dump_2Seat
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6870036543501765213, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 653427280}
+  m_SourcePrefab: {fileID: 100100000, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+--- !u!1 &653427278 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6870036543501765213, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+  m_PrefabInstance: {fileID: 653427277}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &653427279 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6060883553037603047, guid: 7c2d4ec506014ec45ae468e51eb5fbf1, type: 3}
+  m_PrefabInstance: {fileID: 653427277}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &653427280
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 653427278}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9522a7f7a96394643b66703f81513336, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NightHaul.Tests.PlayMode::CrashTester
 --- !u!1001 &673292538
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5486,82 +5568,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 615081b918a5b0a4da0b664c5aa7a43d, type: 3}
   m_PrefabInstance: {fileID: 1220770464}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &1226511890
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1226511893}
-  - component: {fileID: 1226511892}
-  - component: {fileID: 1226511891}
-  m_Layer: 0
-  m_Name: TestTruck
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1226511891
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1226511890}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9522a7f7a96394643b66703f81513336, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: NightHaul.Tests.PlayMode::TestTruck
-  Throttle: 0
-  Steer: 0
-  Brake: 0
---- !u!54 &1226511892
-Rigidbody:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1226511890}
-  serializedVersion: 5
-  m_Mass: 1
-  m_LinearDamping: 0
-  m_AngularDamping: 0.05
-  m_CenterOfMass: {x: 0, y: 0, z: 0}
-  m_InertiaTensor: {x: 1, y: 1, z: 1}
-  m_InertiaRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ImplicitCom: 1
-  m_ImplicitTensor: 1
-  m_UseGravity: 1
-  m_IsKinematic: 0
-  m_Interpolate: 0
-  m_Constraints: 0
-  m_CollisionDetection: 0
---- !u!4 &1226511893
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1226511890}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.1, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1911713269}
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1226846272
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8841,8 +8847,10 @@ GameObject:
   - component: {fileID: 1911713269}
   - component: {fileID: 1911713271}
   - component: {fileID: 1911713270}
+  - component: {fileID: 1911713273}
+  - component: {fileID: 1911713272}
   m_Layer: 0
-  m_Name: Camera
+  m_Name: Main Camera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8856,12 +8864,12 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1911713268}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.08715574, y: 0, z: 0, w: 0.9961947}
-  m_LocalPosition: {x: 0, y: 5.2, z: -14}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0.08715574, y: -0, z: -0, w: 0.9961947}
+  m_LocalPosition: {x: 0, y: 5.2999997, z: -14}
+  m_LocalScale: {x: 1, y: 0.99999994, z: 0.99999994}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1226511893}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!81 &1911713270
 AudioListener:
@@ -8922,6 +8930,37 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!114 &1911713272
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1911713268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d714fb84d5ed63b4084034131a9ec044, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NightHaul::NightHaul.DriverView
+  mirrorImage: {fileID: 2100000, guid: 647dadc80e0c4014e80d4bd833174616, type: 2}
+--- !u!114 &1911713273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1911713268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6acb63aab03d43c488e6e6f446a08ec7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: NightHaul::NightHaul.ChaseCamera
+  Target: {fileID: 653427279}
+  distance: 11
+  height: 5
+  turnTime: 0.35
+  trailerDistance: 19
+  trailerHeight: 8
 --- !u!1001 &1916342215
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10107,4 +10146,5 @@ SceneRoots:
   - {fileID: 723021210}
   - {fileID: 1482490390}
   - {fileID: 1697624226}
-  - {fileID: 1226511893}
+  - {fileID: 1911713269}
+  - {fileID: 653427277}

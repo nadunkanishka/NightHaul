@@ -8,6 +8,7 @@ public class TruckModelTests
 {
     const string Folder = "Assets/Models/Trucks/";
     static readonly string[] Trucks = { "Truck_Dump_2Seat", "Truck_Dump_4Seat", "Truck_Semi_2Seat", "Truck_Semi_4Seat" };
+    static readonly string[] WithMirrors = Trucks.Select(t => $"Trucks/{t}").Append("Cargo/Cargo_Tractor").ToArray();
 
     [TestCaseSource(nameof(Trucks))]
     public void ModelIsSetUp(string name)
@@ -23,9 +24,9 @@ public class TruckModelTests
 
     /// The picture on the glass is turned around left to right: its right edge is on the left of the truck.
     [Test, Combinatorial]
-    public void MirrorTurnsThePictureAround([ValueSource(nameof(Trucks))] string name, [Values("L", "R")] string side)
+    public void MirrorTurnsThePictureAround([ValueSource(nameof(WithMirrors))] string name, [Values("L", "R")] string side)
     {
-        var model = AssetDatabase.LoadAssetAtPath<GameObject>($"{Folder}{name}.fbx");
+        var model = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/Models/{name}.fbx");
         var look = model.GetComponentsInChildren<MeshFilter>().Single(p => p.name.EndsWith("_Mirror_" + side));
         var part = System.Array.FindIndex(look.GetComponent<Renderer>().sharedMaterials, m => m.name == "M_Truck_Mirror");
         var mesh = look.sharedMesh;

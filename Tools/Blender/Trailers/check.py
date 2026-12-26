@@ -5,7 +5,6 @@ blender -b --factory-startup -P Tools/Blender/Trailers/check.py -- a.blend   onl
 """
 import math
 import os
-import re
 import sys
 
 import bmesh
@@ -15,7 +14,7 @@ from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from model_checks import add_semi, check_scripts, hit_box_planes, outside, run, tree  # noqa: E402
+from model_checks import add_semi, check_loose, check_part, check_scripts, hit_box_planes, outside, run, tree  # noqa: E402
 
 MIN_TURN = 90  # degrees the trailer must turn on the hitch before it touches the semi
 
@@ -26,22 +25,6 @@ def turn(degrees, axis):
 
 def lowest(obj, matrix=None):
     return min(((matrix or obj.matrix_world) @ v.co).z for v in obj.data.vertices)
-
-
-def check_parts(parts, boxes, fail):
-    for o in [*parts.values(), *boxes]:
-        if re.search(r"\.\d+$", o.name):
-            fail(f"{o.name}: the old trailer was still in the file when this one was built")
-        if (o.scale - Vector((1, 1, 1))).length > 1e-6:
-            fail(f"{o.name}: scale is not 1")
-    for o in parts.values():
-        if not o.data.uv_layers or not o.data.materials or None in list(o.data.materials):
-            fail(f"{o.name}: no UV map or material")
-        bm = bmesh.new()
-        bm.from_mesh(o.data)
-        if bm.calc_volume(signed=True) <= 0:
-            fail(f"{o.name}: inside out")
-        bm.free()
 
 
 def check_boxes(parts, boxes, fail):
@@ -159,7 +142,9 @@ def check(fail):
     kind = collection.name.removeprefix("Trailer_")
     parts = {o.name.removeprefix(f"SM_Trailer_{kind}_"): o for o in collection.objects if o.type == "MESH"}
     boxes = list(bpy.data.collections["Hitboxes"].objects)
-    check_parts(parts, boxes, fail)
+    for o in [*parts.values(), *boxes]:
+        check_part(o, fail)
+    check_loose(parts.values(), fail)
     check_boxes(parts, boxes, fail)
     check_wheels(parts, fail)
     open_gates = check_gates(parts, fail) if "Gate_1" in parts else []

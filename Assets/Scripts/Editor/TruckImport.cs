@@ -5,25 +5,28 @@ using UnityEngine;
 
 namespace NightHaul
 {
-    /// Sets up every truck and trailer in Assets/Models: the materials, the hit boxes, the wheel colliders and the glass of the mirrors.
+    /// Sets up every truck, trailer and load in Assets/Models: the materials, the hit boxes, the wheel colliders and the glass of the mirrors.
     class TruckImport : AssetPostprocessor
     {
-        static readonly string[] Folders = { "Assets/Models/Trucks/", "Assets/Models/Trailers/" };
+        static readonly string[] Folders = { "Assets/Models/Trucks/", "Assets/Models/Trailers/", "Assets/Models/Cargo/" };
         const float Travel = 0.3f; // how far a wheel can move up and down, in metres
 
         // Raise this after changing this file. Otherwise Unity keeps the models it has already imported.
-        public override uint GetVersion() => 3;
+        public override uint GetVersion() => 10;
 
-        bool IsVehicle => Folders.Any(assetPath.StartsWith);
+        bool IsOurs => Folders.Any(assetPath.StartsWith);
 
         void OnPreprocessModel()
         {
-            if (!IsVehicle) return;
+            if (!IsOurs) return;
             var importer = (ModelImporter)assetImporter;
             importer.animationType = ModelImporterAnimationType.None;
-            importer.importAnimation = importer.importCameras = importer.importLights = importer.importBlendShapes = false;
+            importer.importAnimation = importer.importCameras = importer.importLights = false;
+            importer.importBlendShapes = true; // the dents of the duck
             importer.importTangents = ModelImporterTangents.None; // no normal map uses them
-            foreach (var path in Folders.SelectMany(f => Directory.GetFiles(f, "M_*.mat"))) // trailers use the paint of the trucks too
+            importer.generateMeshLods = true; // lighter versions of every part, for far away
+            if (assetPath.EndsWith("Cargo_MilkBottle.fbx")) importer.maximumMeshLod = 3; // the next one loses the shoulders of the bottle, and its spots float
+            foreach (var path in Folders.SelectMany(f => Directory.GetFiles(f, "M_*.mat"))) // trailers and loads use the paint of the trucks too
             {
                 var material = AssetDatabase.LoadAssetAtPath<Material>(path);
                 if (material) importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), material.name), material);
@@ -32,8 +35,9 @@ namespace NightHaul
 
         void OnPostprocessModel(GameObject model)
         {
-            if (!IsVehicle) return;
+            if (!IsOurs) return;
             HitBoxes.Add(model);
+            foreach (var look in model.GetComponentsInChildren<MeshFilter>().Where(p => p.sharedMesh.blendShapeCount > 0)) LetBend(look);
             foreach (var look in model.GetComponentsInChildren<MeshFilter>().Where(p => p.name.Contains("_Wheel_")))
             {
                 var wheel = new GameObject(look.name.Substring(look.name.IndexOf("Wheel_"))).AddComponent<WheelCollider>();
@@ -44,7 +48,27 @@ namespace NightHaul
                 wheel.mass = 80;
             }
             AddFeet(model);
+            foreach (var look in model.GetComponentsInChildren<MeshFilter>().Where(p => p.sharedMesh.lodCount == 1)) SimplifyWithoutUV(look.sharedMesh);
+            foreach (var lamp in model.GetComponentsInChildren<MeshRenderer>().Where(p => p.name.Contains("_Lights_"))) lamp.forceMeshLod = 0; // a lighter version loses whole lamps, and at night they are what shows
             foreach (var mirror in model.GetComponentsInChildren<MeshFilter>().Where(p => p.name.Contains("_Mirror_"))) FitPicture(mirror);
+        }
+
+        /// Without a rig, Unity shows a model with a plain renderer, which cannot use its blend shapes.
+        static void LetBend(MeshFilter look)
+        {
+            var (part, mesh) = (look.gameObject, look.sharedMesh);
+            var materials = look.GetComponent<MeshRenderer>().sharedMaterials;
+            Object.DestroyImmediate(look.GetComponent<MeshRenderer>());
+            Object.DestroyImmediate(look);
+            var skin = part.AddComponent<SkinnedMeshRenderer>();
+            (skin.sharedMesh, skin.sharedMaterials, skin.localBounds) = (mesh, materials, mesh.bounds);
+        }
+
+        /// The seams of a UV map can stop Unity from making any lighter version of a part. Plain colours do not need the map.
+        static void SimplifyWithoutUV(Mesh mesh)
+        {
+            mesh.uv = null;
+            MeshLodUtility.GenerateMeshLods(mesh, -1);
         }
 
         /// Lays a picture over the glass of a mirror, turned around left to right, as a mirror shows it.

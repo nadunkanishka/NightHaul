@@ -73,3 +73,4 @@ for nm,p in files.items():
         if far>.16: why.append(o.name+' %.2f away'%far)
     bad+=bool(why); print('Q','FAIL' if why else 'ok  ',nm,tris,len(col),'boxes',', '.join(why))
 print('Q FAILED',bad)
+sys.exit(bad>0)

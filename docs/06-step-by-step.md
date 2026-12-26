@@ -14,6 +14,7 @@
 - [Build a load of cargo again](15-cargo-models.md#build-a-load-again)
 - [Check the cargo](15-cargo-models.md#check-the-cargo)
 - [Build the nature models again](13-nature-models.md#build-them-again)
+- [Build a road from tiles](18-road-tiles.md#build-a-road-by-hand)
 - [Make a release](08-git-and-releases.md#making-a-release)
 - [Set up the runner PC](09-pipeline.md#set-it-up)
 - [Add a decision](12-decisions.md#add-a-decision)

@@ -22,7 +22,7 @@ A pull request into `main` runs the same checks as one into `dev`.
 | Job | Runs on | When |
 |-----|---------|------|
 | **Project checks** | GitHub | Every pull request |
-| **Unity tests** | Our runner PC | Every pull request, after the project checks pass |
+| **Unity tests** | Our runner PC | Every pull request, after the project checks pass. It also [checks the Blender models](07-testing.md#check-the-blender-models) of the trucks, trailers and cargo, which takes about 2 minutes |
 | **SonarCloud** | SonarCloud | Every pull request. It is a separate GitHub app and not in our workflow files |
 | **Release** | GitHub | Every pushed tag that starts with `v` |
 | **Windows build** | Our runner PC | After Release |
@@ -54,7 +54,7 @@ While the runner is off, Unity jobs wait in the queue, and GitHub cancels them a
 
 ### Set it up
 
-You need a PC with Unity, Git LFS and the GitHub CLI. Sign in to Windows as the user who has the Unity licence, and to GitHub with `gh auth login`.
+You need a PC with Unity, Blender 5.2, Git LFS and the GitHub CLI. Install Blender in its normal folder. Sign in to Windows as the user who has the Unity licence, and to GitHub with `gh auth login`.
 
 1. On GitHub, open **Settings > Actions > Runners** and click **New self-hosted runner**.
 2. Choose **Windows** and **x64**.
