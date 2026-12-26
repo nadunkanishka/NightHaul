@@ -18,7 +18,7 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from model_checks import TRUCKS, hit_box_planes, outside  # noqa: E402
+from model_checks import TRUCKS, check_loose, hit_box_planes, outside  # noqa: E402
 
 FILES = os.path.abspath(f"{HERE}/../build/Roadside")
 MODELS = os.path.abspath(f"{HERE}/../../../Assets/Models/Roadside")
@@ -214,7 +214,13 @@ def guardrail_bent(prop):
     # one hit box for each side of the dent, because a single one would fill it
     prop.solid[-1:] = [[p for p in prop.solid[-1] if p.x <= 2.2 + 1e-4], [Vector(v.co) for v in rail.data.vertices if 2.1 < v.co.x < 2.99], [Vector(v.co) for v in rail.data.vertices if v.co.x > 2.9]]
     prop.add(rail_post(1))
-    knocked = lean(rail_post(3), -25, "X", (0, 0.2, 0))
+    knocked = rail_post(3)
+    if near:  # the bolt went with the rail, and not with the post
+        i = next(i for i, x in enumerate(xs) if x > 3)
+        f = (3 - xs[i - 1]) / (xs[i] - xs[i - 1])
+        x, y, z, degrees = Vector(stations[i - 1]).lerp(Vector(stations[i]), f)
+        prop.add([T.xform(knocked.pop(), Matrix.Translation((x, y, z)) @ Matrix.Rotation(-math.radians(degrees), 4, "Z") @ Matrix.Translation((-3, 0, 0)))], solid=False)
+    knocked = lean(knocked, -25, "X", (0, 0.2, 0))
     prop.add([T.xform(p, Matrix.Translation((0, 0.13, 0))) for p in knocked])
     prop.markers["End"] = (RAIL_LENGTH, 0, 0)
 
@@ -494,6 +500,8 @@ def check(name, versions, boxes):
     for obj in versions:
         check_mesh(obj, errors.append)
     check_boxes(name, boxes, points, errors.append)
+    if name != "Prop_UtilityWires":  # three wires that touch nothing
+        check_loose(versions[:1], errors.append)
     if "Guardrail" in name:
         check_joints(name, points, errors.append)
     if errors:
