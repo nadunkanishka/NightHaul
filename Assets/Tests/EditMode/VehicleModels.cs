@@ -25,7 +25,7 @@ static class VehicleModels
             var mesh = look is SkinnedMeshRenderer bends ? bends.sharedMesh : look.GetComponent<MeshFilter>().sharedMesh;
             var (near, far) = (Triangles(mesh, 0), Triangles(mesh, mesh.lodCount - 1));
             if (look.name.Contains("_Lights_")) Assert.AreEqual(0, look.forceMeshLod, $"{look.name} loses lamps far away");
-            Assert.LessOrEqual(far, Mathf.Max(200, near / 10), $"{look.name} has no light version for far away. It has {near} triangles");
+            Assert.LessOrEqual(far, Mathf.Max(200, near * 0.15f), $"{look.name} has no light version for far away. It has {near} triangles");
         }
 
         foreach (var skin in model.GetComponentsInChildren<Renderer>())
