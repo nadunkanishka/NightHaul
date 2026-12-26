@@ -1,5 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.IO;
 using System.Linq;
 using NightHaul;
 using NUnit.Framework;
@@ -47,6 +48,9 @@ public class LoopTests : DrivingTest
         }
         PutAt(point);
     }
+
+    /// For tests that put a truck beside the road, where a tree can stand.
+    static void ClearTheForest() => GameObject.Find("Nature").SetActive(false);
 
     void PutAt(int point)
     {
@@ -126,6 +130,44 @@ public class LoopTests : DrivingTest
                 Assert.Less(poles.Min(p => Vector3.Distance(p.position, end)), 0.05f, "metres from the wires to the pole");
     }
 
+    /// Every truck, trailer, load, road tile, roadside prop and nature model that is in Unity.
+    [UnityTest]
+    public IEnumerator EveryModelIsInTheScene()
+    {
+        yield return Open();
+        var there = Object.FindObjectsByType<Transform>().Select(t => t.name).ToHashSet();
+        var models = Directory.GetFiles("Assets/Models", "*.fbx", SearchOption.AllDirectories).Select(Path.GetFileNameWithoutExtension).ToArray();
+        Assert.Greater(models.Length, 200);
+        Assert.IsEmpty(models.Where(m => !there.Contains(m)), "models that are not in the scene");
+    }
+
+    /// The forest leaves both roads and the yard free, and stands on the ground.
+    [UnityTest]
+    public IEnumerator ForestStandsBesideTheRoad()
+    {
+        yield return Open();
+        foreach (var plant in GameObject.Find("Nature").transform.Cast<Transform>())
+        {
+            var ground = Physics.RaycastAll(plant.position + Vector3.up * 50, Vector3.down, 100).Where(h => h.collider.GetComponent<Ground>()).ToArray();
+            Assert.IsTrue(ground.All(h => h.collider is TerrainCollider), $"{plant.name} at {plant.position} stands on the road");
+            Assert.Less(Mathf.Abs(ground.Max(h => h.point.y) - plant.position.y), 0.05f, $"{plant.name} at {plant.position}: metres above the ground");
+            foreach (var part in plant.GetComponentsInChildren<Collider>())
+                Assert.Greater(road.Points.Min(p => Vector3.Distance(part.ClosestPoint(p + Vector3.up), p + Vector3.up)), 5, $"{plant.name} at {plant.position}: metres from the middle of the road");
+        }
+    }
+
+    /// The loads in the yard do not roll away or fall over.
+    [UnityTest]
+    public IEnumerator LoadsStandStillInTheYard()
+    {
+        yield return Open();
+        yield return new WaitForSeconds(2);
+        var loads = GameObject.Find("Loads").transform.Cast<Transform>().ToArray();
+        var before = loads.Select(l => l.position).ToArray();
+        yield return new WaitForSeconds(2);
+        for (var i = 0; i < loads.Length; i++) Assert.Less(Vector3.Distance(before[i], loads[i].position), 0.03f, $"{loads[i].name} moves");
+    }
+
     [UnityTest]
     public IEnumerator StartsAgainOnTheHillAndInTheMud([Values(Hill - 30, Mud)] int point)
     {
@@ -162,6 +204,7 @@ public class LoopTests : DrivingTest
     public IEnumerator ComesBackAfterARollover([Values(0, Hill, Mud, 440)] int point, [Values(90, 180)] int roll)
     {
         yield return Open("Truck_Semi_2Seat", "Tank", point);
+        ClearTheForest();
         var pose = road.At(point);
         var fallen = new Pose(pose.position + pose.right * 12 + Vector3.up * 4, pose.rotation * Quaternion.Euler(0, 20, roll));
         Truck.Body.Place(fallen);
@@ -184,6 +227,7 @@ public class LoopTests : DrivingTest
     public IEnumerator ComesBackBesideAParkedTrailerNotInsideIt([ValueSource(nameof(Trailers))] string name)
     {
         yield return Open("Truck_Semi_2Seat", null, 60);
+        ClearTheForest();
         var parked = Object.FindObjectsByType<Trailer>().Single(t => t.name == "Trailer_" + name);
         // The truck leaves first: two bodies in one place throw each other far away
         Truck.Body.Place(new Pose(road.At(60).position + Vector3.right * 8, Quaternion.Euler(0, 0, 90)));
