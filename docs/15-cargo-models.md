@@ -38,11 +38,11 @@ The files are in `Tools/Blender/Cargo`. Sizes are in metres.
 | `Cargo_Log.blend` | `LogPine`, `LogBirch`, `LogOak`, `LogDead`, `LogMossy`, `LogPeeled` | 0.40 to 0.66 | 7.8 to 8.0 | 0.38 to 0.61 | 1,660 to 5,568 | Log |
 | `Cargo_Crate.blend` | `Crate` | 1.02 | 1.24 | 0.98 | 7,548 | Box |
 | `Cargo_Tractor.blend` | `Tractor` | 2.20 | 3.20 | 2.18 | 51,070 | Lowboy |
-| `Cargo_Livestock.blend` | `Cow` | 1.40 | 2.45 | 1.63 | 51,110 | Livestock |
-| | `Bull` | 1.56 | 2.45 | 1.73 | 51,430 | Livestock |
+| `Cargo_Livestock.blend` | `Cow` | 1.40 | 2.45 | 1.63 | 51,088 | Livestock |
+| | `Bull` | 1.56 | 2.45 | 1.73 | 51,408 | Livestock |
 | `Cargo_Gnome.blend` | `Gnome` | 2.36 | 2.40 | 3.09 | 39,590 | Lowboy |
 | `Cargo_Jack.blend` | `JackClosed` | 2.03 | 1.71 | 1.71 | 60,784 | Lowboy |
-| | `JackOpen` | 2.08 | 2.36 | 3.59 | 115,486 | Lowboy |
+| | `JackOpen` | 2.08 | 2.36 | 3.59 | 115,484 | Lowboy |
 
 > [!IMPORTANT]
 > The jack-in-the-box and the animals are heavy. Unity makes [lighter versions for far away](03-truck-models.md#lighter-versions-for-far-away) when they go in. Check how they look.
@@ -128,7 +128,8 @@ Run this after every change to a load. It saves nothing.
 
 To check only some, add `--` and their paths at the end. Each file must say `PASS`. The [pipeline](09-pipeline.md) runs it on every pull request too. The check looks for:
 
-- Holes, missing materials and parts that hang loose or that should be separate
+- Holes, missing materials and parts that should be separate
+- Pieces that hang loose, more than 12 mm from the rest of the load, and two faces in the same place
 - Hit boxes that are not convex, that are too heavy or that do not follow the shape
 - A load that does not fit its trailer, is wider than it, or hangs in the air
 - A load that touches either semi when the trailer turns up to 89 degrees, level or tilted 4 degrees

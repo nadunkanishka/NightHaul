@@ -74,6 +74,6 @@ One Python script makes all the shapes, checks them and writes the Unity files. 
 & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup --python-exit-code 1 -P Tools/Blender/Roadside/roadside.py
 ```
 
-It stops with an error when a prop has a hole, when a part sticks out of the hit boxes, when the far version is too heavy, when two guardrails do not meet, or when the picture on a warning sign does not fit on it. The fallen wire of the leaning pole is not checked against the hit boxes.
+It stops with an error when a prop has a hole or a loose piece, when a part sticks out of the hit boxes, when the far version is too heavy, when two guardrails do not meet, or when the picture on a warning sign does not fit on it. The fallen wire of the leaning pole is not checked against the hit boxes.
 
 The Blender files go to `Tools/Blender/build/Roadside` and are not in Git. The script reads the paint and the mesh tools out of `Truck_Dump_2Seat.blend`, so a change to the truck's paint also reaches the props. For a new colour, add a material with the same name in `Assets/Models/Roadside`. Then [run the tests](07-testing.md) and [update the asset sheets](17-asset-sheets.md#update-the-sheets).

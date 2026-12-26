@@ -23,7 +23,7 @@ The files are in `Tools/Blender/Trailers`. Sizes are in metres.
 
 | File | Length | Height | Triangles | Parts that move or come off |
 |------|--------|--------|-----------|-----------------------------|
-| `Trailer_Lowboy.blend` | 10.11 | 3.63 | 80,600 | 2 ramps |
+| `Trailer_Lowboy.blend` | 10.11 | 3.63 | 80,816 | 2 ramps |
 | `Trailer_Egg.blend` | 8.59 | 1.98 | 79,060 | |
 | `Trailer_Log.blend` | 9.09 | 3.23 | 71,128 | 4 straps |
 | `Trailer_Box.blend` | 8.60 | 3.79 | 76,524 | 2 doors |
@@ -88,7 +88,7 @@ The [ramps of the lowboy open](16-driving.md#load-the-tractor) with a key. The d
 
 ## Check the trailers
 
-Run this after every change to a trailer. It takes less than a minute and saves nothing.
+Run this after every change to a trailer. It takes about a minute and saves nothing.
 
 ```
 & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Trailers/check.py
@@ -96,7 +96,8 @@ Run this after every change to a trailer. It takes less than a minute and saves 
 
 To check only some, add `--` and their paths at the end. Each file must say `PASS`. The [pipeline](09-pipeline.md) runs it on every pull request too. The check looks for:
 
-- A piece that hangs loose, more than 3 cm from the rest of the trailer, or that is inside out
+- A piece that hangs loose, more than 12 mm from the rest of the trailer, or 3 cm on a wheel, or that is inside out
+- Surfaces that face the wrong way, which are holes in Unity, and two faces in the same place
 - Hit boxes with a hole, that are not convex, that are too heavy or that do not follow the shape
 - Wheels that are not on the ground, or that hit the trailer when they move up 10 cm
 - A trailer that touches either semi when it turns up to 85 degrees, level or tilted 4 degrees
