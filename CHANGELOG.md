@@ -5,6 +5,10 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+### Fixed
+
+- Loose parts, holes and flickering faces on 27 models. The exhaust pipes of the trucks no longer look bitten off, pine tops and palm leaves sit on their trunks, and the snow on one willow no longer hangs folded down its front. The [asset review](docs/20-asset-review.md) lists them all.
+
 ## [0.0.6] - 2026-12-26
 
 ### Added

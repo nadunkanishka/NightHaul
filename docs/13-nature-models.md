@@ -81,6 +81,6 @@ Python scripts in `Tools/Blender/Nature` make every shape. The Blender files the
 | `nature.py` | The list of names, and the season colours |
 | `trees.py`, `plants.py`, `rocks.py` | The shapes. Sizes are in tables such as `PINES` and `ROCKS` |
 | `core.py` | Colours, shape tools, distance versions, hit boxes and wind |
-| `check.py` | Looks for holes, loose parts, wrong origins, distance versions that are too heavy, and hit boxes that stick out |
+| `check.py` | Looks for holes, loose parts, surfaces that face the wrong way, wrong origins, distance versions that are too heavy, and hit boxes that stick out |
 | `export.py` | Writes the `.fbx` files |
 | `review.py` | Makes a picture of some models beside a truck |

@@ -42,6 +42,7 @@ The version from before the rebuild is saved in Git as the tag `before-rebuild`.
 | 17 | [Asset sheets](17-asset-sheets.md) | See every model on its own page, with its status, and update the PDFs |
 | 18 | [Road tiles](18-road-tiles.md) | See the road tiles, build a road from them, and make them again |
 | 19 | [Roadside props](19-roadside-props.md) | See the guardrails, signs, reflector posts and utility poles, and make them again |
+| 20 | [Asset review](20-asset-review.md) | See which models had loose parts or holes, how they were repaired, and how to review a new one |
 
 New here? Read 1, 2 and 6 to work on the project, or 4, 11 and 5 to learn about the game.
 
@@ -62,6 +63,7 @@ New here? Read 1, 2 and 6 to work on the project, or 4, 11 and 5 to learn about 
 | A tree, plant or rock model | [Nature models](13-nature-models.md) |
 | A road tile | [Road tiles](18-road-tiles.md) |
 | A guardrail, sign, post or pole | [Roadside props](19-roadside-props.md) |
+| A review of the models, or what counts as a fault | [Asset review](20-asset-review.md) |
 | Any model, or the scene it is in | [Asset sheets](17-asset-sheets.md#update-the-sheets) |
 | The plan for the crew, the driving or the look | [Game design](04-game-design.md) |
 | A step or phase of the plan | [Roadmap](05-roadmap.md) |

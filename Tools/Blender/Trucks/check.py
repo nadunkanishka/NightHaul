@@ -13,7 +13,7 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from model_checks import check_loose, check_part, check_scripts, hit_box_planes, largest_gap, run, tree  # noqa: E402
+from model_checks import check_backs, check_loose, check_part, check_scripts, hit_box_planes, largest_gap, run, tree  # noqa: E402
 
 RADIUS = 0.51  # of every wheel
 MAX_STEER = 35  # degrees, as in Truck.cs
@@ -103,6 +103,7 @@ def check(fail):
         check_part(o, fail)
     check_names(kind, parts, root, fail)
     check_loose(parts.values(), fail)
+    check_backs(parts.values(), fail)
     check_wheels(parts, fail)
     check_boxes(kind, parts, boxes, fail)
     check_scripts({"build_truck.py"}, fail)

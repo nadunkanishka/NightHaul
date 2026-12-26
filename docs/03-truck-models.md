@@ -19,10 +19,10 @@ The files are in `Tools/Blender/Trucks`. Sizes are in metres.
 
 | File | Length | Front axle to first rear axle | Triangles |
 |------|--------|-------------------------------|-----------|
-| `Truck_Dump_2Seat.blend` | 6.17 | 3.17 | 115,370 |
-| `Truck_Dump_4Seat.blend` | 6.94 | 3.94 | 131,176 |
-| `Truck_Semi_2Seat.blend` | 5.98 | 3.17 | 125,002 |
-| `Truck_Semi_4Seat.blend` | 6.75 | 3.94 | 141,092 |
+| `Truck_Dump_2Seat.blend` | 6.17 | 3.17 | 116,234 |
+| `Truck_Dump_4Seat.blend` | 6.94 | 3.94 | 132,040 |
+| `Truck_Semi_2Seat.blend` | 5.98 | 3.17 | 125,866 |
+| `Truck_Semi_4Seat.blend` | 6.75 | 3.94 | 141,956 |
 
 The four trucks are 2.77 wide with the mirrors and 3.62 high. Each has three axles, and every wheel has a radius of 0.51.
 
@@ -99,7 +99,7 @@ A new material in Blender needs a material with the same name in `Assets/Models/
 
 ## Check the trucks
 
-Run this after every change to a truck. It takes about 20 seconds and saves nothing.
+Run this after every change to a truck. It takes about 30 seconds and saves nothing.
 
 ```
 & "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --factory-startup -P Tools/Blender/Trucks/check.py
@@ -107,7 +107,8 @@ Run this after every change to a truck. It takes about 20 seconds and saves noth
 
 To check only some, add `--` and their paths at the end. Each file must say `PASS`. The check looks for:
 
-- A piece that hangs loose, more than 3 cm from the rest of the truck. It names the part and the place
+- A piece that hangs loose, more than 12 mm from the rest of the truck, or 3 cm on a wheel. It names the part and the place
+- Surfaces that face the wrong way, which are holes in Unity, and two faces in the same place
 - Pieces that are inside out, and parts without a material or a UV map
 - Parts that the game needs and cannot find, such as a wheel, a seat, a mirror, a needle or the hitch point
 - Wheels that are not on the ground, are on the wrong side, or hit the cab when they steer 35 degrees

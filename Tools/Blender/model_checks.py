@@ -1,5 +1,6 @@
 """What the checks of the trucks, the trailers and the cargo share."""
 import glob
+import math
 import os
 import re
 import sys
@@ -12,7 +13,9 @@ from mathutils.bvhtree import BVHTree
 
 TRUCKS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Trucks")
 MAX_TRIANGLES = 255  # Unity's limit for a convex mesh collider
-MAX_LOOSE = 0.03  # metres. The bolts of the wheels are this far from the rim on purpose, and nobody sees it
+MAX_LOOSE = 0.012  # metres. Panels and doors that come off or open have up to 10 mm of room
+MAX_LOOSE_WHEEL = 0.03  # two tyres side by side do not touch, and the bolts of a wheel are this far from the rim
+MAX_BACKS = 0.05  # percent of the view. Unity does not draw the back of a surface, so it is a hole you can see through
 
 
 def tree(obj, matrix=None):
@@ -33,6 +36,15 @@ def check_part(obj, fail):
         fail(f"{obj.name}: no UV map or material")
     if any(piece.closed and piece.volume < 0 for piece in pieces(obj)):
         fail(f"{obj.name}: a piece of it is inside out")
+    check_doubled(obj, fail)
+
+
+def check_doubled(obj, fail):
+    """Two faces in the same place flicker in the game."""
+    spots = [tuple(sorted(tuple(round(x, 5) for x in obj.data.vertices[i].co) for i in p.vertices)) for p in obj.data.polygons]
+    doubled = len(spots) - len(set(spots))
+    if doubled:
+        fail(f"{obj.name}: {doubled} faces lie on top of another face")
 
 
 class Piece:
@@ -48,9 +60,10 @@ class Piece:
         self.volume = sum(f.calc_center_median().dot(f.normal) * f.calc_area() for f in faces) / 3
 
     def touches(self, other):
-        if any(a > b + MAX_LOOSE for a, b in (*zip(self.low, other.high), *zip(other.low, self.high))):
+        room = MAX_LOOSE_WHEEL if "_Wheel_" in self.part + other.part else MAX_LOOSE
+        if any(a > b + room for a, b in (*zip(self.low, other.high), *zip(other.low, self.high))):
             return False
-        near = lambda a, b: any(b.tree.find_nearest(p, MAX_LOOSE)[0] for p in a.points)
+        near = lambda a, b: any(b.tree.find_nearest(p, room)[0] for p in a.points)
         return bool(self.tree.overlap(other.tree)) or near(self, other) or near(other, self)
 
 
@@ -87,6 +100,34 @@ def check_loose(parts, fail):
     for piece in loose:
         middle = ", ".join(f"{x:.2f}" for x in (piece.low + piece.high) / 2)
         fail(f"{piece.part}: a piece of it hangs loose, at {middle}")
+
+
+def backs_seen(parts):
+    """Looks at the model from 24 sides. Returns the percent of the view that shows the back of a surface."""
+    trees = [tree(o) for o in parts]
+    corners = np.array([o.matrix_world @ Vector(c) for o in parts for c in o.bound_box])
+    middle, size = Vector((corners.min(0) + corners.max(0)) / 2), np.linalg.norm(np.ptp(corners, axis=0)) / 2
+    seen = backs = 0
+    for i in range(24):
+        z = 1 - 1.3 * (i + 0.5) / 24  # from the top to a little below the middle
+        side, turn = math.sqrt(1 - z * z), i * math.pi * (3 - math.sqrt(5))
+        out = Vector((side * math.cos(turn), side * math.sin(turn), z))
+        right = out.orthogonal().normalized()
+        up = out.cross(right)
+        for x in np.linspace(-size, size, 90):
+            for y in np.linspace(-size, size, 90):
+                start = middle + out * 2 * size + right * x + up * y
+                hits = [hit for t in trees if (hit := t.ray_cast(start, -out))[0]]
+                if hits:
+                    seen += 1
+                    backs += min(hits, key=lambda hit: hit[3])[1].dot(out) < -0.02
+    return 100 * backs / seen
+
+
+def check_backs(parts, fail):
+    percent = backs_seen(parts)
+    if percent > MAX_BACKS:
+        fail(f"{percent:.2f}% of the view shows the back of a surface, which is a hole in the game")
 
 
 def hit_box_planes(boxes, fail):

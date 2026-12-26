@@ -100,7 +100,7 @@ def palm(a, lean, H, n=11, L=2.7):
     for k, (m, rise, droop, l) in enumerate(((n-5, .95, 1.10, .86), (n-3, .42, 1.12, 1.0))):
         for i in range(m):
             d, sw = side((i+.5*k)*2*math.pi/m+rng.uniform(-.14, .14)); q = L*l*rng.uniform(.92, 1.08); ri = rise+rng.uniform(-.08, .08)
-            P = lambda u: top+ax*.04+d*q*(.03+.86*u-.10*u*u)+V(0, 0, q*(ri*u-droop*u*u))
+            P = lambda u: top-ax*.08+d*q*(.03+.86*u-.10*u*u)+V(0, 0, q*(ri*u-droop*u*u))
             T = 7; us, ws = [0, .06], [.035, .04]
             for j in range(T): x = .10+.86*j/T; e = .86/T; f = math.sin(math.pi*(.16+.80*(j+.5)/T))**.7; us += [x, x+e*.88]; ws += [.20*f, .36*f]
             a.blade(P, lambda u: float(np.interp(u, us, ws)), sw, ('palm', 'palm_dk'), us, .022, -.42)
@@ -193,7 +193,8 @@ def broadleaf(a):
     """Big heart-shaped leaves on bent stems."""
     rng = a.rng; a.wind(lambda v: np.hypot(v[:, 0], v[:, 1])/.8)
     for i in range(9):
-        t = i*2.39996; d, sd = side(t); R = .20+.045*i; h = .66-.045*i; S = lambda u: d*R*(.1+.9*u*u)+V(0, 0, -.03+(h+.03)*(1.5*u-.5*u*u)); a.stem([S(u) for u in np.linspace(0, 1, 4)], [.016, .014, .012, .010], 'grass_dk', 5); L = rng.uniform(.36, .46)
+        t = i*2.39996; d, sd = side(t); R = .20+.045*i; h = .66-.045*i; S = lambda u: d*R*(.1+.9*u*u)+V(0, 0, -.03+(h+.03)*(1.5*u-.5*u*u)); L = rng.uniform(.36, .46)
+        a.stem([*(S(u) for u in np.linspace(0, 1, 4)), S(1)+[0, 0, .12*L]], [.016, .014, .012, .010, .008], 'grass_dk', 5)    # up to the leaf, which starts a little higher
         P = lambda u: S(1)+d*L*(-.16+1.05*u)+V(0, 0, L*(.12+.10*u-.62*u*u)); us = (0, .10, .28, .50, .72, .88); a.blade(P, lambda u: L*float(np.interp(u, us, (.14, .36, .47, .40, .24, .11))), sd, ('fern', 'grass_dk'), us, .012, .22)
 def bromeliad(a):
     """Yellow leaves around a pink spike."""

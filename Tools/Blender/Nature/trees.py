@@ -60,6 +60,7 @@ PINES = {1: dict(), 2: dict(H=13.2, tiers=7, R=2.25, gap=.9), 3: dict(H=10.4, ti
 def pine(a, H=11.5, tiers=6, R=2.7, z0=2.25, gap=0, bend=None):
     rng = a.rng; b = bend or ((0, 0), (.06, .03), (0, .02)); p, r = curve([(*b[0], -.1, .40), (*b[1], H*.35, .30), (*b[2], H*.9, .08)], 4); f = wood([(p, r)], roots(.40, 5, rng)); lo, hi = span([(p, r)], .85)
     a.wind(); a.solid(f, (lo[0], lo[1], -.2), hi, .07, 420, 'bark'); a.post(p, r, 3 if bend else 4)
+    if not bend: T = .10+.0115*R; a.stem([(0, .02, H*.9-.3), (0, .02, H-1.74+gap*.35+2.05*.82**1.45-2.2*T)], [.07, .05], 'bark', 5)    # the trunk ends below the top tier; this carries it
     for i in range(tiers):
         t = i/(tiers-1); rad = R*(1-t)**.85*.80+R*.23; h = 1.55+.75*(1-t)+.5*(i == tiers-1); z = z0+(H-1.85-z0)*t**.93+gap*(i == tiers-1)*.35
         n = max(6, 9-i//2); lengths, ti, off = rng.uniform(.86, 1.14, n), rng.uniform(-.05, .05, 2), V(0, 0)
@@ -108,13 +109,13 @@ BIRCH = {
         clumps=[((.1, .1, 7.0), (1.2, 1.2, 1.85), 9, 'A', 820, 5.35), ((-1.45, -.15, 5.4), (1.0, 1.0, 1.35), 6, 'B', 500, 4.2), ((1.45, .2, 5.9), (.95, .95, 1.4), 6, 'A', 480, 4.65)]),
     5: dict(trunk=[(0, 0, -.1, .25), (.05, 0, 3.0, .195), (-.05, .03, 6.5, .145), (.02, 0, 10.2, .06)], limbs=[[(0, .02, 5.6, .10), (.65, -.1, 6.7, .07), (.85, -.15, 7.6, .05)]],
         clumps=[((-.1, 0, 9.9), (1.3, 1.25, 1.75), 9, 'A', 860, 8.4), ((.95, -.2, 7.7), (.85, .8, .95), 6, 'B', 420, 6.9)])}
-WILLOW = {  # curtains: strands, radius, height, shortest and longest strand, seed, centre x, y, dome height, colour, triangles
+WILLOW = {  # snow: triangles, and how much of the steep sides stays bare; the usual sheet folds over itself on the high dome of the third. curtains: strands, radius, height, shortest and longest strand, seed, centre x, y, dome height, colour, triangles
     1: dict(trunk=[(0, 0, -.1, .55), (.25, .05, 1.4, .43), (-.15, .1, 3.0, .34), (.1, 0, 4.9, .2)], limbs=[[(-.1, .1, 2.6, .25), (-1.1, .3, 3.9, .18), (-1.5, .4, 4.9, .1)], [(-.1, .1, 2.9, .22), (.9, -.4, 4.0, .16), (1.4, -.6, 5, .1)]],
         curtains=[(13, 2.55, 5.6, 2.4, 4.5, 3, 0, 0, 1.75, 'A', 2100), (9, 1.75, 5.0, 2.0, 3.3, 8, 0, 0, 1.0, 'B', 800)]),
     2: dict(trunk=[(-.5, 0, -.1, .55), (-.1, .05, 1.3, .43), (.25, .05, 2.7, .35), (-.5, 0, 5.2, .18)], limbs=[[(.2, .05, 2.5, .28), (1.2, -.05, 3.7, .20), (1.75, -.1, 5.0, .11)]],
         curtains=[(11, 2.05, 5.9, 2.5, 4.4, 5, -.75, .1, 1.6, 'A', 1700), (10, 1.7, 5.2, 2.0, 3.9, 11, 1.75, -.15, 1.3, 'B', 1200)]),
     3: dict(trunk=[(-.7, 0, -.1, .60), (-.35, .05, 1.5, .47), (.15, .05, 3.1, .38), (.25, 0, 5.4, .2)], limbs=[[(.05, .05, 2.7, .26), (-.95, .25, 3.9, .18), (-1.3, .3, 5.0, .1)], [(.15, .05, 3.2, .24), (1.2, -.2, 4.3, .17), (1.7, -.3, 5.3, .1)]],
-        curtains=[(15, 2.75, 5.9, 2.0, 3.5, 7, .1, 0, 2.3, 'A', 2300), (9, 1.8, 5.1, 1.8, 2.9, 2, .1, 0, 1.0, 'B', 700)]),
+        curtains=[(15, 2.75, 5.9, 2.0, 3.5, 7, .1, 0, 2.3, 'A', 2300), (9, 1.8, 5.1, 1.8, 2.9, 2, .1, 0, 1.0, 'B', 700)], snow=(1400, .5)),
     4: dict(trunk=[(-.25, 0, -.1, .52), (.05, .05, 1.4, .41), (-.05, .05, 3.0, .33), (.5, 0, 4.7, .2)], limbs=[[(-.05, .05, 2.5, .26), (-1.25, .1, 3.5, .19), (-2.0, .1, 4.5, .1)], [(.1, .05, 3.2, .22), (1.4, .1, 3.9, .16), (2.2, .1, 4.7, .1)]],
         curtains=[(12, 2.2, 5.2, 2.2, 4.3, 9, .95, .05, 1.35, 'A', 1700), (10, 1.65, 4.9, 1.8, 3.4, 4, -1.6, .1, 1.05, 'B', 1100)]),
     5: dict(trunk=[(0, 0, -.1, .48), (.05, 0, 1.4, .38), (0, 0, 2.7, .32), (1.0, .05, 4.6, .21), (1.45, .05, 6.4, .12)], limbs=[[(0, 0, 2.5, .26), (-.95, -.1, 3.5, .19), (-1.5, -.15, 4.5, .11)]],
@@ -151,7 +152,7 @@ def leafy(a, spec, kind):
             if m.any(): e[m] = g(P[m])
             d = np.minimum(d, e)
         return d
-    def snow(b): b.wind(lambda v: np.full(len(v), .15)); snow_on(b, all_, lo, hi, .26 if kind != 'birch' else .22, .06, 1000)
+    def snow(b): b.wind(lambda v: np.full(len(v), .15)); snow_on(b, all_, lo, hi, .26 if kind != 'birch' else .22, .06, *spec.get('snow', (1000, .30)))
     a.late.append(snow)
 def curtain(n, R, z, lo, hi, seed, at, dome):
     """Willow crown: a low dome with hanging strands, hollow underneath."""

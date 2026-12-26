@@ -14,7 +14,7 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from model_checks import add_semi, check_scripts, hit_box_planes, outside, run, tree  # noqa: E402
+from model_checks import add_semi, check_doubled, check_loose, check_scripts, hit_box_planes, outside, run, tree  # noqa: E402
 
 TRAILERS = os.path.join(HERE, "..", "Trailers")
 HALF_WIDTH = 1.25  # half the width of a trailer
@@ -60,6 +60,7 @@ def check_part(o, fail):
     if bm.calc_volume(signed=True) <= 0:
         fail(f"{o.name}: inside out")
     bm.free()
+    check_doubled(o, fail)
 
 
 def check_boxes(name, parts, boxes, fail):
@@ -213,6 +214,7 @@ def check(fail):
         parts = [o for o in meshes if o.name.startswith("SM_")]
         for o in parts:
             check_part(o, fail)
+        check_loose([o for o in parts if not o.name.endswith("_Yolk")], fail)  # the yolk lies next to its shell
         check_boxes(name, parts, [o for o in meshes if o.name.startswith("COL_")], fail)
         missing = MOVING.get(name, set()) - {o.name.removeprefix(f"SM_{name}_") for o in parts}
         if missing:
