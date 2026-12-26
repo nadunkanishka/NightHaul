@@ -18,6 +18,12 @@ Driving is the main challenge. The truck is heavy and slow to react.
 - Mud, steep hills and rotting bridges.
 - A long trailer that can jackknife.
 - Loose cargo that falls off or breaks when the driving is rough.
+- A truck that can run out of fuel and break down.
+
+### Fuel and breakdowns
+
+- **Fuel.** Driving uses fuel, and a heavy load uses more. The gauge in the cab shows what is left. An empty tank stops the truck. The crew fills up at the camp, or carries a fuel can to the truck on the road.
+- **Breakdowns.** Hard hits and rough driving damage the truck. Smoke and a warning light come first. Then it stops, until a player gets out and repairs it.
 
 ## The crew
 
@@ -32,7 +38,7 @@ Nobody can do everything.
 
 With 2 players, one drives and the other switches between the other three jobs.
 
-Single player uses the 2-seat trucks, and multiplayer uses the 4-seat trucks. See [Truck models](03-truck-models.md).
+Single player uses the 2-seat trucks, and multiplayer uses the 4-seat trucks. The job decides between the semi, which pulls a trailer, and the dump truck, which has [a job of its own](11-cargo-design.md#the-dump-truck-job). See [Truck models](03-truck-models.md).
 
 ## Voice
 
@@ -58,10 +64,11 @@ Every model follows one style, nature included. The [truck models](03-truck-mode
 
 ## Not decided yet
 
-- Which jobs use the dump truck, and which use the semi.
 - How one player does all four jobs alone.
 - What happens to a player who is hurt or left behind.
 - What a failed night costs.
+- Whether getting the truck back on the road with R stays free.
+- What the danger that only the Spotter sees looks like.
 - The numbers for money and the forest level. Playtests will set them.
 
 Next: [Roadmap](05-roadmap.md)

@@ -39,6 +39,8 @@ The crew votes on a job board. Safe loads pay a little. Strange loads pay a lot,
 | **A giant duck** | Far too heavy, far too tall, and it dents |
 | **A giant milk carton** | It sloshes, and pulls the truck with it |
 | **A giant garden gnome** | It moves when nobody is watching |
+| **Giant potatoes** | They bounce out of the truck and roll away |
+| **A tank of fuel** | Something in the trees shoots fire at it |
 
 <sub>Planned. None of these loads is in the game yet. See the [cargo design](docs/11-cargo-design.md) for the full list.</sub>
 
@@ -58,6 +60,7 @@ With two players, one drives and the other switches between the remaining three.
 ## What makes it scary
 
 - **The truck is heavy.** Mud, steep hills, rotting bridges and a long trailer that wants to jackknife.
+- **The truck can give up.** Run out of fuel or drive too hard, and someone has to get out and fix it.
 - **The cargo is loose.** Drive badly and you leave your pay on the road. Someone can always walk back for it.
 - **Voices fade with distance.** Walk too far from the truck and your friends turn to static.
 - **The forest is listening.** It learns your friends' voices, and it uses them.
