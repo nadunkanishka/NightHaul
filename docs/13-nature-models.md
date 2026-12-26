@@ -2,7 +2,7 @@
 
 [All guides](README.md)
 
-There are 150 trees, plants, rocks, stumps and logs. They are in Unity, with hit boxes and distance versions. No game scene uses them yet.
+There are 150 trees, plants, rocks, stumps and logs. They are in Unity, with hit boxes and distance versions. They stand along the [test road](16-driving.md#the-test-road). No game scene uses them yet.
 
 <img src="images/nature-day.jpg" alt="Trees, rocks, a log and plants around the blue dump truck" width="640">
 

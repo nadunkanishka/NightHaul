@@ -2,7 +2,7 @@
 
 [All guides](README.md)
 
-There are 26 road tiles that snap together end to end. The [test road](16-driving.md#the-test-road) is built from them.
+There are 26 road tiles that snap together end to end. The [test road](16-driving.md#the-test-road) is built from them, and uses all 26.
 
 <img src="images/road-asphalt.jpg" alt="The semi on the carpet road, which turns to gravel and climbs a hill" width="100%">
 

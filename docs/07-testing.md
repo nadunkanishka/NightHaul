@@ -85,9 +85,14 @@ The [nature models](13-nature-models.md#build-them-again), the [road tiles](18-r
 | `ComesBackAfterARollover` | From its side or its roof, a semi and its trailer come back upright on the road, still hitched, and drive on |
 | `ComesBackBesideAParkedTrailerNotInsideIt` | A truck does not come back in a place where something stands |
 | `HoldingRBringsItBack` | Holding R for 2 seconds works, and a short press does nothing |
+| `EveryModelIsInTheScene` | `LoopTest` has every truck, trailer, load, road tile, roadside prop and nature model that is in Unity |
+| `ForestStandsBesideTheRoad` | The nature models in `LoopTest` stand on the ground, and not on a road |
+| `LoadsStandStillInTheYard` | The row of loads in `LoopTest` does not roll or fall |
 | `VSitsInTheDriversSeat` | V puts the camera in the driver's seat of each truck and the tractor, and V again brings back the chase camera and switches the mirrors off |
 | `MouseLooksAround` | The mouse turns the view the right way and stops at the limits |
-| `MirrorsShowWhatIsBehind` | A box behind one side of the truck shows in the mirror of that side only |
+| `MirrorsShowWhatIsBehind` | A box behind one side of the truck shows in the door mirror of that side only |
+| `InsideMirrorShowsWhatIsBehindTheCab` | The mirror inside a semi shows a box behind the cab |
+| `SteeringWheelAndNeedlesMove` | In each truck and the tractor, the steering wheel turns the right way, the speed gauge shows the real speed, the engine gauge moves and the fuel gauge does not |
 
 | EditMode test | Checks |
 |---------------|--------|

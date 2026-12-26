@@ -36,9 +36,20 @@ Press V to sit in the driver's seat, and V again to go back outside. In the cab 
 |---|---|
 | <img src="images/unity-cab-mirror-left.jpg" alt="The left door mirror, with the side of the trailer and the road behind" width="340"> | <img src="images/unity-cab-mirror-right.jpg" alt="The right door mirror, with the trailer swinging into view" width="340"> |
 
-Both door mirrors work, but only in this view. The one inside the cab does not. The steering wheel and the gauges do not move yet.
+The mirrors work only in this view. The semis have a third one inside the cab, which looks down to the hitch. That helps when you back up to a trailer. A dump truck has none, because it would only show the bed.
 
-To move the eyes, or to change how fast the mouse turns, change the numbers at the top of `Assets/Scripts/DriverView.cs`. For what the mirrors show, change those in `DoorMirror.cs`.
+<img src="images/unity-dashboard.jpg" alt="The steering wheel turned to the right, and the four gauges behind it" width="640">
+
+The steering wheel turns with the front wheels, eight times as far. The gauges:
+
+| Gauge | Shows |
+|---|---|
+| Large, left | Speed. The dial of a truck goes up to 100 km/h, and that of the tractor up to 37.5 km/h |
+| Large, right | Engine speed. It drops at each gear change |
+| Small, top | Fuel. It stays still, because there is [no fuel in the game yet](04-game-design.md#fuel-and-breakdowns) |
+| Small, bottom | Nothing yet |
+
+To move the eyes, or to change how fast the mouse turns, change the numbers at the top of `Assets/Scripts/DriverView.cs`. For what the mirrors show, change those in `TruckMirror.cs`, and for the gauges those in `Dashboard.cs`.
 
 ## The test road
 
@@ -50,11 +61,18 @@ A loop of 1.3 km in the `LoopTest` scene, in daylight. A careful lap at up to 50
 - **The surfaces** come in this order: carpet, gravel, dirt, mud, a little gravel, and carpet again. The [road tiles](18-road-tiles.md) show each one.
 - **The hill** is 12 m high and climbs up to 10 percent, on gravel. Its top is in a bend.
 - **The mud** is 40 m long, near the end of the loop, with 20 m at each side where it begins and ends.
+- **The side road** starts across from the yard, inside the loop. It has the ten tiles that the loop does not need, such as hills of carpet and dirt, and it ends in the grass.
+- **The forest** has all 150 [nature models](13-nature-models.md), four of each. Trees from every season and climate stand side by side, because this scene is for trying them out.
+- **The loads** stand in a row at the side of the yard: the duck, the milk, the eggs and the logs. They are heavy, and you can bump into them.
 - **The [roadside props](19-roadside-props.md)** warn of what comes: signs before the hill, bends, dirt and mud, and arrows in two of the dirt bends. A guardrail runs around the bend on top of the hill, and utility poles stand along the dirt road. You drive through the reflector posts, and the rest is solid.
 
 | Up the hill | Into the mud |
 |---|---|
 | <img src="images/unity-loop-hill.jpg" alt="The semi driving up the gravel hill" width="340"> | <img src="images/unity-loop-mud.jpg" alt="The semi in the ruts and puddles of the mud" width="340"> |
+
+| The loads in the yard | The forest beside the road |
+|---|---|
+| <img src="images/unity-loads.jpg" alt="Six logs, eggs, two cracked eggs, the milk bottle, the milk carton and the duck in a row on the gravel yard" width="340"> | <img src="images/unity-loop-forest.jpg" alt="The semi on the gravel road between autumn, snowy and green trees" width="340"> |
 
 ### How each surface drives
 
@@ -80,8 +98,8 @@ Hold R for 2 seconds. The truck comes back upright on the nearest piece of road 
 ### Change the test road
 
 1. For mud beside the road, select `Terrain` in the scene and paint with the layer `Mud`. The wheels feel it at once.
-2. For the road, change the list `Tiles` at the top of `Assets/Scripts/Editor/LoopTestBuilder.cs`. It names the [road tiles](18-road-tiles.md) in driving order. The last tile must end where the first one starts, or Unity's Console says how far off it is. For the yard, change the numbers below the list.
-3. For the signs, posts, guardrail and poles, change the lists and numbers at the top of `Assets/Scripts/Editor/LoopTestProps.cs`. They count points of the road, 10 for each tile, so check them after you change the list of tiles.
+2. For the road, change the list `Tiles` at the top of `Assets/Scripts/Editor/LoopTestBuilder.cs`. It names the [road tiles](18-road-tiles.md) in driving order. The last tile must end where the first one starts, or Unity's Console says how far off it is. For the side road, change `SideTiles`. For the yard, change the numbers below the lists.
+3. For the signs, posts, guardrail and poles, change the lists and numbers at the top of `Assets/Scripts/Editor/LoopTestProps.cs`. They count points of the road, 10 for each tile, so check them after you change the list of tiles. For the row of loads, change `Loads` in the same file, and for the forest the numbers at the top of `LoopTestNature.cs`.
 4. In the menu, click **Night Haul > Build LoopTest scene**. This makes the whole scene again from `DriveTest`, so what you changed or painted by hand in `LoopTest` is lost.
 5. [Run the PlayMode tests](07-testing.md). They drive every trailer around the loop.
 
@@ -131,7 +149,8 @@ Nothing holds the tractor on the deck yet, except its brakes.
 | `Ground` | Tells the wheels how well the ground grips and how muddy it is, on a road tile or where mud is painted on a Terrain |
 | `ChaseCamera` | Follows a truck from behind, further away when it pulls a trailer |
 | `DriverView` | On the camera. Changes between the chase camera and the driver's seat, and looks around |
-| `DoorMirror` | A camera at a door mirror, and its picture on the glass |
+| `TruckMirror` | A camera at a mirror, and its picture on the glass |
+| `Dashboard` | Turns the steering wheel and the needles |
 | `TruckPicker` | Keys 1 to 5 in the test scenes. It is with the tests, not in the game |
 
 The trucks are in `Assets/Prefabs/Trucks`, the trailers in `Assets/Prefabs/Trailers` and the tractor in `Assets/Prefabs/Cargo`. Each prefab is the model with its weight, its balance point and the scripts.

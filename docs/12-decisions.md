@@ -6,6 +6,9 @@ The big choices and why we made them, newest first. Read this before you change 
 
 | Date | Decision | Why |
 |------|----------|-----|
+| 2026-12-26 | The mirror inside a semi works too. It looks through the back wall of the cab, down to the hitch | A real one would show only the cab wall. Three mirrors cost at most 0.4 ms more per picture than two, because they still take turns |
+| 2026-12-26 | `LoopTest` holds every model for driving, with a side road and a mixed forest | One place shows whether all models fit together and drive well. It is a test scene, not a map of the game |
+| 2026-12-26 | The needles of the gauges are parts of their own in the Blender files | The game can turn them, and there is one ready for fuel |
 | 2026-12-26 | The dump truck gets a job of its own: giant potatoes, loose in its bed. That makes 11 loads in the first release, not 10 | It was built and drives, but no load used it. See [the dump truck job](11-cargo-design.md#the-dump-truck-job) |
 | 2026-12-26 | The truck can run out of fuel and break down | Careful driving should help the truck too, not only the load. See [Fuel and breakdowns](04-game-design.md#fuel-and-breakdowns) |
 | 2026-12-26 | A monster shoots burning arrows at the fuel tank | The tank must stay away from fire, but nothing in the game burned. See [the fire monster](11-cargo-design.md#the-fire-monster) |
@@ -16,7 +19,7 @@ The big choices and why we made them, newest first. Read this before you change 
 | 2026-12-25 | The roadside props are made by a script that takes its paint and tools from the dump truck's file | They always match the trucks, and small text files are easy to compare. See [Roadside props](19-roadside-props.md) |
 | 2026-12-25 | The road is built from tiles that also fit turned around. This replaces the road painted on the Terrain | One model is a bend to the right and to the left, or a hill up and down, so there are half as many models. See [Road tiles](18-road-tiles.md) |
 | 2026-12-25 | Carpet road grips most, then gravel, dirt and mud. Gravel keeps the normal grip | The choice of road should matter. Driving was tuned with the normal grip, so the others are measured against it. See [Driving](16-driving.md#how-each-surface-drives) |
-| 2026-12-25 | Only the door mirrors work, only in the driver's view, and they take turns: one new picture each frame | Each mirror draws the world once more, which costs speed. The inside mirror would only show the back of the cab |
+| 2026-12-25 | Mirrors work only in the driver's view, and they take turns: one new picture each frame | Each mirror draws the world once more, which costs speed. Changed on 2026-12-26: the one inside a semi works too |
 | 2026-12-25 | The mirrors see more than a flat mirror would, and do not change when you move your head | Real truck mirrors are curved for the same reason: you see the trailer and the road beside it |
 | 2026-12-25 | The test road is painted on a Unity Terrain, and a script builds it | Replaced on 2026-12-25 by the road tiles. Until then, a few numbers in one file change the bends, the hill or the mud. See [Driving](16-driving.md#the-test-road) |
 | 2026-12-25 | Mud is a painted layer of the Terrain, and the wheels read it | Anyone can paint more mud in Unity, with no extra objects |
