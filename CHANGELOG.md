@@ -5,6 +5,8 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ## [Unreleased]
 
+## [0.0.6] - 2026-12-26
+
 ### Added
 
 - The steering wheel turns, and the gauges show speed and engine speed, in all four trucks and the tractor. The gauge for fuel is ready, but there is no fuel yet.
