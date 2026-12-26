@@ -1,8 +1,10 @@
-# Fails on: holes, loose bits, faces pointing inward, more than one material, base not at ground.
+# Fails on: holes, loose bits, a view that shows the back of a surface, faces pointing inward, more than one material, base not at ground.
 import bpy,bmesh,sys,glob,os
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 import numpy as np
+sys.path.insert(0,os.path.abspath(os.path.dirname(os.path.abspath(__file__))+'/..'))
+from model_checks import backs_seen
 bad=0
 def test(o):
     bm=bmesh.new();bm.from_mesh(o.data);bm.normal_update()
@@ -18,14 +20,18 @@ def test(o):
                     if g not in seen: seen.add(g);st.append(g)
         parts.append(fs);op=sum(len(e.link_faces)==1 for f in fs for e in f.edges); vol=sum(f.verts[0].co.dot(f.verts[1].co.cross(f.verts[2].co)) for f in fs)
         isl.append((len(fs),op,vol))
-    # a part that neither crosses nor touches the rest is floating
-    V=[v.co.copy() for v in bm.verts]; I=[[tuple(v.index for v in f.verts) for f in fs] for fs in parts]; bm.verts.index_update(); flo=0
-    big=max(range(len(I)),key=lambda i:len(I[i]))
-    for i,t in enumerate(I):
-        rest=[x for j,u in enumerate(I) if j!=i for x in u]
-        if i==big or not rest: continue
-        a,b=BVHTree.FromPolygons(V,t),BVHTree.FromPolygons(V,rest)
-        flo+=not a.overlap(b) and min(b.find_nearest(V[k])[3] for x in t for k in x)>.01
+    # parts that touch, directly or through others, make a group; a group that does not stand on the ground is floating
+    V=[v.co.copy() for v in bm.verts]; I=[[tuple(v.index for v in f.verts) for f in fs] for fs in parts]; bm.verts.index_update(); left=I[:]; groups=[]
+    while left:
+        g=left.pop(0)
+        while left:
+            rest=BVHTree.FromPolygons(V,[x for u in left for x in u]); own=[j for j,u in enumerate(left) for _ in u]; a=BVHTree.FromPolygons(V,g)
+            near={own[h] for _,h in a.overlap(rest)}|{own[h[2]] for k in {k for x in g for k in x} for h in rest.find_nearest_range(V[k],.01)}
+            near|={j for j,u in enumerate(left) if j not in near and any(a.find_nearest(V[k],.01)[0] for x in u for k in x)}
+            if not near: break
+            g=g+[x for j in near for x in left[j]]; left=[u for j,u in enumerate(left) if j not in near]
+        groups.append(g)
+    flo=sum(min(V[k].z for x in g for k in x)>.05 for g in groups)
     n=[c.vector for c in o.data.corner_normals]; back=sum(o.data.polygons[i//3].normal.dot(n[i])<-.2 for i in range(len(n)))
     inv=sum(v<0 and op==0 for _,op,v in isl); specks=sum(op==0 and k<14 for k,op,_ in isl); z=min(v.co.z for v in bm.verts)
     return dict(loose=loose,thin=thin,multi=multi,inward=inv,specks=specks,floating=flo,back=int(back>=len(n)*.01)),z
@@ -41,6 +47,7 @@ for nm,p in files.items():
     if len(lod)+len(col)!=len(O) or len(lod)<3: why.append('objects')
     for i,o in enumerate(lod):
         r,z=test(o); why+=[f'LOD{i} {k} {v}' for k,v in r.items() if v and (i==0 or k in('loose','thin','back','inward'))]
+        if i==0 and (seen:=backs_seen([o]))>1: why.append('LOD0 %.1f%% of the view is a back'%seen)
         if i==0 and not -.3<z<=.02: why.append('base %.2f'%z)
         if len(o.data.materials)!=1 or tuple(o.scale)!=(1,1,1) or o.location.length>0: why.append(f'LOD{i} material/origin')
         a,b=box(lod[0]),box(o); e=np.abs(np.r_[a[0]-b[0],a[1]-b[1]]).max()/(a[1]-a[0]).max()

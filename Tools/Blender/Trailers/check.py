@@ -14,7 +14,7 @@ from mathutils.bvhtree import BVHTree
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
-from model_checks import add_semi, check_loose, check_part, check_scripts, hit_box_planes, outside, run, tree  # noqa: E402
+from model_checks import add_semi, check_backs, check_loose, check_part, check_scripts, hit_box_planes, outside, run, tree  # noqa: E402
 
 MIN_TURN = 90  # degrees the trailer must turn on the hitch before it touches the semi
 
@@ -145,6 +145,7 @@ def check(fail):
     for o in [*parts.values(), *boxes]:
         check_part(o, fail)
     check_loose(parts.values(), fail)
+    check_backs(parts.values(), fail)
     check_boxes(parts, boxes, fail)
     check_wheels(parts, fail)
     open_gates = check_gates(parts, fail) if "Gate_1" in parts else []
