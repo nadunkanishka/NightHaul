@@ -37,6 +37,7 @@ The four trucks are 2.77 wide with the mirrors and 3.62 high. Each has three axl
 | `SM_..._Body`, `Glass`, `Chassis`, `Interior` and others | The parts you see |
 | `SM_..._Wheel_FL`, `FR`, `R1L` to `R2R` | The wheels: front, first rear axle and second rear axle, left and right. Each is its own part, so it can turn |
 | `SM_..._SteeringWheel`, `Seat_...`, `Mirror_...` | Separate parts of the cab |
+| `SM_..._Needle_Speed`, `Needle_Engine`, `Needle_Fuel` | The needles of three gauges. Each points at the first mark of its dial, and turns 260 degrees to the last. The fourth gauge has no needle of its own |
 | `SM_Truck_Bed` and `SM_Truck_Tailgate` | Dump truck only. The tailgate moves with the bed |
 | `Semi_Hitch` | Semi only. The point where the `Trailer_Hitch` of a [trailer](14-trailer-models.md) connects |
 | `COL_...` | Hit boxes |
@@ -66,6 +67,7 @@ Unity makes them itself when it imports a model. `TruckImport.cs` turns this on 
 
 - **Each part has its own versions,** so wheels, mirrors and gates still move. Every version has about half the triangles of the one before it.
 - **A part changes to a lighter version as it gets smaller on the screen.** **Mesh LOD Threshold** in **Edit > Project Settings > Quality** says how soon. It is 4 at both quality levels. A higher number is faster, but the parts change sooner. At 8, some marks on the dashboard were already missing from the driver's seat.
+- **The milk bottle has only four versions.** Any lighter one lost its shape at 40 metres, where you still see it well.
 - **Lamps keep all their triangles.** The lighter versions lost whole lamps, and at night the lamps are what you see from far away.
 - **Two trailer bodies lose their UV map,** the lowboy and the livestock trailer, because its seams stopped Unity from making lighter versions. The glass loses it too. They use plain colours, so nothing looks different. Do not put a picture on these parts.
 
@@ -107,7 +109,7 @@ To check only some, add `--` and their paths at the end. Each file must say `PAS
 
 - A piece that hangs loose, more than 3 cm from the rest of the truck. It names the part and the place
 - Pieces that are inside out, and parts without a material or a UV map
-- Parts that the game needs and cannot find, such as a wheel, a seat, a mirror or the hitch point
+- Parts that the game needs and cannot find, such as a wheel, a seat, a mirror, a needle or the hitch point
 - Wheels that are not on the ground, are on the wrong side, or hit the cab when they steer 35 degrees
 - Hit boxes with a hole, that are not convex, that are too heavy, that do not follow the shape, or that do not move with the dump bed
 

@@ -21,6 +21,8 @@ namespace NightHaul
         const float CorneringLimit = 4.5f;   // m/s². At speed the wheels turn only as far as this needs. Much more tips a truck over
         const float BrakeStrength = 5;       // m/s²
         const float CoastStrength = 0.25f;   // m/s²
+        const float Idle = 0.2f;             // engine speed with the pedal up, as a share of where the gear runs out
+        const float EngineRate = 1.5f;       // that share per second
         const float SteepClimb = 0.25f;      // metres up for each metre driven, 14 degrees. No shift up: without power it would roll back down a ramp
 
         /// 1 is full ahead, -1 is brake first and then reverse.
@@ -44,7 +46,11 @@ namespace NightHaul
         /// 1 is the lowest gear.
         public int Gear { get; private set; } = 1;
 
+        /// 1 is where the gear runs out.
+        public float EngineSpeed { get; private set; } = Idle;
+
         Wheel[] wheels;
+        Dashboard dashboard;
         int driven;
         float wheelbase, pedal, steerAngle, shifting;
 
@@ -53,6 +59,7 @@ namespace NightHaul
             Body = GetComponent<Rigidbody>();
             Hitch = GetComponentsInChildren<Transform>().FirstOrDefault(p => p.name == "Semi_Hitch");
             wheels = Wheel.FindAll(this, Body.mass / GetComponentsInChildren<WheelCollider>().Length);
+            dashboard = new Dashboard(transform);
             driven = wheels.Count(w => !w.Front);
             wheelbase = wheels.Where(w => w.Front).Average(w => w.Collider.transform.localPosition.z)
                 - wheels.Where(w => !w.Front).Average(w => w.Collider.transform.localPosition.z);
@@ -108,6 +115,7 @@ namespace NightHaul
             if (braking) pedal = 0;
             // The engine limits the wheels, not the truck, so they cannot race when they slip
             var wheelSpeed = wheels.Where(w => !w.Front).Average(w => w.Collider.rpm * w.Collider.radius) * 2 * Mathf.PI / 60;
+            EngineSpeed = Mathf.MoveTowards(EngineSpeed, Mathf.Clamp(Mathf.Abs(wheelSpeed) / GearSpeed(Gear), Idle, 1), EngineRate * step);
             var atLimit = pedal > 0 ? wheelSpeed > topSpeed / 3.6f : wheelSpeed < -ReverseSpeed / 3.6f;
             var pull = braking || atLimit || shifting > 0 || handbrake ? 0 : pedal * power * 1000 / GearSpeed(Gear);
             var slow = braking ? BrakeStrength * Mathf.Abs(Throttle) : standing ? BrakeStrength : Throttle == 0 ? CoastStrength : 0;
@@ -144,6 +152,7 @@ namespace NightHaul
         void Update()
         {
             foreach (var wheel in wheels) wheel.Show();
+            dashboard.Show(steerAngle, Mathf.Abs(Speed) * 3.6f / topSpeed, EngineSpeed);
         }
     }
 }

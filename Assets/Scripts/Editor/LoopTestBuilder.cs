@@ -8,6 +8,7 @@ using UnityEngine;
 namespace NightHaul
 {
     /// Builds the LoopTest scene: the trucks, the tractor and the trailers of DriveTest in a yard, beside a loop of road tiles that goes over a hill and through mud.
+    /// A side road has the tiles that the loop does not need, and the loads and the nature models are there too, so every model for driving is in it.
     /// It makes the whole scene again, so changes made by hand in Unity are lost.
     static class LoopTestBuilder
     {
@@ -20,11 +21,15 @@ namespace NightHaul
             "Gravel_Bend15 -Gravel_Bend15 Gravel_Straight GravelToDirt " +
             "Dirt_Straight Dirt_Bend30*2 Dirt_Straight Dirt_Bend30*2 Dirt_Straight*4 -Dirt_Bend15*2 -Dirt_Bend30 Dirt_Straight Dirt_Bend30*2 Dirt_Straight*3 Dirt_Bend30*2 " +
             "DirtToMud Mud_Straight*2 -GravelToMud Gravel_Bend15 -Gravel_Bend15 -AsphaltToGravel Asphalt_Straight*2";
+        // Inside the loop, across from the yard. It ends in the grass
+        const string SideTiles =
+            "Asphalt_Bend15 Asphalt_HillStart Asphalt_Hill Asphalt_HillTop AsphaltToDirt -Dirt_HillTop -Dirt_Hill -Dirt_HillStart DirtToMud Mud_Bend15 Mud_Bend30 -GravelToMud";
+        static readonly Matrix4x4 SideStart = Matrix4x4.TRS(new Vector3(10, 0, -30), Quaternion.Euler(0, 90, 0), Vector3.one);
         const int PointsPerTile = 10;                                 // of the middle line, about 2 metres apart
         const float TileTop = 0.15f;                                  // metres from the ground up to the middle of a tile
         const float EdgeFrom = 4.2f, EdgeTo = 5.2f;                   // metres from the middle, where the ground comes up to the edge of a tile
         const float YardTurn = 90, YardX = -40;                       // where the middle of DriveTest goes
-        static readonly Rect Yard = new(-85, -30, 79, 60);
+        static readonly Rect Yard = new(-85, -45, 79, 75);
         static readonly Vector3 Corner = new(-130, -10, -358);        // of the terrain
         const float Size = 560, Height = 60;
         const int Cells = 512;
@@ -43,7 +48,10 @@ namespace NightHaul
             }
 
             var road = new GameObject("Road").AddComponent<Road>();
-            var points = road.Points = LayTiles(road.transform);
+            road.Points = LayTiles(road.transform, Tiles, Matrix4x4.identity, out var end);
+            if (end.GetPosition().magnitude > 0.01f || Quaternion.Angle(end.rotation, Quaternion.identity) > 0.1f)
+                Debug.LogError($"The loop does not close. The last tile ends at {end.GetPosition()}, turned {end.rotation.eulerAngles.y:0} degrees");
+            var points = road.Points.Concat(LayTiles(new GameObject("SideRoad").transform, SideTiles, SideStart, out _)).ToArray();
             Directory.CreateDirectory(Folder);
             var data = MakeTerrain(points);
             var ground = Terrain.CreateTerrainGameObject(data);
@@ -53,17 +61,19 @@ namespace NightHaul
             ground.GetComponent<Terrain>().heightmapPixelError = 1; // more, and the rougher ground far away covers the road
             Physics.SyncTransforms();
             LoopTestProps.Place(road);
+            LoopTestNature.Place(points, Yard, new Rect(Corner.x, Corner.z, Size, Size));
+            LoopTestProps.PlaceLoads(Yard);
             EditorSceneManager.SaveScene(scene, "Assets/Scenes/LoopTest.unity");
             AssetDatabase.SaveAssets();
         }
 
-        /// Lays the tiles end to end. Returns the middle line of the road.
-        static Vector3[] LayTiles(Transform road)
+        /// Lays the tiles end to end. Returns the middle line of the road, and where the next tile would go.
+        static Vector3[] LayTiles(Transform road, string tiles, Matrix4x4 start, out Matrix4x4 next)
         {
             var points = new List<Vector3>();
-            var next = Matrix4x4.identity;
+            next = start;
             var around = Matrix4x4.Rotate(Quaternion.Euler(0, 180, 0));
-            foreach (var word in Tiles.Split(' '))
+            foreach (var word in tiles.Split(' '))
             {
                 var parts = word.TrimStart('-').Split('*');
                 var turned = word.StartsWith("-");
@@ -80,8 +90,6 @@ namespace NightHaul
                     points.AddRange(line);
                 }
             }
-            if (next.GetPosition().magnitude > 0.01f || Quaternion.Angle(next.rotation, Quaternion.identity) > 0.1f)
-                Debug.LogError($"The loop does not close. The last tile ends at {next.GetPosition()}, turned {next.rotation.eulerAngles.y:0} degrees");
             return points.ToArray();
         }
 

@@ -12,7 +12,7 @@ namespace NightHaul
         const float Travel = 0.3f; // how far a wheel can move up and down, in metres
 
         // Raise this after changing this file. Otherwise Unity keeps the models it has already imported.
-        public override uint GetVersion() => 9;
+        public override uint GetVersion() => 10;
 
         bool IsOurs => Folders.Any(assetPath.StartsWith);
 
@@ -25,6 +25,7 @@ namespace NightHaul
             importer.importBlendShapes = true; // the dents of the duck
             importer.importTangents = ModelImporterTangents.None; // no normal map uses them
             importer.generateMeshLods = true; // lighter versions of every part, for far away
+            if (assetPath.EndsWith("Cargo_MilkBottle.fbx")) importer.maximumMeshLod = 3; // the next one loses the shoulders of the bottle, and its spots float
             foreach (var path in Folders.SelectMany(f => Directory.GetFiles(f, "M_*.mat"))) // trailers and loads use the paint of the trucks too
             {
                 var material = AssetDatabase.LoadAssetAtPath<Material>(path);

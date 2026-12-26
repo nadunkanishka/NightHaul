@@ -7,12 +7,15 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ### Added
 
+- The steering wheel turns, and the gauges show speed and engine speed, in all four trucks and the tractor. The gauge for fuel is ready, but there is no fuel yet.
+- The mirror inside the semis works. It looks down to the hitch, so backing up to a trailer is easier.
+- The `LoopTest` scene has every model for driving: a forest with all 150 nature models, a side road with the other road tiles, and the loads in a row in the yard.
 - Checks for the four truck models. The pipeline now checks the trucks, trailers and cargo in Blender on every pull request, and a bad model stops it.
 - 26 road tiles that snap together: carpet road (asphalt), gravel, dirt and mud, with straights, two bends, hills, and tiles that go from one surface to another. The ruts are real, and puddles shine in the headlights.
 - The old tractor can be driven. It has a new, more detailed model with gauges, mirrors, lights and levers. Press 5 in the `DriveTest` or `LoopTest` scene.
 - The ramps of the lowboy open and close with G. Drive the tractor up them and park it on the low deck.
 - Each road surface has its own grip: carpet the most, then gravel, dirt and mud. On dirt the semi spins its wheels and slides a little in bends.
-- The duck, the eggs, the milk and the six logs are in Unity, with their weights and hit boxes. They stand still on their trailers. The duck can show its dents. They are not in a scene yet.
+- The duck, the eggs, the milk and the six logs are in Unity, with their weights and hit boxes. They stand still on their trailers. The duck can show its dents.
 - 18 roadside props in the look of the trucks: guardrails that snap together, eight signs, reflector posts, and utility poles with wires. They stand along the `LoopTest` road. The posts let a truck through, and the rest is solid.
 
 ### Changed

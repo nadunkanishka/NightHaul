@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace NightHaul
 {
-    /// Puts guardrails, signs, reflector posts and utility poles beside the road of the LoopTest scene.
+    /// Puts guardrails, signs, reflector posts and utility poles beside the road of the LoopTest scene, and a row of loads in the yard.
     /// A place is a point of the road, about 2 metres apart in driving order, and the metres to its right. Less than 0 is to its left.
     static class LoopTestProps
     {
@@ -36,6 +36,29 @@ namespace NightHaul
                         Quaternion.LookRotation(Flat(road.At(point).forward) * -Mathf.Sign(side))); // red to the drivers on its own side
             LayRail(road, parent);
             PutPoles(road, parent);
+        }
+
+        // The loads stand here from left to right. The cracked eggs have no prefab yet, so nothing moves them
+        static readonly string[] Loads =
+        {
+            "Prefabs/Cargo/Cargo_Duck.prefab", "Prefabs/Cargo/Cargo_MilkCarton.prefab", "Prefabs/Cargo/Cargo_MilkBottle.prefab",
+            "Prefabs/Cargo/Cargo_EggWhite.prefab", "Prefabs/Cargo/Cargo_EggBrown.prefab", "Models/Cargo/Cargo_EggWhiteCracked.fbx", "Models/Cargo/Cargo_EggBrownCracked.fbx",
+            "Prefabs/Cargo/Cargo_LogPine.prefab", "Prefabs/Cargo/Cargo_LogBirch.prefab", "Prefabs/Cargo/Cargo_LogOak.prefab",
+            "Prefabs/Cargo/Cargo_LogDead.prefab", "Prefabs/Cargo/Cargo_LogMossy.prefab", "Prefabs/Cargo/Cargo_LogPeeled.prefab",
+        };
+
+        public static void PlaceLoads(Rect yard)
+        {
+            var parent = new GameObject("Loads").transform;
+            var x = yard.xMin + 10;
+            foreach (var path in Loads)
+            {
+                var load = ((GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>("Assets/" + path), parent)).transform;
+                var size = new Bounds(Vector3.zero, Vector3.zero);
+                foreach (var part in load.GetComponentsInChildren<Renderer>()) size.Encapsulate(part.bounds);
+                load.position = OnGround(new Vector3(x - size.min.x, 0, yard.yMin + 8)) - Vector3.up * size.min.y;
+                x += size.size.x + 1.5f;
+            }
         }
 
         static void LayRail(Road road, Transform parent)
@@ -85,7 +108,7 @@ namespace NightHaul
             return OnGround(Vector3.Lerp(from.position + from.right * side, to.position + to.right * side, point % 1));
         }
 
-        static Vector3 OnGround(Vector3 place)
+        public static Vector3 OnGround(Vector3 place)
         {
             place.y = Physics.RaycastAll(place + Vector3.up * 50, Vector3.down, 100).Where(h => h.collider.GetComponent<Ground>()).Max(h => h.point.y);
             return place;
