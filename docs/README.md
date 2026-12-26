@@ -6,7 +6,7 @@ Everything needed to set up, understand, change, test and release the game. For 
 
 Night Haul is a Unity 6.6 project (6000.6.7f1, URP) written in C#. Every pull request is tested: the pipeline checks the project files and runs the Unity tests before anything reaches `dev`.
 
-The game is being rebuilt from the start of the driving prototype. The project setup, the tests and the pipeline are in place, nine loads of cargo are ready in Blender, and four trucks, eight trailers, the old tractor, the duck, the eggs, the milk, the logs, 150 nature models, 26 road tiles and 18 roadside props are in Unity. All four trucks drive, the semis pull the trailers, and the tractor drives onto the lowboy, on a flat ground and around a looping test road. You can drive from the cab, with working door mirrors. Guides 4, 5 and 11 describe the plan. The other guides cover only what exists.
+The game is being rebuilt from the start of the driving prototype. The project setup, the tests and the pipeline are in place, nine loads of cargo are ready in Blender, and four trucks, eight trailers, the old tractor, the duck, the eggs, the milk, the logs, 150 nature models, 26 road tiles and 18 roadside props are in Unity. All four trucks drive, the semis pull the trailers, and the tractor drives onto the lowboy, on a flat ground and around a looping test road. You can drive from the cab, with working mirrors and gauges. Guides 4, 5 and 11 describe the plan. The other guides cover only what exists.
 
 ```mermaid
 flowchart LR
