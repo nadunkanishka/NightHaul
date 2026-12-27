@@ -89,6 +89,41 @@ public class DriverViewTests
         finally { InputSystem.RemoveDevice(mouse); }
     }
 
+    /// Outside, the mouse moves the camera all the way around the truck, and it keeps looking at the truck from above the ground.
+    [UnityTest]
+    public IEnumerator MouseLooksAroundOutside()
+    {
+        yield return Open();
+        var mouse = InputSystem.AddDevice<Mouse>();
+        try
+        {
+            yield return new WaitForSeconds(0.5f);
+            var truck = picker.Trucks[0].transform;
+            var middle = truck.TransformPoint(new Vector3(0, 1.8f, -2.5f));
+            float Heading() => Mathf.DeltaAngle(truck.eulerAngles.y, view.transform.eulerAngles.y);
+            Assert.AreEqual(0, Heading(), 1, "it does not start behind the truck");
+            foreach (var (move, heading) in new[] { (new Vector2(750, 0), 90), (new Vector2(750, 0), 180), (new Vector2(750, 9000), -90), (new Vector2(0, -9000), -90) })
+            {
+                InputSystem.QueueStateEvent(mouse, new MouseState { delta = move });
+                yield return new WaitForSeconds(0.2f);
+                Assert.AreEqual(0, Mathf.DeltaAngle(heading, Heading()), 2, "degrees around the truck");
+                Assert.Less(Vector3.Angle(middle - view.transform.position, view.transform.forward), 1, "it does not look at the truck");
+                Assert.Greater(view.transform.position.y - truck.position.y, 1, "too close to the ground");
+            }
+            Assert.Greater(view.transform.position.y - truck.position.y, 10, "looking down does not lift the camera");
+            yield return PressV();
+            yield return PressV();
+            Assert.AreEqual(0, Heading(), 1, "V twice does not put it back behind the truck");
+            var hill = Terrain.CreateTerrainGameObject(new TerrainData { size = new Vector3(400, 10, 400) });
+            Object.Destroy(hill.GetComponent<Collider>()); // only the camera meets it
+            hill.transform.position = truck.position + new Vector3(-200, 8, -200);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(9, view.transform.position.y - truck.position.y, 0.2f, "it is inside the hill");
+        }
+        finally { InputSystem.RemoveDevice(mouse); }
+    }
+
     /// A red box behind the truck on one side shows in the mirror of that side only.
     [UnityTest]
     public IEnumerator MirrorsShowWhatIsBehind([Values(-1, 1)] int side)

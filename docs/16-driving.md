@@ -21,16 +21,22 @@ All four [trucks](03-truck-models.md) drive in Unity, on a flat ground and aroun
 | H | X | Hitch or unhitch a trailer |
 | G | B | Open or close the ramps of the lowboy |
 | V | Right stick, pressed | Change between the view from behind and the driver's view |
-| Mouse | Right stick | Look around in the driver's view |
+| Mouse | Right stick | Look around, from behind the truck and in the driver's view |
 | R, held for 2 seconds | Y, held for 2 seconds | Put the truck and its trailer back on the road. Only where there is a road |
 
 Keys 1 to 5 work only in these two scenes. The two dump trucks have loose crates in the bed.
+
+## The view from behind
+
+The camera follows the truck. Move the mouse to turn it: all the way around the truck, up until it looks almost straight down, and down to a few metres above the ground. It stays where you put it. Press V twice to put it back behind the truck.
+
+The mouse pointer is hidden while you play. To get it back in Unity, press Escape.
 
 ## The driver's view
 
 <img src="images/unity-cab.jpg" alt="The view from the driver's seat: the steering wheel, the gauges, the blue hood and the road" width="100%">
 
-Press V to sit in the driver's seat, and V again to go back outside. In the cab the mouse pointer is hidden and turns your head: up to 130 degrees to each side, and 60 degrees up and down. To get the pointer back in Unity, press Escape.
+Press V to sit in the driver's seat, and V again to go back outside. In the cab the mouse turns your head: up to 130 degrees to each side, and 60 degrees up and down.
 
 | Left mirror | Right mirror, in a bend |
 |---|---|
@@ -147,8 +153,8 @@ Nothing holds the tractor on the deck yet, except its brakes.
 | `Wheel` | A wheel collider and the wheel you see. Trucks and trailers share it |
 | `Road` | The middle line of the road. The truck uses it to come back after a rollover |
 | `Ground` | Tells the wheels how well the ground grips and how muddy it is, on a road tile or where mud is painted on a Terrain |
-| `ChaseCamera` | Follows a truck from behind, further away when it pulls a trailer |
-| `DriverView` | On the camera. Changes between the chase camera and the driver's seat, and looks around |
+| `ChaseCamera` | Follows a truck from behind, further away when it pulls a trailer, and turns around it |
+| `DriverView` | On the camera. Changes between the chase camera and the driver's seat, and looks around in both |
 | `TruckMirror` | A camera at a mirror, and its picture on the glass |
 | `Dashboard` | Turns the steering wheel and the needles |
 | `TruckPicker` | Keys 1 to 5 in the test scenes. It is with the tests, not in the game |
