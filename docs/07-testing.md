@@ -89,7 +89,8 @@ The [nature models](13-nature-models.md#build-them-again), the [road tiles](18-r
 | `ForestStandsBesideTheRoad` | The nature models in `LoopTest` stand on the ground, and not on a road |
 | `LoadsStandStillInTheYard` | The row of loads in `LoopTest` does not roll or fall |
 | `VSitsInTheDriversSeat` | V puts the camera in the driver's seat of each truck and the tractor, and V again brings back the chase camera and switches the mirrors off |
-| `MouseLooksAround` | The mouse turns the view the right way and stops at the limits |
+| `MouseLooksAround` | In the cab, the mouse turns the view the right way and stops at the limits |
+| `MouseLooksAroundOutside` | Outside, the mouse moves the camera all the way around the truck, never under the ground, and V twice puts it back |
 | `MirrorsShowWhatIsBehind` | A box behind one side of the truck shows in the door mirror of that side only |
 | `InsideMirrorShowsWhatIsBehindTheCab` | The mirror inside a semi shows a box behind the cab |
 | `SteeringWheelAndNeedlesMove` | In each truck and the tractor, the steering wheel turns the right way, the speed gauge shows the real speed, the engine gauge moves and the fuel gauge does not |

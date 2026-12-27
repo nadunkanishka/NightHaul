@@ -7,6 +7,7 @@ Versions follow [Semantic Versioning](https://semver.org/): `vMAJOR.MINOR.PATCH`
 
 ### Fixed
 
+- You can look around in the view from behind the truck too, with the mouse or the right stick. Before, that worked only in the cab.
 - Loose parts, holes and flickering faces on 27 models. The exhaust pipes of the trucks no longer look bitten off, pine tops and palm leaves sit on their trunks, and the snow on one willow no longer hangs folded down its front. The [asset review](docs/20-asset-review.md) lists them all.
 
 ## [0.0.6] - 2026-12-26

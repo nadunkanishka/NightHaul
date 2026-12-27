@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 namespace NightHaul
 {
-    /// Switches between the chase camera and the driver's seat. In the seat you look around with the mouse, and the mirrors work.
+    /// Switches between the chase camera and the driver's seat. In both you look around with the mouse. In the seat the mirrors work.
     [RequireComponent(typeof(Camera), typeof(ChaseCamera))]
     public class DriverView : MonoBehaviour
     {
@@ -12,6 +12,7 @@ namespace NightHaul
         const float MouseSpeed = 0.12f;      // degrees for each pixel
         const float StickSpeed = 120;        // degrees per second
         const float MostTurn = 130, MostTilt = 60;
+        const float LowestOutside = 12;      // degrees. Lower, and the camera is near the ground
         static readonly Vector3 Eyes = new(0, 0.64f, 0); // from the middle of the seat
 
         [SerializeField, Tooltip("Shows a picture without any light on it")] Material mirrorImage;
@@ -33,15 +34,17 @@ namespace NightHaul
             var map = InputSystem.actions.FindActionMap("Truck", true);
             change = map.FindAction("View", true);
             look = map.FindAction("Look", true);
+            Cursor.lockState = CursorLockMode.Locked;
         }
 
         void Update()
         {
             if (change.WasPressedThisFrame()) Switch();
-            if (!Inside) return;
             var speed = look.activeControl?.device is Gamepad ? StickSpeed * Time.deltaTime : MouseSpeed;
             turn += look.ReadValue<Vector2>() * speed;
-            turn = new Vector2(Mathf.Clamp(turn.x, -MostTurn, MostTurn), Mathf.Clamp(turn.y, -MostTilt, MostTilt));
+            turn.y = Mathf.Clamp(turn.y, -MostTilt, Inside ? MostTilt : LowestOutside);
+            if (Inside) turn.x = Mathf.Clamp(turn.x, -MostTurn, MostTurn);
+            else chase.Turn = turn;
         }
 
         void Switch()
@@ -51,7 +54,6 @@ namespace NightHaul
             turn = Vector2.zero;
             view.fieldOfView = Inside ? FieldOfView : outsideView;
             view.nearClipPlane = Inside ? NearClip : outsideClip;
-            Cursor.lockState = Inside ? CursorLockMode.Locked : CursorLockMode.None;
             if (!Inside) LeaveSeat();
         }
 
@@ -77,6 +79,10 @@ namespace NightHaul
             (truck, mirrors) = (null, null);
         }
 
-        void OnDestroy() => LeaveSeat();
+        void OnDestroy()
+        {
+            LeaveSeat();
+            Cursor.lockState = CursorLockMode.None;
+        }
     }
 }
